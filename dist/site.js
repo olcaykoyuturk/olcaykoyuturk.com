@@ -2,6 +2,7 @@ import { startBoard } from './board.js'
 import { loadEngine } from './engine.js'
 import { drawFleet } from './fleet.js'
 import { bootGame } from './game.js'
+import { connectSections } from './flow.js'
 import { ripple } from './ripple.js'
 
 const root = document.documentElement
@@ -29,15 +30,21 @@ updateClock()
 setInterval(updateClock, 1000)
 
 const navlinks = all('nav a[href^="#"]:not(.mobile-contact)')
+const contactLinks = all('header a[href="#contact"]')
 const sections = navlinks.map((a) => $(a.hash))
 function updateSection() {
   const y = scrollY
   header.classList.toggle('stuck', y > 32)
   const contact = $('#contact').getBoundingClientRect()
-  const active =
-    contact.top < innerHeight * 0.6
-      ? -1
-      : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.35)
+  const atEnd =
+    contact.top < innerHeight * 0.5 || y + innerHeight >= document.documentElement.scrollHeight - 2
+  for (const link of contactLinks) {
+    if (atEnd) link.setAttribute('aria-current', 'location')
+    else link.removeAttribute('aria-current')
+  }
+  const active = atEnd
+    ? -1
+    : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.35)
   navlinks.forEach((a, i) => {
     if (i === active) a.setAttribute('aria-current', 'location')
     else a.removeAttribute('aria-current')
@@ -188,6 +195,7 @@ drawFleet($('.diagram'), txt)
 const engine = loadEngine().catch(() => null)
 window.addEventListener('fleet-code', () => location.assign(toolsUrl + '#mission'))
 startBoard(engine)
+connectSections()
 ripple($('#ripple'))
 $('.play-fleet').onclick = async () => {
   const lab = await engine

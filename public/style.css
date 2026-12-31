@@ -676,10 +676,127 @@ h1 span {
 :root:not([data-motion='off']) .stage {
   animation: appear 0.8s ease-out backwards;
 }
-.block,
-footer {
+.portfolio {
+  --space-section: clamp(78px, 8.2vw, 132px);
+  --space-title: clamp(34px, 3.6vw, 56px);
+  --space-row: clamp(26px, 2.5vw, 40px);
+}
+.block {
+  padding-block: var(--space-section) 0;
+}
+.section-heading {
+  color: var(--text);
+  margin: 0 0 var(--space-title);
+  font-size: clamp(38px, 4.4vw, 72px);
+  letter-spacing: -0.055em;
+  line-height: 1.09;
+}
+.section-heading::after,
+.journal h1::after,
+.bench h1::after {
+  content: '.';
+  color: var(--accent);
+}
+#projects {
+  background: radial-gradient(ellipse 55% 54% at 25% 48%, rgba(var(--rgb), 0.035), transparent);
+}
+#experience {
+  padding-top: calc(var(--space-section) - var(--space-row) + 18px);
+}
+.feature-copy {
+  max-width: 52ch;
+}
+.feature-copy .project-links {
+  padding-top: 24px;
+  margin-top: 28px;
   border-top: 1px solid var(--line);
-  padding: clamp(70px, 8vw, 128px) 0;
+}
+.project-row:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.contact[aria-current] {
+  border-color: rgba(var(--rgb), 0.6);
+  color: var(--accent);
+}
+.signal-path {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+  display: block;
+}
+.signal-path path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.signal-path .trace {
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+.signal-path .current {
+  stroke: var(--accent);
+  stroke-opacity: 0.36;
+  stroke-width: 1.3;
+}
+.signal-path .front {
+  stroke: var(--accent);
+  stroke-width: 1.65;
+}
+.signal-path .via {
+  fill: var(--bg);
+  stroke: #45606b;
+  stroke-width: 1.5;
+}
+.signal-path .passed .via {
+  stroke: var(--accent);
+}
+.signal-path .lit {
+  fill: var(--accent);
+}
+.signal-path .node:not(.passed) .lit,
+[data-motion='off'] .signal-path :is(.front, .beam) {
+  display: none;
+}
+.signal-path .beam {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 5px var(--accent));
+}
+@media (max-width: 740px) {
+  .portfolio {
+    --space-section: 70px;
+    --space-title: 30px;
+    --space-row: 24px;
+  }
+  .section-heading {
+    font-size: clamp(31px, 8.7vw, 43px);
+  }
+  .feature-copy .project-links {
+    margin-top: 21px;
+    padding-top: 19px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive {
+    from {
+      opacity: 0.3;
+      translate: 0 18px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion='off'])
+      .portfolio
+      :is(#projects > .wrap > h2, .feature-copy, .diagram, .project-row, .section-top, .job, .contact-copy) {
+      animation: arrive linear;
+      animation-timeline: view();
+      animation-range: entry 0% cover 15%;
+    }
+  }
 }
 h2 {
   font-size: clamp(42px, 4.4vw, 72px);
@@ -697,7 +814,7 @@ h3 {
   grid-template-columns: 1.14fr 1fr;
   gap: 6%;
   align-items: center;
-  padding-bottom: 68px;
+  padding-bottom: var(--space-title);
 }
 .meta,
 .read {
@@ -733,7 +850,7 @@ article p {
   align-items: center;
   gap: 25px;
   border-top: 1px solid var(--line);
-  padding: 32px 0;
+  padding: var(--space-row) 0;
   grid-template-columns: 42px 1fr auto 40px;
 }
 .project-row > .icon:first-child {
@@ -746,18 +863,10 @@ article p {
   width: 25px;
   height: 25px;
 }
-#projects {
-  padding-bottom: clamp(14px, 2vw, 32px);
-}
-#experience {
-  border-top: none;
-  padding-top: 0;
-}
 #ripple {
-  display: block;
   width: 100%;
-  height: clamp(140px, 14vw, 224px);
-  margin-bottom: clamp(22px, 3.7vw, 68px);
+  height: clamp(200px, 18vw, 286px);
+  display: block;
   cursor: crosshair;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -880,7 +989,7 @@ article p {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: clamp(32px, 4vw, 60px);
+  margin-bottom: var(--space-title);
 }
 .section-top h2,
 .section-top .read {
@@ -895,7 +1004,7 @@ article p {
   grid-template-columns: 18% 29% 1fr;
   gap: 25px;
   border-top: 1px solid var(--line);
-  padding: clamp(27px, 3vw, 44px) 0;
+  padding: var(--space-row) 0;
 }
 .job > span {
   padding-top: 4px;
@@ -916,8 +1025,8 @@ article p {
   font-size: 16px;
   line-height: 1.7;
 }
-#experience {
-  padding-bottom: clamp(44px, 5vw, 88px);
+.job:last-child {
+  border-bottom: 1px solid var(--line);
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -981,25 +1090,54 @@ pre {
   color: var(--accent);
   border-radius: 8px;
 }
-footer {
-  padding-bottom: 50px;
+#contact {
+  padding: clamp(28px, 4.6vw, 76px) 0 clamp(24px, 3.5vw, 54px);
+  background: radial-gradient(ellipse 38% 57% at 76% 47%, rgba(var(--rgb), 0.052), transparent);
 }
-footer h2 {
-  font-size: 22px;
-  color: var(--sub);
-  margin-bottom: 22px;
-  letter-spacing: 0;
+.sign-off {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 4%;
+}
+.contact-copy .section-heading {
+  margin-bottom: 20px;
 }
 .email {
   font:
-    500 clamp(22px, 4vw, 60px) space,
+    500 clamp(22px, 3.35vw, 54px)/1.28 space,
     Arial;
-  letter-spacing: -0.05em;
-  gap: 16px;
+  letter-spacing: -0.045em;
+  gap: 12px;
+}
+.email [data-copy] {
+  color: var(--sub);
 }
 .end {
-  margin-top: 80px;
+  border-top: 1px solid var(--line);
+  margin-top: clamp(35px, 4.6vw, 76px);
+  padding-top: clamp(22px, 2.4vw, 38px);
   justify-content: space-between;
+}
+@media (max-width: 740px) {
+  #contact {
+    padding-top: calc(var(--space-section) - 6px);
+    background-position: center;
+  }
+  .sign-off {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  #ripple {
+    height: clamp(156px, 42vw, 210px);
+  }
+  .contact-copy .section-heading {
+    margin-bottom: 14px;
+  }
+  .end {
+    margin-top: 18px;
+    font-size: 14px;
+  }
 }
 #status {
   position: fixed;
@@ -1255,7 +1393,7 @@ footer h2 {
   }
   .email {
     gap: 4px;
-    font-size: 6.2vw;
+    font-size: min(6.2vw, 37px);
   }
   .email button {
     width: 32px;
@@ -1305,10 +1443,13 @@ footer h2 {
   @view-transition {
     navigation: auto;
   }
+  :root:not([data-motion='off'], .change-color) header .logo {
+    view-transition-name: site-logo;
+  }
   @keyframes swap-page {
     from {
       opacity: 0;
-      transform: translateX(12px);
+      transform: translateY(12px);
     }
   }
   :root:not([data-motion='off'], .change-color)::view-transition-new(root) {

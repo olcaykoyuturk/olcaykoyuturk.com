@@ -79,7 +79,7 @@ priv fn projects(en: bool) -> str {
     let audio = "<p>${sound(en)}</p><p>${spectrum(en)}</p>"
     """
     <section id="projects" class="block"><div class="wrap">
-      <h2>${tr(en,"Projeler","Projects")}</h2>
+      <h2 class="section-heading">${tr(en,"Projeler","Projects")}</h2>
       <div class="feature">
         <div class="diagram" role="group" aria-label="${tr(en,"CubeFleet rota simülasyonu","CubeFleet route simulation")}"></div>
         <div class="feature-copy">
@@ -103,9 +103,8 @@ priv fn experience(en: bool) -> str {
     let intern = tr(en,"Yazılım Mühendisliği Stajyeri","Software Engineering Intern")
     """
     <section id="experience" class="block">
-      <button id="ripple" aria-label="${tr(en,"Parçacıklara dokun veya basılı tut","Tap or hold the particles")}"><canvas aria-hidden="true"></canvas></button>
       <div class="wrap history">
-        <div class="section-top"><h2>${tr(en,"Deneyim ve eğitim","Experience and education")}</h2>
+        <div class="section-top"><h2 class="section-heading">${tr(en,"Deneyim ve eğitim","Experience and education")}</h2>
           <a class="read" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a>
         </div>
         <div class="job">

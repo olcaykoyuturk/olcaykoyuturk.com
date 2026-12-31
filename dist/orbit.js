@@ -47,10 +47,20 @@ export function orbit(frame, draw) {
   plus.onclick = () => zoom(1.2)
   minus.onclick = () => zoom(1 / 1.2)
   reset.onclick = restore
+  // A wheel gesture already scrolling the page should pass through the camera.
+  // A fresh gesture over the view (or a deliberate click) still zooms.
+  let lastScroll = -Infinity
+  window.addEventListener(
+    'scroll',
+    () => {
+      lastScroll = performance.now()
+    },
+    { passive: true },
+  )
   surface.addEventListener(
     'wheel',
     (e) => {
-      if (e.ctrlKey || e.metaKey || !e.deltaY) return
+      if (e.ctrlKey || e.metaKey || !e.deltaY || performance.now() - lastScroll < 200) return
       if ((view.zoom <= min && e.deltaY > 0) || (view.zoom >= max && e.deltaY < 0)) return
       e.preventDefault()
       const b = surface.getBoundingClientRect()
@@ -65,6 +75,7 @@ export function orbit(frame, draw) {
   )
   surface.onpointerdown = (e) => {
     if (e.button !== 0 || touches.size >= 2) return
+    lastScroll = -Infinity
     surface.setPointerCapture(e.pointerId)
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     surface.classList.add('grabbing')

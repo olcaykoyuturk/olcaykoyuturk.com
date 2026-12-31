@@ -16,7 +16,7 @@
   <script src="prefs.js"></script>
   <script type="module" src="site.js"></script>
 </head>
-<body>
+<body class="portfolio">
   <a class="skip" href="#main">İçeriğe geç</a>
 <header>
   <div class="wrap bar">
@@ -80,7 +80,7 @@
     <div class="place"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"/></svg>İstanbul, TR<span></span><time></time></div>
   </div>
 </section><section id="projects" class="block"><div class="wrap">
-  <h2>Projeler</h2>
+  <h2 class="section-heading">Projeler</h2>
   <div class="feature">
     <div class="diagram" role="group" aria-label="CubeFleet rota simülasyonu"></div>
     <div class="feature-copy">
@@ -116,9 +116,8 @@
   <article><h2 id="title-audio">Ses analizörü</h2><p>44,1 kHz mikrofon verisiyle çalışan yedi modüllü bir ses analiz uygulaması geliştirdim. Osiloskop, FFT, oktav bantları ve spektrogram grafiklerini kayan bir tampondan 50 ms aralıklarla güncelledim.</p><p>Spektrogramı NumPy ile yazdım. Hann penceresi ve ayarlanabilir örtüşme kullandım. Kayıt ve oynatma modüllerine ek olarak dört dalga biçimi, gürültü, frekans taraması, stereo panorama ve WAV çıktısı sunan bir sinyal üreteci geliştirdim.</p></article>
 </dialog>
 </div></section><section id="experience" class="block">
-  <button id="ripple" aria-label="Parçacıklara dokun veya basılı tut"><canvas aria-hidden="true"></canvas></button>
   <div class="wrap history">
-    <div class="section-top"><h2>Deneyim ve eğitim</h2>
+    <div class="section-top"><h2 class="section-heading">Deneyim ve eğitim</h2>
       <a class="read" download href="Olcay-Koyuturk-TR.pdf"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg>CV’yi indir</a>
     </div>
     <div class="job">
@@ -139,9 +138,14 @@
   </div>
 </section></main>
   <footer id="contact"><div class="wrap">
-  <h2>İletişim</h2>
-  <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
-    <button data-copy="olcaykoyuturk@gmail.com" aria-label="E-postayı kopyala"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></button>
+  <div class="sign-off">
+    <div class="contact-copy">
+      <h2 class="section-heading">İletişim</h2>
+      <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
+        <button data-copy="olcaykoyuturk@gmail.com" aria-label="E-postayı kopyala"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></button>
+      </div>
+    </div>
+    <button id="ripple" aria-label="OK imzası. Parçacıklara dokun veya basılı tut."><canvas aria-hidden="true"></canvas></button>
   </div>
   <div class="end"><div class="social"><a href="https://github.com/olcaykoyuturk" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg></a>
 <a href="https://www.linkedin.com/in/olcaykoyuturk" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="/icons.svg#linkedin"/></svg></a>

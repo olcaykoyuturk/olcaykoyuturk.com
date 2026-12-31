@@ -98,9 +98,14 @@ priv fn hero(en: bool) -> str {
 priv fn footer(en: bool) -> str {
     """
     <footer id="contact"><div class="wrap">
-      <h2>${tr(en,"İletişim","Contact")}</h2>
-      <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
-        <button data-copy="olcaykoyuturk@gmail.com" aria-label="${tr(en,"E-postayı kopyala","Copy email")}">${icon("copy")}</button>
+      <div class="sign-off">
+        <div class="contact-copy">
+          <h2 class="section-heading">${tr(en,"İletişim","Contact")}</h2>
+          <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
+            <button data-copy="olcaykoyuturk@gmail.com" aria-label="${tr(en,"E-postayı kopyala","Copy email")}">${icon("copy")}</button>
+          </div>
+        </div>
+        <button id="ripple" aria-label="${tr(en,"OK imzası. Parçacıklara dokun veya basılı tut.","OK signature. Tap or hold the particles.")}"><canvas aria-hidden="true"></canvas></button>
       </div>
       <div class="end"><div class="social">${social()}</div><a href="#home">${tr(en,"Başa dön","Back to top")}${icon("up")}</a></div>
     </div></footer>
@@ -129,7 +134,7 @@ priv fn page(en: bool) -> str {
       <script src="prefs.js"></script>
       <script type="module" src="site.js"></script>
     </head>
-    <body>
+    <body class="portfolio">
       ${header(en)}
       <main id="main">${hero(en)}${projects(en)}${experience(en)}</main>
       ${footer(en)}

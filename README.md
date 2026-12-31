@@ -29,7 +29,7 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | `portfolio/fleet.blood` | CubeFleet Mini hareket, geçit, çarpışma ve teslimat kuralları |
 | `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
 | `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
-| `public/particles.js`, `ripple.js` | Giriş ekranının arka planı ve deneyim bölümünün etkileşimli dalgası |
+| `public/particles.js`, `flow.js`, `ripple.js` | Giriş ekranının arka planı, bölümleri birbirine bağlayan devre izi ve iletişim bölümündeki OK imzası |
 | `public/site.js`, `tools.js` | Tarayıcı olayları, temalar ve araç ekranları |
 | `public/fleet.js`, `model/fleet.js`, `public/yard.js` | CubeFleet taşıma döngüsü, eklemli 3B araçlar ve WebGL bulunmadığında izometrik çizim |
 | `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
@@ -48,7 +48,7 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - Üç boyutlu modeller esbuild ile paketlenir. WebGL 2 kullanılamadığında her robotun WebP görseli gösterilir.
 - Ana sayfada dört robot sırayla sahneye çıkar. Her robot sahnede sekiz saniye kalır. Simgeler, yatay kaydırma veya robot alanına odaklandıktan sonra yön tuşlarıyla seçim yapabilirsin. Halka düğmesi otomatik geçişi duraklatır. Hareket azaltma açıkken seçim elle yapılır.
 - Robotlar tıklamaya, basılı tutup bırakmaya ve art arda üç tıklamaya farklı tepkiler verir. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Sekme veya sahne görünmez olduğunda sahne saati durur.
-- Deneyim başlığının üstündeki dalgayı fareyle şekillendir. Basılı tutunca parçacıklar OK simgesini oluşturur.
+- Aşağı kaydırdıkça devre izindeki ışık bölüm başlıklarını takip eder. İletişim bölümünde dalga OK imzasına dönüşür. Fareyle parçacıkları dağıt, dalga oluşturmak için dokun veya imzayı aydınlatmak için basılı tut.
 - CubeFleet sahnesini sürükleyerek döndür. Fare tekerleğiyle veya iki parmakla yakınlaştır. Yakından bakarken Shift ile sürükleyerek ya da iki parmakla kaydır. Ok tuşları, +, − ve Home da kamerayı kontrol eder.
 - Sahnenin altındaki “Mini oyunu aç” düğmesiyle CubeFleet Mini’yi başlat. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
 - CubeFleet’te öncelik düğmesi kavşaktan ilk geçecek aracı belirler. Araçlar hareket halindeyse seçim sonraki yöne uygulanır. Zaman çubuğuyla durdurup aynı anda iki farklı önceliği karşılaştırabilirsin.

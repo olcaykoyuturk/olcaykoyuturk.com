@@ -16,7 +16,7 @@
   <script src="prefs.js"></script>
   <script type="module" src="site.js"></script>
 </head>
-<body>
+<body class="portfolio">
   <a class="skip" href="#main">Skip to content</a>
 <header>
   <div class="wrap bar">
@@ -80,7 +80,7 @@
     <div class="place"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"/></svg>Istanbul, TR<span></span><time></time></div>
   </div>
 </section><section id="projects" class="block"><div class="wrap">
-  <h2>Projects</h2>
+  <h2 class="section-heading">Projects</h2>
   <div class="feature">
     <div class="diagram" role="group" aria-label="CubeFleet route simulation"></div>
     <div class="feature-copy">
@@ -116,9 +116,8 @@
   <article><h2 id="title-audio">Audio analyser</h2><p>I built a seven-module audio analysis application for a 44.1 kHz microphone stream. I refreshed oscilloscope, FFT, octave band and spectrogram plots every 50 ms from a rolling buffer.</p><p>I implemented the spectrogram in NumPy with a Hann window and adjustable overlap. Alongside recording and playback, I built a signal generator with four waveforms, noise, sweeps, stereo panning and WAV export.</p></article>
 </dialog>
 </div></section><section id="experience" class="block">
-  <button id="ripple" aria-label="Tap or hold the particles"><canvas aria-hidden="true"></canvas></button>
   <div class="wrap history">
-    <div class="section-top"><h2>Experience and education</h2>
+    <div class="section-top"><h2 class="section-heading">Experience and education</h2>
       <a class="read" download href="Olcay-Koyuturk-EN.pdf"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg>Download CV</a>
     </div>
     <div class="job">
@@ -139,9 +138,14 @@
   </div>
 </section></main>
   <footer id="contact"><div class="wrap">
-  <h2>Contact</h2>
-  <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
-    <button data-copy="olcaykoyuturk@gmail.com" aria-label="Copy email"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></button>
+  <div class="sign-off">
+    <div class="contact-copy">
+      <h2 class="section-heading">Contact</h2>
+      <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
+        <button data-copy="olcaykoyuturk@gmail.com" aria-label="Copy email"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></button>
+      </div>
+    </div>
+    <button id="ripple" aria-label="OK signature. Tap or hold the particles."><canvas aria-hidden="true"></canvas></button>
   </div>
   <div class="end"><div class="social"><a href="https://github.com/olcaykoyuturk" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg></a>
 <a href="https://www.linkedin.com/in/olcaykoyuturk" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="/icons.svg#linkedin"/></svg></a>

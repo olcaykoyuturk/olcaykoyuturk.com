@@ -170,7 +170,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
