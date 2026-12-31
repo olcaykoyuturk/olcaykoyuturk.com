@@ -3,5 +3,6 @@
 *.wasm binary
 *.woff2 binary
 *.webp binary
-# The minified three.js bundle includes multiline GLSL strings. Review model/ instead.
+# The minified three.js bundles include multiline GLSL strings. Review model/ instead.
 dist/quadruped.js linguist-generated=true -diff
+dist/carrier.js linguist-generated=true -diff

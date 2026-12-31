@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 const root = resolve('dist')
 const types = {
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.webp': 'image/webp',
   '.mp3': 'audio/mpeg',
   '.html': 'text/html; charset=utf-8',
@@ -18,7 +20,7 @@ const port = Number(process.env.PORT || 4173)
 export const server = createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-    if (['/blog', '/blog/en', '/ok', '/ok/en'].includes(path)) path += '/'
+    if (['/blog', '/blog/en', '/ok', '/ok/en', '/cubefleet', '/cubefleet/en'].includes(path)) path += '/'
     if (path.endsWith('/')) path += 'index.html'
     const file = resolve(root, '.' + path)
     const type = types[extname(file)]

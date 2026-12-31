@@ -88,7 +88,7 @@
       <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
       <h3>CubeFleet</h3>
       <p>İki otonom araç, beş ESP32 ve bir Python kontrol paneli. Robotlar kamerayla buldukları küpleri elektromıknatıslı kolla alıp hedefe taşıyor.</p>
-      <a class="read" href="#cubefleet">Projeyi incele<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+      <a class="read" href="/cubefleet/">Projeyi incele<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
       <div class="project-links">
   <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
   <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Demoyu izle</a>
@@ -97,17 +97,6 @@
   </div>
   <a class="project-row" href="#mbus"><svg class="icon" aria-hidden="true"><use href="/icons.svg#meter"/></svg><h3>M-Bus sayaç okuyucu</h3><span>Python / SQLite / M-Bus</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
   <a class="project-row" href="#audio"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wave"/></svg><h3>Ses analizörü</h3><span>NumPy / PyAudio / FFT</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
-  <dialog id="cubefleet" aria-labelledby="title-cubefleet">
-  <div class="dialogbar"><span>2025 – 2026</span><button data-close aria-label="Kapat" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
-  <article><h2 id="title-cubefleet">CubeFleet</h2><p>İki otonom araç, beş ESP32 ve bir Python kontrol paneli. Robotlar kamerayla buldukları küpleri elektromıknatıslı kolla alıp hedefe taşıyor.</p>
-<h3>İki araç, tek kavşak</h3><p>Çizgi takibi için PID, kavşakları tanımak için RFID kullandım. A* ile rota çıkaran planlayıcıya kavşak rezervasyonu ekledim. Yollar kesiştiğinde araçlardan biri bekliyor, yol veriyor veya yeni bir rota izliyor.</p>
-<h3>Kameradan kola</h3><p>Robot kameralarından gelen görüntüleri etiketleyip YOLO11s eğittim ve 0,97 mAP@50 elde ettim. Küpün görüntüdeki konumunu zemin koordinatlarına çevirdim ve ters kinematikle kol açılarını hesapladım. Şasi ve kol parçalarını modelleyip 3B yazıcıda ürettim.</p>
-<h3>ESP32’de zamanlama</h3><p>Wi-Fi trafiği ultrasonik sensörün zamanlamasını etkileyince yankı süresini kesmelerle ölçtüm. Görüntü aktarımı kol komutlarını bekletmesin diye kamerayı ayrı bir FreeRTOS görevine taşıdım.</p>
-<div class="project-links">
-  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
-  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Demoyu izle</a>
-</div></article>
-</dialog>
   <dialog id="mbus" aria-labelledby="title-mbus">
   <div class="dialogbar"><span>Teksan / 2025</span><button data-close aria-label="Kapat" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
   <article><h2 id="title-mbus">M-Bus sayaç okuyucu</h2><p>Sekiz su sayacını M-Bus üzerinden okuyan bir Python masaüstü uygulaması yazdım. Çerçeve oluşturma, sağlama toplamı ve BCD çözümlemeyi protokol kütüphanesi kullanmadan gerçekleştirdim.</p><p>Sayaçları arka planda sırayla sorguladım. Hatalı veri gönderen ve yanıt vermeyen cihazları ayrı işaretledim. Okumaları SQLite’a kaydedip tüketim eğilimleri, limit aşımları ve daire karşılaştırmaları dahil sekiz rapor hazırladım. Grafik ve PDF çıktısı ekleyip uygulamayı PyInstaller ile paketledim.</p></article>

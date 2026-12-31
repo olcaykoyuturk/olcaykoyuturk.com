@@ -84,6 +84,54 @@
       })
       matchMedia('(max-width:920px)').addEventListener('change', () => toggleMenu(false))
       window.addEventListener('pagehide', () => toggleMenu(false))
+      // The console and its styles are only loaded after the secret gesture.
+      const logo = header.querySelector('.logo')
+      let timer,
+        blockTap = 0,
+        pending = false
+      async function terminal() {
+        const opened = $('dialog[open]')
+        if (opened?.id === 'dev-console') return opened.close()
+        if (opened || pending) return
+        toggleMenu(false)
+        pending = true
+        try {
+          const module = await import('/terminal.js')
+          if (!$('dialog[open]')) module.openConsole()
+        } finally {
+          pending = false
+        }
+      }
+      document.addEventListener('keydown', (e) => {
+        if (!e.repeat && e.altKey && e.code === 'KeyK' && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault()
+          terminal()
+        }
+      })
+      logo.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0) return
+        blockTap = 0
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          blockTap = performance.now() + 2400
+          terminal()
+        }, 820)
+      })
+      for (const name of ['pointerleave', 'pointercancel', 'pointerup', 'dragstart'])
+        logo.addEventListener(name, () => clearTimeout(timer))
+      logo.addEventListener('contextmenu', (e) => {
+        if (e.pointerType === 'touch') e.preventDefault()
+      })
+      logo.addEventListener(
+        'click',
+        (e) => {
+          if (e.detail && performance.now() < blockTap) {
+            e.preventDefault()
+            e.stopImmediatePropagation()
+          }
+        },
+        true,
+      )
       function save(key, value) {
         root.dataset[key] = value
         try {

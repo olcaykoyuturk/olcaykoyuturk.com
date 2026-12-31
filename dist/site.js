@@ -78,6 +78,10 @@ $('[data-copy]').onclick = (e) => copy(e.currentTarget.dataset.copy)
 
 // Hash links are shareable, and Back returns to the exact list position.
 function syncDialog() {
+  if (location.hash === '#cubefleet') {
+    location.replace(txt('/cubefleet/', '/cubefleet/en/'))
+    return
+  }
   if (['#tools', '#bcd-42', '#adc', '#uart', '#bits', '#arm'].includes(location.hash)) {
     location.replace(toolsUrl + (location.hash === '#tools' ? '' : location.hash))
     return
@@ -100,7 +104,7 @@ function syncDialog() {
   }
   syncLang()
 }
-for (const dialog of all('dialog')) {
+for (const dialog of all('dialog:not(#dev-console)')) {
   const link = $('a[href="#' + dialog.id + '"]')
   link.addEventListener('click', (e) => {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return

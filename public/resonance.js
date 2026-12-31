@@ -1,3 +1,5 @@
+import { frequency } from './frequency.js'
+import { retreat } from './retreat.js'
 import { soundscape } from './soundscape.js'
 import { loadEngine } from './engine.js'
 import { createCosmos } from './cosmos.js'
@@ -21,6 +23,7 @@ const titles = [
   tr('Kutup', 'Aurora'),
   tr('Gelgit', 'Tide'),
   tr('Lotus', 'Lotus'),
+  tr('Frekans', 'Frequency'),
   'Nova',
 ]
 let unlocked = false
@@ -73,7 +76,8 @@ let steerX = 0,
 const idleLabel = sky.getAttribute('aria-label')
 const state = {
   time: 0,
-  weights: [1, 0, 0, 0, 0, 0, 0],
+  weights: [1, 0, 0, 0, 0, 0, 0, 0],
+  bands: [0, 0, 0],
   brightness: 1,
   strength: 1,
   stamp: 0,
@@ -82,6 +86,29 @@ const state = {
   push: 0,
   recoil: 0,
   angle: 0.26,
+}
+const spectrum = frequency()
+let beforeZen = false
+const panel = retreat({
+  titles,
+  tr,
+  choose: (delta) => choose(delta, false, true),
+  scene: () => choice,
+  count: () => titles.length - (unlocked ? 0 : 1),
+  paint,
+  enter(target) {
+    beforeZen = paused
+    if (target !== choice) choose(target - choice, false, true)
+    watch(true)
+    pause(false)
+  },
+  leave: () => $('#back').click(),
+})
+function sceneInfo() {
+  const freq = choice === 6
+  $('#frequency').setAttribute('aria-pressed', String(freq))
+  $('#instructions').hidden = freq || !$('#result').hidden
+  $('#spectrum-info').hidden = !freq || !$('#result').hidden
 }
 const shots = Array.from({ length: 8 }, () => $('.shots').appendChild(document.createElement('i')))
 try {
@@ -128,15 +155,16 @@ function tick(now) {
   const dt = last ? Math.min(0.066, (now - last) * 0.001) : 0
   last = now
   if (!paused) {
-    if (!still || !game) state.time += dt * 0.65
+    if (!still || (!game && !panel.active)) state.time += dt * 0.65
     if (game) advance(dt)
   }
   paint(dt)
-  if (!paused) schedule()
+  if (!paused && !panel.ended) schedule()
 }
-function choose(delta, drifting = false) {
+function choose(delta, drifting = false, absolute = false) {
   if (game) return
-  automatic = drifting
+  if (!absolute && panel.active && Math.abs(delta) === 1) delta = panel.step(delta)
+  automatic = drifting || panel.active
   drift = 0
   blendSeconds = drifting ? 5.6 : 1.92
   from = state.weights.slice()
@@ -144,10 +172,19 @@ function choose(delta, drifting = false) {
   choice = (choice + delta + count) % count
   transition = paused ? 1 : 0
   $('#scene-name').textContent = titles[choice]
+  sceneInfo()
   if (!drifting) paint(0)
 }
 function watch(on) {
   if (game) return
+  if (!on && panel.active) {
+    panel.reset()
+    sound.fade(1)
+    paused = beforeZen
+    playingControls()
+    last = 0
+    schedule()
+  }
   watching = on
   automatic = on
   drift = 0
@@ -166,7 +203,8 @@ function wake() {
   body.classList.remove('quiet')
   if (watching)
     quietTimer = setTimeout(() => {
-      if (!paused && !sound.open && !$('.dock :focus-visible')) body.classList.add('quiet')
+      if (!paused && !sound.open && !$('#plus-panel').open && !$('.dock :focus-visible'))
+        body.classList.add('quiet')
     }, 2300)
 }
 function playingControls() {
@@ -228,8 +266,11 @@ function turn() {
   game.delay = 0.38
   game.target = 1.58 - game.index * 0.074 + (game.index % 3) * 0.07
   game.rest = 0
-  $('#round').textContent = number(game.index + 1) + ' / 08'
-  shots[game.index].className = 'on'
+  $('#round').textContent = game.practice ? '— / 08' : number(game.index + 1) + ' / 08'
+  if (game.practice) {
+    streak.textContent = tr('Alıştırma · Puansız', 'Practice · No points')
+    game.target = 1.96
+  } else shots[game.index].className = 'on'
   message('', '')
 }
 function play() {
@@ -241,7 +282,16 @@ function play() {
   energy = hold = state.stamp = 0
   release = 9
   pointer = null
-  game = { index: 0, total: 0, perfect: 0, hits: 0, streak: 0, longest: 0, unlock: false }
+  game = {
+    practice: panel.practice,
+    index: 0,
+    total: 0,
+    perfect: 0,
+    hits: 0,
+    streak: 0,
+    longest: 0,
+    unlock: false,
+  }
   streak.textContent = unlocked ? '' : tr('Üst üste 3 → Nova', '3 in a row → Nova')
   streak.className = ''
   body.classList.add('playing')
@@ -282,10 +332,16 @@ function finish(done) {
       round.longest
     $('#result').replaceChildren(scoreLine, summary)
     if (round.unlock) {
-      choose(6 - choice)
+      choose(7 - choice)
       if (savedPause) transition = 1
       const reward = document.createElement('em')
       reward.textContent = tr('✦ Nova sahnesi açıldı', '✦ Nova scene unlocked')
+      $('#result').append(reward)
+    }
+    const badge = panel.finish(round)
+    if (badge) {
+      const reward = $('#result em') || document.createElement('em')
+      reward.textContent += (reward.textContent ? ' · ' : '') + badge
       $('#result').append(reward)
     }
     if (round.hits) sound.cue('reward')
@@ -296,6 +352,7 @@ function finish(done) {
     $('#result').hidden = true
     start.querySelector('span').textContent = tr('Oyuna başla', 'Start game')
   }
+  sceneInfo()
   pause(savedPause)
   start.focus({ preventScroll: true })
   resize()
@@ -310,7 +367,11 @@ function advance(dt) {
       if (pointsLabel.textContent !== String(display)) pointsLabel.textContent = display
     }
     if (game.rest <= 0) {
-      if (++game.index === 8) finish(true)
+      if (game.practice) {
+        game.practice = false
+        streak.textContent = unlocked ? '' : tr('Üst üste 3 → Nova', '3 in a row → Nova')
+        turn()
+      } else if (++game.index === 8) finish(true)
       else turn()
     }
     return
@@ -332,6 +393,28 @@ function strike(missed = false) {
   const points = missed ? 0 : engine.pulse_score(error, game.index)
   const perfect = points === 1000
   const hit = points > 0
+  if (game.practice) {
+    if (missed) {
+      turn()
+      return
+    }
+    panel.practiced()
+    game.rest = 1.45
+    game.reward = {
+      points: 0,
+      trainingHit: hit,
+      perfect,
+      grade: hit ? 'hit' : 'miss',
+      title: hit ? tr('İsabet!', 'Hit!') : error < 0 ? tr('Erken', 'Early') : tr('Geç', 'Late'),
+      detail: tr('Şimdi 8 atış', 'Now 8 shots'),
+      radius: 0.22 + (0.78 * game.elapsed) / game.target,
+      duration: game.rest,
+    }
+    locateSlot()
+    showReward()
+    if (hit) sound.cue('hit')
+    return
+  }
   if (perfect) game.perfect++
   if (hit) game.hits++
   game.streak = hit ? game.streak + 1 : 0
@@ -496,6 +579,8 @@ window.addEventListener('keydown', (e) => {
     e.ctrlKey ||
     e.altKey ||
     e.metaKey ||
+    $('dialog[open]') ||
+    panel.ended ||
     $('#settings').matches(':popover-open') ||
     $('header').classList.contains('open')
   )
@@ -525,6 +610,18 @@ window.addEventListener('keyup', (e) => {
   if (held === 'keyboard' && (e.code === 'Space' || e.key === 'Enter')) releaseHold()
 })
 $('#watch').onclick = () => watch(true)
+$('#frequency').onclick = () => {
+  $('#result').hidden = true
+  choose(6 - choice)
+}
+$('#plus-panel').addEventListener('close', wake)
+function followHash() {
+  if (location.hash === '#frequency') choose(6 - choice)
+  else if (location.hash === '#zen') $('#zen-open').click()
+  else if (location.hash === '#goals') $('#goals-open').click()
+}
+window.addEventListener('hashchange', followHash)
+window.addEventListener('console-open', interrupt)
 $('#back').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : watch(false))
 $('#prev').onclick = () => choose(-1)
 $('#next').onclick = () => choose(1)
@@ -594,7 +691,7 @@ function rewardRing(aim) {
   const ink = glow ? '#ffd47c' : '#76ffe0'
   const fade = 1 - smooth(clamp((t - 0.68) / 0.32))
   c.save()
-  if (!shot.points) {
+  if (!shot.points && !shot.trainingHit) {
     c.setLineDash([aim * 0.093, aim * 0.047])
     circle(aim, accent, 1.6, 0.76 * fade)
     c.setLineDash([aim * 0.28, aim * 0.03])
@@ -689,6 +786,9 @@ function gameRings(r) {
 function paint(dt) {
   if (!cosmos || !w || !h) return
   const s = state
+  const mood = panel.update(paused, still)
+  sound.fade(mood.gain)
+  if (panel.ended) return
   const ease = (v, target, speed) =>
     paused || (game && still) ? target : v + (target - v) * (1 - Math.exp(-dt * speed))
   focus = ease(focus, Number(!!game), 7)
@@ -706,6 +806,7 @@ function paint(dt) {
   }
   if (from) s.weights = from.map((start, i) => start + (Number(i === choice) - start) * smooth(transition))
   sound.mix(s.weights)
+  if (s.weights[6] > 0.001 && !paused && !still) spectrum.measure(s, sound.spectrum(), dt)
   const [a, b, d, polar, , lotus] = s.weights
   const mobileY = idleY
   const cx = portrait ? w * 0.5 : w * 0.686,
@@ -724,6 +825,7 @@ function paint(dt) {
   s.scale =
     (idleScale + (scale - idleScale) * immersion) *
     (1 - 0.16 * energy + 0.025 * Math.sin(s.time * 0.55) + s.recoil * 0.22)
+  s.scale *= mood.scale
   s.angle =
     (0.275 + 0.051 * Math.sin(s.time * 0.31)) * (a + b + d) +
     polar * 0.07 +
@@ -749,6 +851,7 @@ function paint(dt) {
     [0.13, 1, 0.7],
     [0.12, 0.64, 1],
     [0.95, 0.25, 0.62],
+    [0.08, 0.86, 1],
     [1, 0.18, 0.044],
   ]
   const lights = [
@@ -758,15 +861,18 @@ function paint(dt) {
     [0.55, 0.31, 1],
     [1, 0.62, 0.26],
     [1, 0.79, 0.32],
+    [1, 0.17, 0.69],
     [1, 0.8, 0.28],
   ]
   const blend = (palette) =>
     [0, 1, 2].map((j) => s.weights.reduce((v, weight, i) => v + weight * palette[i][j], 0))
-  s.cold = blend(colors)
-  s.warm = blend(lights)
+  s.style = panel.style
+  s.cold = s.style ? shade(blend(colors), hue(panel.look[1]), 0.85) : blend(colors)
+  s.warm = s.style ? shade(blend(lights), hue(panel.look[2]), 0.85) : blend(lights)
   c.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
   c.clearRect(0, 0, w, h)
   cosmos.draw(s, c)
+  spectrum.draw(c, s)
   traceLight()
   c.save()
   c.translate(s.x, s.y)
@@ -797,6 +903,7 @@ loadEngine()
     cosmos = createCosmos($('#space'), engine)
     resize()
     start.disabled = false
+    followHash()
     schedule()
   })
   .catch(() => {

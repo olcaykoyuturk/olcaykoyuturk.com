@@ -1,0 +1,533 @@
+.cube main {
+  padding-top: var(--header);
+}
+.cube h1,
+.cube h2 {
+  letter-spacing: -0.057em;
+  line-height: 1.02;
+  margin: 0;
+}
+.cube h1 {
+  font-size: clamp(60px, 7.25vw, 120px);
+  margin: 27px 0;
+}
+.cube h1 span,
+.cube .read,
+.c-kicker,
+.c-route-head button,
+.carrier button,
+.c-readout b,
+.scheduler b {
+  color: var(--accent);
+}
+.cube p {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.7;
+  margin: 18px 0;
+  color: #bec9d1;
+}
+.c-head,
+.c-chapter {
+  display: grid;
+  grid-template-columns: 41fr 54fr;
+  gap: 5%;
+  align-items: center;
+}
+.c-head {
+  min-height: clamp(480px, 70svh, 810px);
+  padding: 4svh 0;
+}
+.c-back,
+.c-kicker,
+.c-caption,
+.c-route-head,
+.c-index a,
+.c-readout b,
+.scheduler b,
+.lanes {
+  font:
+    500 14px mono,
+    monospace;
+}
+.c-back,
+.c-caption {
+  color: var(--sub);
+}
+.c-back:hover,
+.c-index a:hover {
+  color: var(--accent);
+}
+.c-lead p {
+  max-width: 37ch;
+  font-size: clamp(17px, 1.35vw, 22px);
+}
+.c-actions,
+.c-end,
+.c-caption,
+.c-route-head,
+.c-options,
+.film,
+.c-end .project-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.c-actions {
+  margin-top: 32px;
+}
+.carrier {
+  min-width: 0;
+}
+.c-stage {
+  position: relative;
+  height: clamp(405px, min(36vw, 60svh), 620px);
+  background: radial-gradient(ellipse, rgba(var(--rgb), 0.105), transparent 68%);
+}
+.c-stage canvas,
+.c-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.c-stage canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  mask-image: radial-gradient(ellipse 66% 64%, black 58%, transparent);
+}
+.c-stage canvas:active {
+  cursor: grabbing;
+}
+.c-zoom {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  background: #060a0ec4;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  transition: opacity 0.2s ease;
+}
+.carrier:not(.loaded) .c-zoom {
+  display: none;
+}
+.c-zoom button {
+  width: 44px;
+  height: 40px;
+  font:
+    20px mono,
+    monospace;
+  color: var(--sub);
+}
+.c-zoom .view-reset {
+  font-size: 11px;
+}
+.c-zoom button:hover {
+  color: var(--accent);
+}
+.c-zoom button:disabled {
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .c-stage:not(:hover, :focus-within) .c-zoom {
+    opacity: 0;
+  }
+}
+.c-caption {
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.c-caption button,
+.c-route-head button {
+  font:
+    600 13px manrope,
+    sans-serif;
+  height: 42px;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: rgba(var(--rgb), 0.07);
+}
+.carrier:not(.loaded) button {
+  visibility: hidden;
+}
+.c-index {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid var(--line);
+}
+.c-index a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 0;
+  color: var(--text);
+}
+.c-index i {
+  height: 1px;
+  width: 21px;
+  background: var(--accent);
+}
+.c-chapter {
+  border-bottom: 1px solid var(--line);
+  padding: clamp(64px, 8vw, 132px) 0;
+  gap: 8%;
+}
+.c-chapter h2 {
+  font-size: clamp(38px, 4vw, 76px);
+  max-width: 14ch;
+  margin: 21px 0 26px;
+}
+.c-chapter .c-note,
+.scheduler small {
+  font-size: 14px;
+  color: var(--sub);
+}
+.c-panel,
+.captures {
+  min-width: 0;
+}
+.c-panel {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #111c22, #090f14);
+  padding: clamp(16px, 2.4vw, 36px);
+}
+.wiring {
+  height: clamp(250px, 23vw, 338px);
+  position: relative;
+}
+.wiring svg,
+#network svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #3d515e;
+  stroke-width: 2;
+  overflow: visible;
+}
+.wiring button,
+#network button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #374752;
+  border-radius: 12px;
+  background: #111a21;
+  font:
+    600 clamp(13px, 1.25vw, 18px) space,
+    sans-serif;
+}
+.wiring button {
+  width: 29%;
+  height: 25%;
+}
+.wiring button:is(:hover, [aria-pressed='true']),
+#network .through {
+  background: #112326;
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(var(--rgb), 0.11);
+}
+.wiring small {
+  display: block;
+  font:
+    12px mono,
+    monospace;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.wiring span {
+  position: absolute;
+  top: 32%;
+  left: 53%;
+  color: var(--sub);
+  font:
+    11px mono,
+    monospace;
+}
+.wiring button[data-unit='0'],
+.wiring button[data-unit='1'] {
+  left: 50%;
+}
+.wiring button[data-unit='4'],
+.wiring button[data-unit='2'] {
+  left: 16%;
+}
+.wiring button[data-unit='5'],
+.wiring button[data-unit='3'] {
+  left: 84%;
+}
+.wiring button {
+  top: 15.33%;
+}
+.wiring button[data-unit='1'] {
+  top: 50.7%;
+}
+.wiring button[data-unit='2'],
+.wiring button[data-unit='3'] {
+  top: 85.33%;
+}
+.lit,
+.packet {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 5 11;
+  animation: c-flow 1s linear infinite;
+}
+@keyframes c-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.c-readout {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 19px;
+}
+.c-readout p,
+.scheduler p {
+  font-size: 15px;
+  margin: 10px 0;
+}
+.topology .c-readout p {
+  min-height: 5em;
+}
+.c-route-head,
+.c-end,
+.scheduler label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#network {
+  margin: 38px auto;
+  width: 75%;
+  max-width: 390px;
+  aspect-ratio: 1.5;
+  position: relative;
+}
+#network button {
+  width: clamp(36px, 3.7vw, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+#network button:disabled {
+  background: var(--accent);
+  color: var(--bg);
+  cursor: default;
+}
+#network button[aria-pressed='true'] {
+  border-color: #ff9570;
+  color: #ff9570;
+  text-decoration: line-through;
+}
+.planned {
+  stroke: rgba(var(--rgb), 0.45);
+  stroke-width: 5;
+}
+.routing .c-note {
+  text-align: center;
+}
+#feed {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+#feed img,
+.c-parts img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#feed i {
+  position: absolute;
+  width: 22px;
+  aspect-ratio: 1;
+  border: 3px solid var(--accent);
+  background: #0007;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px #0005;
+}
+.film {
+  gap: 6px;
+  margin-top: 10px;
+}
+.film button {
+  min-width: 0;
+  opacity: 0.62;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.film button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  opacity: 1;
+}
+.film img {
+  display: block;
+  width: 100%;
+}
+.captures p {
+  margin: 16px 0 5px;
+}
+.c-options {
+  margin-bottom: 28px;
+  gap: 5px;
+}
+.c-options button {
+  flex: 1;
+  padding: 10px 3px;
+  background: #17242c;
+  color: var(--sub);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.c-options button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.scheduler input {
+  width: 100%;
+  height: 38px;
+  accent-color: var(--accent);
+  margin: 3px 0 14px;
+  cursor: pointer;
+}
+.scheduler label {
+  font-size: 14px;
+  gap: 8px;
+}
+.scheduler b {
+  white-space: nowrap;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 28px;
+}
+.lanes div {
+  height: 32px;
+  position: relative;
+  border-block: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, #273842 0 1px, transparent 1px 12.5%);
+}
+.lanes i {
+  height: 70%;
+  top: 15%;
+  background: var(--accent);
+  border-radius: 4px;
+  position: absolute;
+}
+.lanes div + span + div i {
+  width: 3%;
+  background: #ffb679;
+}
+.c-parts {
+  border-bottom: 1px solid var(--line);
+  padding: 23px 0;
+}
+.c-parts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.c-parts img {
+  margin-top: 20px;
+  border-radius: 17px;
+}
+.c-end {
+  padding: 44px 0 80px;
+  flex-wrap: wrap;
+}
+.c-end .project-links {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 940px) {
+  .c-head,
+  .c-chapter {
+    grid-template-columns: 100%;
+    gap: 32px;
+    min-height: 0;
+  }
+  .c-head {
+    padding: 32px 0;
+  }
+  .c-stage {
+    height: clamp(275px, 72vw, 460px);
+  }
+  .c-lead p {
+    max-width: 54ch;
+  }
+  .c-chapter h2 {
+    max-width: none;
+  }
+  .c-index {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .c-index a {
+    font-size: 13px;
+    padding: 13px 0;
+    gap: 9px;
+  }
+  .c-panel,
+  .captures,
+  .carrier {
+    width: 100%;
+    max-width: 640px;
+    justify-self: center;
+  }
+  .c-caption {
+    gap: 8px;
+  }
+  .c-caption span {
+    width: 100%;
+    text-align: center;
+  }
+  .c-actions {
+    margin-top: 22px;
+  }
+  .c-actions .button {
+    font-size: 14px;
+    padding-inline: 15px;
+    height: 46px;
+  }
+  .wiring small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 410px) {
+  .c-head h1 {
+    font-size: 52px;
+  }
+  .c-actions {
+    gap: 7px;
+  }
+  .c-actions .button {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .c-panel {
+    padding: 13px;
+  }
+  .wiring button {
+    width: 31%;
+  }
+  .wiring small {
+    font-size: 9px;
+  }
+  .c-index i {
+    width: 13px;
+  }
+  .c-index a {
+    font-size: 12px;
+  }
+}

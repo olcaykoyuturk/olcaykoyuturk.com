@@ -22,6 +22,7 @@ priv fn header(en: bool, page_id: str, translation: str) -> str {
     let current_home = if page_id == "home" { " aria-current=\"location\"" } else { "" }
     let current_blog = if page_id == "blog" { " aria-current=\"page\"" } else if page_id == "article" { " aria-current=\"location\"" } else { "" }
     let current_lab = if page_id == "tools" { " aria-current=\"page\"" } else { "" }
+    let current_project = if page_id == "project" { " aria-current=\"location\"" } else { "" }
     let current_plus = if page_id == "plus" { " aria-current=\"page\"" } else { "" }
     let progress = if page_id == "article" { "<div id=\"progress\"></div>" } else { "" }
     """
@@ -31,7 +32,7 @@ priv fn header(en: bool, page_id: str, translation: str) -> str {
         <a class="logo" aria-label="Olcay Koyutürk" href="$top">${mark()}</a>
         <nav id="links" aria-label="${tr(en,"Ana menü","Main menu")}">
           <a href="$top"$current_home>${tr(en,"Ana sayfa","Home")}<i aria-hidden="true"></i></a>
-          <a href="${home}#projects">${tr(en,"Projeler","Projects")}<i aria-hidden="true"></i></a>
+          <a href="${home}#projects"$current_project>${tr(en,"Projeler","Projects")}<i aria-hidden="true"></i></a>
           <a href="${home}#experience">${tr(en,"Deneyim","Experience")}<i aria-hidden="true"></i></a>
           <a href="${blog_url(en)}"$current_blog>Blog<i aria-hidden="true"></i></a>
           <a href="${lab_url(en)}"$current_lab>${tr(en,"Araçlar","Tools")}<i aria-hidden="true"></i></a>
@@ -172,6 +173,8 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         std.sys.Stdio.write_out(reading(en,bcd_note(en),fft_note(en)))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(reading(en,fft_note(en),arm_note(en)))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(cube_page(en))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(plus_page(en))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?

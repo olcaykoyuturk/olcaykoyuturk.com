@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06090c">
+  <title>CubeFleet · Otonom taşıma robotları — Olcay Koyutürk</title>
+  <meta name="description" content="İki otonom araç, beş ESP32 ve bir Python kontrol paneli. Robotlar kamerayla buldukları küpleri elektromıknatıslı kolla alıp hedefe taşıyor.">
+  <link rel="canonical" href="https://olcaykoyuturk.com/cubefleet/">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/cubefleet/">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/cubefleet/en/">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/cube.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/cube.js"></script>
+</head>
+<body class="cube">
+<a class="skip" href="#main">İçeriğe geç</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Ana menü">
+      <a href="/">Ana sayfa<i aria-hidden="true"></i></a>
+      <a href="/#projects" aria-current="location">Projeler<i aria-hidden="true"></i></a>
+      <a href="/#experience">Deneyim<i aria-hidden="true"></i></a>
+      <a href="/blog/">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools.html">Araçlar<i aria-hidden="true"></i></a>
+      <a href="/ok/" class="plus-link">OK<span>+</span><i aria-hidden="true"></i></a>
+      <a href="/#contact" class="mobile-contact">İletişim<i aria-hidden="true"></i></a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href="/cubefleet/en/" aria-label="English" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      <button class="theme" popovertarget="settings" aria-label="Görünüm"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Tema</legend>
+          <button data-color="mint" aria-pressed="true">Fosfor</button>
+          <button data-color="blue" aria-pressed="false">Buz</button>
+          <button data-color="amber" aria-pressed="false">Kehribar</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animasyonlar</label>
+      </div>
+      <a class="button contact" href="/#contact">İletişim<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menü" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section class="c-head">
+    <div class="c-lead">
+      <a class="c-back" href="/#projects">← Projeler</a>
+      <h1>CubeFleet<span>.</span></h1>
+      <p>İki otonom araç, beş ESP32 ve bir Python kontrol paneli. Robotlar kamerayla buldukları küpleri elektromıknatıslı kolla alıp hedefe taşıyor.</p>
+      <div class="c-actions"><a class="button solid" href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Demoyu izle</a><a class="button" href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a></div>
+    </div>
+    <div class="carrier">
+      <div class="c-stage">
+        <img src="/cube/frame-8.jpg" alt="Sahada robot kolu ve taşıyıcı şasi">
+        <canvas tabindex="0" aria-label="Temsili model. Sürükle veya ok tuşlarıyla döndür. Tekerlek, iki parmak veya artı ve eksi tuşlarıyla yakınlaştır. Home ile sıfırla."></canvas>
+        <div class="c-zoom"><button class="zoom-in" aria-label="Yakınlaştır">+</button><button class="view-reset" aria-label="Görünümü sıfırla"><span class="zoom-value">100%</span></button><button class="zoom-out" aria-label="Uzaklaştır">−</button></div>
+      </div>
+      <div class="c-caption"><span>3B model · Sürükleyerek döndür</span><button id="lift">Küpü al</button><button id="explode" aria-pressed="false">Parçaları ayır</button></div>
+    </div>
+  </section>
+  <div class="c-index"><a href="#system">01<i></i>Mimari</a><a href="#track">02<i></i>Rota</a><a href="#camera">03<i></i>Kamera</a><a href="#rtos">04<i></i>FreeRTOS</a></div>
+  <section class="c-chapter" id="system">
+    <div><span class="c-kicker">01 / Sistem mimarisi</span>
+      <h2>Beş kart, iki araç</h2>
+      <p>Rota planlama ve görüntü işlemeyi bilgisayara taşıdım. Her araçta bir kart sürüşü, bir kart da kamerayı ve kolu yönetiyor. Beşinci kart kablosuz ağı kuruyor.</p>
+      <p class="c-note">Şemada bir bileşen seçerek veri akışını izle.</p>
+    </div>
+    <div class="c-panel topology">
+      <div class="wiring">
+        <svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true">
+          <path data-wire="0 1" d="M250 46V152"/>
+          <path data-wire="1 2" d="M250 152H80V256"/><path data-wire="1 3" d="M250 152H420V256"/>
+          <path data-wire="0 4" d="M250 46H80"/><path data-wire="0 5" d="M250 46H420"/>
+        </svg>
+        <button data-unit="0" aria-pressed="true">PC<small>Python</small></button>
+        <button data-unit="1">ESP32<small>Wi-Fi AP</small></button>
+        <button data-unit="2">AGV 1<small>ESP32</small></button>
+        <button data-unit="3">AGV 2<small>ESP32</small></button>
+        <button data-unit="4">CAM 1<small>ESP32-CAM</small></button>
+        <button data-unit="5">CAM 2<small>ESP32-CAM</small></button>
+        <span>WebSocket</span>
+      </div>
+      <div class="c-readout" aria-live="polite"><b></b><p></p><a class="read"></a></div>
+    </div>
+  </section>
+  <section class="c-chapter" id="track">
+    <div><span class="c-kicker">02 / Filo koordinasyonu</span>
+      <h2>Kavşak doluysa?</h2>
+      <p>Çizgi takibi için PID, kavşakları tanımak için RFID kullandım. A* ile rota çıkaran planlayıcıya kavşak rezervasyonu ekledim. Yollar kesiştiğinde araçlardan biri bekliyor, yol veriyor veya yeni bir rota izliyor.</p>
+      <p>Harita gerçek saha dosyasındaki 12 düğümü kullanıyor. A’dan G’ye giden araç için B’yi kapat. Şimdi E’yi de kapatırsan araç ne yapmalı?</p>
+      <a class="read" href="/blog/kavsak.html">Kavşak kararını incele <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+    </div>
+    <div class="c-panel routing">
+      <div class="c-route-head"><span>A* simülasyonu</span><button id="route-reset">Sıfırla</button></div>
+      <div id="network"><svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <p class="c-note">Bir noktaya dokunarak yolu kapat veya aç.</p>
+      <div class="c-readout" aria-live="polite"><b id="route-path"></b><p id="route-hint"></p></div>
+    </div>
+  </section>
+  <section class="c-chapter" id="camera">
+    <div><span class="c-kicker">03 / Görüntü işleme</span>
+      <h2>Kameradan kola</h2>
+      <p>Robot kameralarından gelen görüntüleri etiketleyip YOLO11s eğittim ve 0,97 mAP@50 elde ettim. Küpün görüntüdeki konumunu zemin koordinatlarına çevirdim ve ters kinematikle kol açılarını hesapladım. Şasi ve kol parçalarını modelleyip 3B yazıcıda ürettim.</p>
+      <p>Kameradan çıkan ışının zeminle kesiştiği noktayı hesaplıyorum. Kol o konuma gelince elektromıknatıs devreye giriyor. Tutuşu uçtaki mikroanahtar doğruluyor.</p>
+      <a class="read" href="/blog/kol.html">Ters kinematiği dene <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+    </div>
+    <div class="captures">
+      <div id="feed"><img src="/cube/frame-7.jpg" width="480" height="320" alt="ESP32-CAM"><i hidden></i></div>
+      <div class="film"></div>
+      <p class="c-note" id="capture-label" aria-live="polite"></p>
+      <a class="read" id="raw-frame" href="https://github.com/olcaykoyuturk/CubeFleet/tree/main/dataset">Orijinal kare <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </div>
+  </section>
+  <section class="c-chapter" id="rtos">
+    <div>
+      <span class="c-kicker">04 / ESP32 · FreeRTOS</span>
+      <h2>Kol neden bekliyor?</h2>
+      <p>Wi-Fi trafiği ultrasonik sensörün zamanlamasını etkileyince yankı süresini kesmelerle ölçtüm. Görüntü aktarımı kol komutlarını bekletmesin diye kamerayı ayrı bir FreeRTOS görevine taşıdım.</p>
+      <p>Görüntü akışını çekirdek 0’a sabitledim. Ana döngüdeki kol güncellemesi, tutuş kontrolü ve mıknatıs koruması artık tarayıcının bir sonraki kareyi okumasını beklemiyor.</p>
+      <a class="read" href="https://github.com/olcaykoyuturk/CubeFleet/blob/8d446294f3f7d55808c84c421ff97d5df545506c/firmware/camera/mjpeg_server.ino#L402">mjpeg_server.ino <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </div>
+    <div class="c-panel scheduler">
+      <div class="c-options"><button aria-pressed="false" data-split="0">Tek döngü</button><button aria-pressed="true" data-split="1">Ayrı görev</button></div>
+      <label for="lag">Örnek kare gönderim süresi <b id="delay"></b></label>
+      <input type="range" id="lag" min="10" max="120" step="10" value="80">
+      <div class="lanes"><span>MJPEG</span><div></div><span>Servo</span><div></div></div>
+      <p id="timing" aria-live="polite"></p>
+      <small>Öğretici model · 20 ms servo aralığı varsayımı. Süreler simülasyona aittir.</small>
+    </div>
+  </section>
+  <details class="c-parts"><summary>Şasi ve kolun 3B baskı parçaları</summary><img loading="lazy" width="1500" height="866" src="/cube/parts.png" alt="Taban, kapak ve kol bağlantıları"></details>
+  <div class="c-end"><a class="read" href="/#projects">← Tüm projeler</a><div class="project-links">
+  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
+  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Demoyu izle</a>
+</div></div>
+</main>
+</body>
+</html>

@@ -8,6 +8,7 @@ const field = `
 precision highp float;
 uniform vec3 origin, weights, cold, warm;
 uniform vec4 extra;
+uniform vec4 fft;
 uniform vec2 axis;
 uniform float time, strength;
 uniform sampler2D grain;
@@ -133,6 +134,27 @@ vec3 nova(vec2 p,float t){
   return result+warm*(.44*glow(d,.06)+.43*glow(d-.03*plasma,.012))+
     vec3(1.,.94,.76)*(.63*glow(d,.014)+.26*glow(p.y,.008)*glow(abs(p.x)-.65,.44));
 }
+vec3 frequency(vec2 p,float t){
+  p.y/=.82;
+  float r=length(p),a=atan(p.y,p.x+.00001);
+  float depth=.5+.5*sin(a+1.696+t*.3);
+  float base=.88+fft.y*.19+(.11+.1*fft.z)*sin(3.*a-2.*t);
+  float phase=5.*a+t*1.4;
+  vec3 col=vec3(0.);
+  for(int i=0;i<6;i++){
+    float v=float(i)/6.;
+    float d=r-base-(.085+.12*v)*sin(phase+v*2.325);
+    float strands=.44+.56*cos(260.*d+sin(phase*2.+v)*2.);
+    float silk=glow(d,.05)*(.13+.24*strands)+glow(d,.006)*.7;
+    vec3 ink=mix(cold,warm,clamp(.86*depth+.24*v,0.,1.));
+    col+=ink*(silk+glow(d,.23)*.079)*(.5+.5*depth);
+  }
+  float arc=glow(r-.59-fft.y*.18,.004);
+  float spokes=pow(.5+.5*cos(104.*a+.5*t),14.);
+  float rays=glow(r-base-.35,.22)*spokes*(.05+fft.w*.39);
+  col+=mix(warm,cold,depth)*(rays+.21*arc+.13*glow(r-.45,.4));
+  return col+mix(warm,vec3(1.),.52)*glow(r,.085+.08*fft.y)*.69;
+}
 void main(){
   vec2 p=(gl_FragCoord.xy-origin.xy)/origin.z;
   p=vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)));
@@ -162,6 +184,7 @@ void main(){
   if(extra.y>.001) col+=ocean(p,phase)*extra.y;
   if(extra.z>.001) col+=blossom(p,phase)*extra.z;
   if(extra.w>.001) col+=nova(p,phase)*extra.w;
+  if(fft.x>.001) col+=frequency(p,phase)*fft.x;
   col*=strength*(1.-smoothstep(2.2,3.6,r));
   gl_FragColor=vec4(col,1.);
 }
@@ -186,11 +209,16 @@ void main(){
 `
 const light = `
 precision mediump float;
+uniform float style;
 varying vec3 hue;
 varying float intensity;
 void main(){
  vec2 v=gl_PointCoord*2.-1.;
  float r=dot(v,v);
+ if(style>3.5) r=v.x*v.x*1.6+v.y*v.y*.2;
+ else if(style>2.5) r=pow(abs(v.x)+abs(v.y),2.)*.7;
+ else if(style>1.5) r*=.72;
+ else if(style>.5) r=min(r, min(v.x*v.x,v.y*v.y)*3.+.16*r);
  float core=exp(-20.*r);
  vec3 c=mix(hue,vec3(.97,.99,1.),.26*core);
  gl_FragColor=vec4(c*intensity*(core+.12*exp(-4.6*r)),1.);
@@ -265,7 +293,8 @@ function gpu(canvas, random) {
     const a = use(sky)
     gl.uniform1f(a.time, s.time)
     gl.uniform3fv(a.weights, s.weights.slice(0, 3))
-    gl.uniform4fv(a.extra, s.weights.slice(3))
+    gl.uniform4f(a.extra, s.weights[3], s.weights[4], s.weights[5], s.weights[7])
+    gl.uniform4f(a.fft, s.weights[6], ...s.bands)
     gl.uniform2f(a.axis, Math.cos(s.angle), Math.sin(s.angle))
     gl.uniform1f(a.strength, s.strength)
     gl.bindBuffer(gl.ARRAY_BUFFER, quad)
@@ -275,7 +304,8 @@ function gpu(canvas, random) {
     const u = use(stars)
     gl.uniform2f(u.screen, w, h)
     gl.uniform1f(u.ratio, s.dpr * Math.min(1.45, Math.max(0.72, s.scale / 260)))
-    gl.uniform1f(u.brightness, s.brightness)
+    gl.uniform1f(u.brightness, s.brightness * [1, 0.66, 0.78, 1, 0.69][s.style])
+    gl.uniform1f(u.style, s.style)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE)
     gl.bindBuffer(gl.ARRAY_BUFFER, cloud)
@@ -324,13 +354,13 @@ function flat(canvas) {
     for (const [idx, x, y, radius] of [
       [4, 0.0, -0.52, 0.31],
       [5, 0, 0, 0.16],
-      [6, 0, 0, 0.67],
+      [7, 0, 0, 0.67],
     ]) {
       if (s.weights[idx] < 0.001) continue
       c.globalAlpha = s.weights[idx] * s.strength
       const disk = c.createRadialGradient(r * x, r * y, 0, r * x, r * y, r * radius * 1.6)
       disk.addColorStop(0, rgb(s.warm))
-      disk.addColorStop(0.6, idx === 6 ? rgb(s.cold) : rgb(s.warm))
+      disk.addColorStop(0.6, idx === 7 ? rgb(s.cold) : rgb(s.warm))
       disk.addColorStop(1, 'transparent')
       c.fillStyle = disk
       c.fillRect(-r, -1.65 * r, 2 * r, 3 * r)
@@ -342,7 +372,7 @@ function flat(canvas) {
       const size = 0.75 + data[i + 7] ** 5 * 1.9
       c.globalAlpha = Math.min(1, data[i + 2] * s.brightness * 1.42)
       c.fillStyle = palette[Math.round(data[i + 3] * 11)]
-      c.fillRect(r * data[i], -r * data[i + 1], size, size)
+      c.fillRect(r * data[i], -r * data[i + 1], size, size * (s.style === 4 ? 2.4 : 1))
     }
   }
 }
@@ -396,13 +426,16 @@ export function createCosmos(canvas, lab) {
         ptr,
         points.length,
         s.time,
-        ...s.weights,
+        ...s.weights.slice(0, 6),
+        s.weights[7],
         s.stamp,
         s.mx,
         s.my,
         s.push,
         s.recoil,
         s.angle / (Math.PI * 2),
+        s.weights[6],
+        ...s.bands,
       )
       render(points, s)
       c.save()

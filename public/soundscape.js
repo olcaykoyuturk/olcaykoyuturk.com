@@ -26,8 +26,11 @@ export function soundscape(button, status, tr, wake) {
   const streams = []
   const cues = new Set()
   let context, effects, ready, timer, alertTimer
+  let analyser,
+    bins,
+    envelope = 1
   let enabled = audible(),
-    weights = [1, 0, 0, 0, 0, 0, 0]
+    weights = [1, 0, 0, 0, 0, 0, 0, 0]
   function buttonLabel() {
     const text = enabled ? tr('Sesi kapat', 'Mute sound') : tr('Sesi aç', 'Enable sound')
     const touchLabel = panel.inert
@@ -74,8 +77,10 @@ export function soundscape(button, status, tr, wake) {
     weights = values
     if (!enabled || !streams.length) return
     // Equal-power fades follow exactly the same interpolation as the particles.
-    for (const { node, i, level, nova } of streams) {
-      const target = Math.sqrt(Math.max(0, values[i] * level ** 2 + values[6] * nova ** 2))
+    for (const { node, i, level, nova, spectral } of streams) {
+      const target = Math.sqrt(
+        Math.max(0, values[i] * level ** 2 + values[7] * nova ** 2 + values[6] * spectral ** 2),
+      )
       if (node.target === target) continue
       node.target = target
       node.gain.setTargetAtTime(target, context.currentTime, 0.072)
@@ -94,7 +99,7 @@ export function soundscape(button, status, tr, wake) {
         data[k] = data[k] * Math.cos(a) + data[skip + j] * Math.sin(a)
       }
     }
-    function layer(rate, level, nova = 0) {
+    function layer(rate, level, nova = 0, spectral = 0) {
       const src = context.createBufferSource()
       const node = gain(ambience.bus)
       src.buffer = buffer
@@ -104,11 +109,11 @@ export function soundscape(button, status, tr, wake) {
       src.loopEnd = end / buffer.sampleRate
       src.connect(node)
       src.start(0, src.loopStart)
-      streams.push({ node, i, level, nova })
+      streams.push({ node, i, level, nova, spectral })
     }
     // Keep Nova's original mix independent of Eclipse's added upper register.
     const nova = i === 0 ? 0.67 * Math.sqrt(0.56) : i === 2 ? 0.39 * Math.sqrt(0.44) : 0
-    layer(1, levels[i], nova)
+    layer(1, levels[i], nova, [0.37, 0.18, 0, 0, 0, 0.21][i])
     // Eclipse peaks at 65 Hz. A quieter 260 Hz layer carries it on phone speakers.
     if (i === 0) layer(4, 0.25)
   }
@@ -137,7 +142,7 @@ export function soundscape(button, status, tr, wake) {
     if (!context) return
     for (const { bus, level } of channels) {
       bus.gain.setTargetAtTime(
-        active ? level / 100 : 0,
+        active ? (envelope * level) / 100 : 0,
         context.currentTime,
         active && !adjusting ? 0.16 : 0.025,
       )
@@ -160,6 +165,11 @@ export function soundscape(button, status, tr, wake) {
       if (!context) {
         context = new AudioContext()
         for (const ch of channels) ch.bus = gain(context.destination)
+        analyser = context.createAnalyser()
+        analyser.fftSize = 4096
+        analyser.smoothingTimeConstant = 0.69
+        bins = new Float32Array(analyser.frequencyBinCount)
+        ambience.bus.connect(analyser)
       }
       label()
       volume(adjusting)
@@ -312,6 +322,18 @@ export function soundscape(button, status, tr, wake) {
     }
   }
   return {
+    spectrum() {
+      if (!analyser || !enabled || !ambience.level || context.state !== 'running') return null
+      analyser.getFloatFrequencyData(bins)
+      return { bins, hz: context.sampleRate / analyser.fftSize }
+    },
+    fade(value) {
+      if (envelope === value) return
+      envelope = value
+      if (!enabled || !context || document.hidden) return
+      for (const ch of channels)
+        ch.bus.gain.setTargetAtTime((ch.level * envelope) / 100, context.currentTime, 0.08)
+    },
     mix,
     cue,
     close,

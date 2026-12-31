@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06090c">
+  <title>CubeFleet · Autonomous mobile robots — Olcay Koyutürk</title>
+  <meta name="description" content="Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.">
+  <link rel="canonical" href="https://olcaykoyuturk.com/cubefleet/en/">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/cubefleet/">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/cubefleet/en/">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/cube.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/cube.js"></script>
+</head>
+<body class="cube">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/en.html"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Main menu">
+      <a href="/en.html">Home<i aria-hidden="true"></i></a>
+      <a href="/en.html#projects" aria-current="location">Projects<i aria-hidden="true"></i></a>
+      <a href="/en.html#experience">Experience<i aria-hidden="true"></i></a>
+      <a href="/blog/en/">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools-en.html">Tools<i aria-hidden="true"></i></a>
+      <a href="/ok/en/" class="plus-link">OK<span>+</span><i aria-hidden="true"></i></a>
+      <a href="/en.html#contact" class="mobile-contact">Contact<i aria-hidden="true"></i></a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href="/cubefleet/" aria-label="Türkçe" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      <button class="theme" popovertarget="settings" aria-label="Appearance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Theme</legend>
+          <button data-color="mint" aria-pressed="true">Phosphor</button>
+          <button data-color="blue" aria-pressed="false">Ice</button>
+          <button data-color="amber" aria-pressed="false">Amber</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animations</label>
+      </div>
+      <a class="button contact" href="/en.html#contact">Contact<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section class="c-head">
+    <div class="c-lead">
+      <a class="c-back" href="/en.html#projects">← Projects</a>
+      <h1>CubeFleet<span>.</span></h1>
+      <p>Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.</p>
+      <div class="c-actions"><a class="button solid" href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</a><a class="button" href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a></div>
+    </div>
+    <div class="carrier">
+      <div class="c-stage">
+        <img src="/cube/frame-8.jpg" alt="Vehicle and arm on the course">
+        <canvas tabindex="0" aria-label="Illustrative model. Drag or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom. Home resets the view."></canvas>
+        <div class="c-zoom"><button class="zoom-in" aria-label="Zoom in">+</button><button class="view-reset" aria-label="Reset view"><span class="zoom-value">100%</span></button><button class="zoom-out" aria-label="Zoom out">−</button></div>
+      </div>
+      <div class="c-caption"><span>3D model · Drag to rotate</span><button id="lift">Pick up cube</button><button id="explode" aria-pressed="false">Explode view</button></div>
+    </div>
+  </section>
+  <div class="c-index"><a href="#system">01<i></i>Architecture</a><a href="#track">02<i></i>Routing</a><a href="#camera">03<i></i>Camera</a><a href="#rtos">04<i></i>FreeRTOS</a></div>
+  <section class="c-chapter" id="system">
+    <div><span class="c-kicker">01 / System architecture</span>
+      <h2>Five boards, two vehicles</h2>
+      <p>I run planning and vision on the PC. Each robot has a drive board and a camera board that also controls the arm. The fifth board hosts the wireless network.</p>
+      <p class="c-note">Select a component to trace the data flow.</p>
+    </div>
+    <div class="c-panel topology">
+      <div class="wiring">
+        <svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true">
+          <path data-wire="0 1" d="M250 46V152"/>
+          <path data-wire="1 2" d="M250 152H80V256"/><path data-wire="1 3" d="M250 152H420V256"/>
+          <path data-wire="0 4" d="M250 46H80"/><path data-wire="0 5" d="M250 46H420"/>
+        </svg>
+        <button data-unit="0" aria-pressed="true">PC<small>Python</small></button>
+        <button data-unit="1">ESP32<small>Wi-Fi AP</small></button>
+        <button data-unit="2">AGV 1<small>ESP32</small></button>
+        <button data-unit="3">AGV 2<small>ESP32</small></button>
+        <button data-unit="4">CAM 1<small>ESP32-CAM</small></button>
+        <button data-unit="5">CAM 2<small>ESP32-CAM</small></button>
+        <span>WebSocket</span>
+      </div>
+      <div class="c-readout" aria-live="polite"><b></b><p></p><a class="read"></a></div>
+    </div>
+  </section>
+  <section class="c-chapter" id="track">
+    <div><span class="c-kicker">02 / Fleet coordination</span>
+      <h2>Junction occupied?</h2>
+      <p>I used PID to follow lines and RFID to identify junctions. I added node reservations to the A* planner. When paths intersect, one vehicle waits, yields or takes another route.</p>
+      <p>The map uses all 12 nodes from the course file. Block B on the way from A to G. What should the robot do if you block E as well?</p>
+      <a class="read" href="/blog/kavsak-en.html">Explore junction logic <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+    </div>
+    <div class="c-panel routing">
+      <div class="c-route-head"><span>A* simulation</span><button id="route-reset">Reset</button></div>
+      <div id="network"><svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <p class="c-note">Tap a node to block or reopen it.</p>
+      <div class="c-readout" aria-live="polite"><b id="route-path"></b><p id="route-hint"></p></div>
+    </div>
+  </section>
+  <section class="c-chapter" id="camera">
+    <div><span class="c-kicker">03 / Computer vision</span>
+      <h2>From camera to arm</h2>
+      <p>I labelled frames from the onboard cameras and trained YOLO11s, achieving 0.97 mAP@50. I mapped each cube from image to floor coordinates and calculated joint angles with inverse kinematics. I designed and 3D printed the chassis and arm parts.</p>
+      <p>I intersect a ray from the camera with the floor. When the arm reaches that position the electromagnet engages. A microswitch confirms the grip.</p>
+      <a class="read" href="/blog/kol-en.html">Try inverse kinematics <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+    </div>
+    <div class="captures">
+      <div id="feed"><img src="/cube/frame-7.jpg" width="480" height="320" alt="ESP32-CAM"><i hidden></i></div>
+      <div class="film"></div>
+      <p class="c-note" id="capture-label" aria-live="polite"></p>
+      <a class="read" id="raw-frame" href="https://github.com/olcaykoyuturk/CubeFleet/tree/main/dataset">Original frame <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </div>
+  </section>
+  <section class="c-chapter" id="rtos">
+    <div>
+      <span class="c-kicker">04 / ESP32 · FreeRTOS</span>
+      <h2>Why was the arm waiting?</h2>
+      <p>When Wi-Fi traffic interfered with ultrasonic timing, I switched to interrupt-based echo measurement. I moved camera streaming to a separate FreeRTOS task to keep arm commands responsive.</p>
+      <p>I pinned streaming to core 0. The main loop updates arm position, checks grip and protects the magnet without waiting for the browser to read another frame.</p>
+      <a class="read" href="https://github.com/olcaykoyuturk/CubeFleet/blob/8d446294f3f7d55808c84c421ff97d5df545506c/firmware/camera/mjpeg_server.ino#L402">mjpeg_server.ino <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </div>
+    <div class="c-panel scheduler">
+      <div class="c-options"><button aria-pressed="false" data-split="0">One loop</button><button aria-pressed="true" data-split="1">Separate task</button></div>
+      <label for="lag">Example frame transfer time <b id="delay"></b></label>
+      <input type="range" id="lag" min="10" max="120" step="10" value="80">
+      <div class="lanes"><span>MJPEG</span><div></div><span>Servo</span><div></div></div>
+      <p id="timing" aria-live="polite"></p>
+      <small>Illustrative timing with a 20 ms servo interval. All timings are simulated.</small>
+    </div>
+  </section>
+  <details class="c-parts"><summary>Printed chassis and arm parts</summary><img loading="lazy" width="1500" height="866" src="/cube/parts.png" alt="Base, cover and arm brackets"></details>
+  <div class="c-end"><a class="read" href="/en.html#projects">← All projects</a><div class="project-links">
+  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
+  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</a>
+</div></div>
+</main>
+</body>
+</html>

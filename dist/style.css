@@ -202,6 +202,8 @@ nav,
   justify-content: space-between;
 }
 .logo {
+  -webkit-touch-callout: none;
+  user-select: none;
   display: flex;
   width: 62px;
   color: #f3fbfa;

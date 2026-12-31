@@ -68,13 +68,6 @@ priv fn details(en: bool, post: Article) -> str {
 priv fn projects(en: bool) -> str {
     let mbus = tr(en,"M-Bus sayaç okuyucu","M-Bus meter reader")
     let analyzer = tr(en,"Ses analizörü","Audio analyser")
-    let inside = """
-    <p>${fleet(en)}</p>
-    <h3>${tr(en,"İki araç, tek kavşak","Two vehicles, one junction")}</h3><p>${routes(en)}</p>
-    <h3>${tr(en,"Kameradan kola","From camera to arm")}</h3><p>${vision(en)}</p>
-    <h3>${tr(en,"ESP32’de zamanlama","Timing on the ESP32")}</h3><p>${timing(en)}</p>
-    ${project_links(en)}
-    """
     let water = "<p>${meters(en)}</p><p>${reports(en)}</p>"
     let audio = "<p>${sound(en)}</p><p>${spectrum(en)}</p>"
     """
@@ -86,13 +79,12 @@ priv fn projects(en: bool) -> str {
           <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
           <h3>CubeFleet</h3>
           <p>${fleet(en)}</p>
-          <a class="read" href="#cubefleet">${tr(en,"Projeyi incele","Explore project")}${icon("right")}</a>
+          <a class="read" href="${cube_url(en)}">${tr(en,"Projeyi incele","Explore project")}${icon("right")}</a>
           ${project_links(en)}
         </div>
       </div>
       <a class="project-row" href="#mbus">${icon("meter")}<h3>$mbus</h3><span>Python / SQLite / M-Bus</span>${icon("out")}</a>
       <a class="project-row" href="#audio">${icon("wave")}<h3>$analyzer</h3><span>NumPy / PyAudio / FFT</span>${icon("out")}</a>
-      ${details(en, Article { id: "cubefleet", title: "CubeFleet", tag: "2025 – 2026", body: inside })}
       ${details(en, Article { id: "mbus", title: mbus, tag: "Teksan / 2025", body: water })}
       ${details(en, Article { id: "audio", title: analyzer, tag: "Netax Technologies / 2024", body: audio })}
     </div></section>

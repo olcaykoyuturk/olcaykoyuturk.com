@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#06090c">
   <title>OK+ · Resonance — Olcay Koyutürk</title>
-  <meta name="description" content="Shape light in six interactive particle scenes. Match the rings in Resonance to test your timing.">
+  <meta name="description" content="See sound in Frequency, relax with favourite scenes in Zen and match rings in Resonance.">
   <link rel="canonical" href="https://olcaykoyuturk.com/ok/en/">
   <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
   <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
@@ -59,11 +59,17 @@
         <h1>Resonance<span>.</span></h1>
         <p id="instructions">Hold to gather the light. Release to watch ripples spread through the stars.</p>
         <p id="result" role="status" hidden></p>
+        <p id="spectrum-info" hidden>Bass expands the ring, mids bend the wave and highs send sparks outward. <a href="/blog/fft-en.html">FFT ↗</a></p>
         <div class="launch">
           <button class="button solid" id="watch"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Just watch</button>
           <button class="button" id="start" disabled><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg><span>Start game</span></button>
-          <span class="best" hidden>Best <b id="best">0</b></span>
         </div>
+        <div class="plus-links">
+          <button id="frequency"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wave"/></svg>Frequency</button>
+          <button id="zen-open">◐ Zen</button>
+          <button id="goals-open">✧ Goals</button>
+        </div>
+        <span class="best" hidden>Best <b id="best">0</b></span>
       </div>
       <div class="cockpit" hidden>
         <div><span>Pulse</span><b id="round">01 / 08</b></div>
@@ -80,7 +86,7 @@
         </span>
         <div class="scenes" role="group" aria-label="Scene">
           <button id="prev" aria-label="Previous scene"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></button>
-          <span id="scene-name" aria-live="polite">Eclipse</span>
+          <button id="scene-name" aria-haspopup="dialog" aria-live="polite">Eclipse</button>
           <button id="next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></button>
         </div>
         <span class="hit-tip" hidden>Tap when the rings line up</span>
@@ -106,6 +112,12 @@
         </div>
       </div>
     </div>
+    <div id="zen-clock" hidden><span></span><b></b></div>
+    <div id="zen-done" hidden><h2>Session complete</h2><button class="button" id="zen-exit">Return</button></div>
+    <dialog id="plus-panel" aria-labelledby="panel-title">
+      <div class="panel-top"><h2 id="panel-title"></h2><button id="panel-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
+      <div id="panel-body"></div>
+    </dialog>
   </main>
 </body>
 </html>

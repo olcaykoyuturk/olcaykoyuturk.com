@@ -88,7 +88,7 @@
       <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
       <h3>CubeFleet</h3>
       <p>Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.</p>
-      <a class="read" href="#cubefleet">Explore project<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+      <a class="read" href="/cubefleet/en/">Explore project<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
       <div class="project-links">
   <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
   <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</a>
@@ -97,17 +97,6 @@
   </div>
   <a class="project-row" href="#mbus"><svg class="icon" aria-hidden="true"><use href="/icons.svg#meter"/></svg><h3>M-Bus meter reader</h3><span>Python / SQLite / M-Bus</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
   <a class="project-row" href="#audio"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wave"/></svg><h3>Audio analyser</h3><span>NumPy / PyAudio / FFT</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
-  <dialog id="cubefleet" aria-labelledby="title-cubefleet">
-  <div class="dialogbar"><span>2025 – 2026</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
-  <article><h2 id="title-cubefleet">CubeFleet</h2><p>Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.</p>
-<h3>Two vehicles, one junction</h3><p>I used PID to follow lines and RFID to identify junctions. I added node reservations to the A* planner. When paths intersect, one vehicle waits, yields or takes another route.</p>
-<h3>From camera to arm</h3><p>I labelled frames from the onboard cameras and trained YOLO11s, achieving 0.97 mAP@50. I mapped each cube from image to floor coordinates and calculated joint angles with inverse kinematics. I designed and 3D printed the chassis and arm parts.</p>
-<h3>Timing on the ESP32</h3><p>When Wi-Fi traffic interfered with ultrasonic timing, I switched to interrupt-based echo measurement. I moved camera streaming to a separate FreeRTOS task to keep arm commands responsive.</p>
-<div class="project-links">
-  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#github"/></svg> GitHub</a>
-  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg>Watch demo</a>
-</div></article>
-</dialog>
   <dialog id="mbus" aria-labelledby="title-mbus">
   <div class="dialogbar"><span>Teksan / 2025</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
   <article><h2 id="title-mbus">M-Bus meter reader</h2><p>I wrote a Python desktop application to read eight water meters over M-Bus. I implemented frame construction, checksums and BCD decoding from scratch.</p><p>I polled each meter on a background thread, distinguishing invalid replies from timeouts. I stored readings in SQLite and built eight reports including consumption trends, limit violations and apartment comparisons. I added charts and PDF export and packaged the app with PyInstaller.</p></article>

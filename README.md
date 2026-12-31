@@ -26,12 +26,16 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | `portfolio/particles.blood`, `model/field.js` | Parçacık konumlarını, hızını, ışık şiddetini ve hareketlere tepkisini hesaplayan WebAssembly işlevi ve WebGL çizimi |
 | `portfolio/tools.blood`, `public/bench.js`, `model/inspector.js` | Ayrı araç sayfası, etkileşimli 3B modeller ve WebGL olmayan cihazlar için 2B çizimler |
 | `portfolio/lab.blood` | UART 8 veri biti, eşlik ve dur bitleri, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
+| `portfolio/cube.blood`, `model/carrier.js`, `public/cube.js` | [CubeFleet](/portfolio/cube.blood) için ayrı proje sayfası. Fotoğraflar, parça çizimi ve 12 kavşaklı saha [proje deposundaki sürümden](https://github.com/olcaykoyuturk/CubeFleet/tree/8d446294f3f7d55808c84c421ff97d5df545506c) alınmıştır. 3B araç temsili, FreeRTOS zamanlaması eğitim amaçlı bir simülasyondur. |
 | `portfolio/fleet.blood` | CubeFleet Mini hareket, geçit, çarpışma ve teslimat kuralları |
 | `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
 | `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
 | `public/particles.js`, `flow.js`, `ripple.js` | Giriş ekranının arka planı, bölümleri birbirine bağlayan devre izi ve iletişim bölümündeki OK imzası |
-| `portfolio/resonance.blood`, `public/resonance.js`, `cosmos.js`, `soundscape.js` | OK+ ortam ve oyun efektlerinin ses düzeylerini tarayıcıda ayrı ayrı hatırlar. Ses simgesinin üzerine gelerek veya dokunarak iki ayarı da açabilirsin. Ana sessize alma düğmesi kayıtlı seviyeleri korur. Tarayıcı otomatik oynatmayı engellerse ses ilk etkileşimde başlar. Altı sahnenin ortam sesleri geçişlerde birbirine karışır. Sekiz atışlık oyunda üst üste üç isabet Nova’yı açar. Çarpan beşinci isabette 2× olur. Yörüngeler ve temel puan Blood ile hesaplanır. |
+| `portfolio/resonance.blood`, `public/resonance.js`, `cosmos.js`, `soundscape.js` | OK+ ortam ve oyun efektlerinin ses düzeylerini tarayıcıda ayrı ayrı hatırlar. Ses simgesinin üzerine gelerek veya dokunarak iki ayarı da açabilirsin. Ana sessize alma düğmesi kayıtlı seviyeleri korur. Tarayıcı otomatik oynatmayı engellerse ses ilk etkileşimde başlar. Yedi açık sahnenin ortam sesleri geçişlerde birbirine karışır. Sekiz atışlık oyunda üst üste üç isabet Nova’yı açar. Çarpan beşinci isabette 2× olur. Yörüngeler ve temel puan Blood ile hesaplanır. |
 | `public/prefs.js`, `site.js`, `tools.js` | Ortak menü, sayfa geçişleri, temalar, ana sayfa ve araç ekranları |
+| `public/frequency.js` | `/ok/#frequency` sahnesinde yalnızca ortam sesini 4096 örnekli FFT ile analiz eder. 88 logaritmik bant, çift yay üzerinde gösterilir. Mikrofon kullanmaz. |
+| `public/retreat.js` | `/ok/#zen` ekranında yıldızlı sahneler ve 5, 10, 15 veya 30 dakikalık seanslar. `/ok/#goals` ekranında günlük hedef, başarımlar ve parçacık görünümleri. İlerleme yerel saat ve tarayıcı depolaması kullanır. |
+| `public/terminal.js` | Alt + K ile veya logoya basılı tutunca yüklenen küçük konsol. `help` ile komutları, `trace` ile ilk ipucunu gösterir. |
 | `public/fleet.js`, `model/fleet.js`, `public/yard.js` | CubeFleet taşıma döngüsü, eklemli 3B araçlar ve WebGL bulunmadığında izometrik çizim |
 | `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
 | `public/style.css`, `fleet.css`, `cv.css` | Ekran temaları, simülasyon ve A4 baskı düzeni |

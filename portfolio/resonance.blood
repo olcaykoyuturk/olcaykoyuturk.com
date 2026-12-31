@@ -13,7 +13,7 @@ priv fn plus_page(en: bool) -> str {
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <meta name="theme-color" content="#06090c">
       <title>OK+ · ${tr(en,"Rezonans","Resonance")} — Olcay Koyutürk</title>
-      <meta name="description" content="${tr(en,"Altı parçacık sahnesinde ışığı şekillendir. Rezonans’ta halkaları eşleştir ve zamanlamanı ölç.","Shape light in six interactive particle scenes. Match the rings in Resonance to test your timing.")}">
+      <meta name="description" content="${tr(en,"Frekans’ta sesi gör, Zen’de favori sahnelerini izle. Rezonans’ta halkaları eşleştir ve zamanlamanı ölç.","See sound in Frequency, relax with favourite scenes in Zen and match rings in Resonance.")}">
       <link rel="canonical" href="https://olcaykoyuturk.com${plus_url(en)}">
       <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
       <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
@@ -38,11 +38,17 @@ priv fn plus_page(en: bool) -> str {
             <h1>${tr(en,"Rezonans","Resonance")}<span>.</span></h1>
             <p id="instructions">${tr(en,"Basılı tutarak ışığı topla. Bıraktığında parçacıkların dalga dalga yayılışını izle.","Hold to gather the light. Release to watch ripples spread through the stars.")}</p>
             <p id="result" role="status" hidden></p>
+            <p id="spectrum-info" hidden>${tr(en,"Bas halkayı genişletir, orta frekanslar dalgayı büker. Tizlerde ışık izlerini izle.","Bass expands the ring, mids bend the wave and highs send sparks outward.")} <a href="/blog/fft${tr(en,"","-en")}.html">FFT ↗</a></p>
             <div class="launch">
               <button class="button solid" id="watch"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>${tr(en,"Sadece izle","Just watch")}</button>
               <button class="button" id="start" disabled>${icon("play")}<span>${tr(en,"Oyuna başla","Start game")}</span></button>
-              <span class="best" hidden>${tr(en,"Rekor","Best")} <b id="best">0</b></span>
             </div>
+            <div class="plus-links">
+              <button id="frequency">${icon("wave")}${tr(en,"Frekans","Frequency")}</button>
+              <button id="zen-open">◐ Zen</button>
+              <button id="goals-open">✧ ${tr(en,"Görevler","Goals")}</button>
+            </div>
+            <span class="best" hidden>${tr(en,"Rekor","Best")} <b id="best">0</b></span>
           </div>
           <div class="cockpit" hidden>
             <div><span>${tr(en,"Atış","Pulse")}</span><b id="round">01 / 08</b></div>
@@ -59,7 +65,7 @@ priv fn plus_page(en: bool) -> str {
             </span>
             <div class="scenes" role="group" aria-label="${tr(en,"Sahne","Scene")}">
               <button id="prev" aria-label="${tr(en,"Önceki sahne","Previous scene")}">${icon("right")}</button>
-              <span id="scene-name" aria-live="polite">${tr(en,"Tutulma","Eclipse")}</span>
+              <button id="scene-name" aria-haspopup="dialog" aria-live="polite">${tr(en,"Tutulma","Eclipse")}</button>
               <button id="next" aria-label="${tr(en,"Sonraki sahne","Next scene")}">${icon("right")}</button>
             </div>
             <span class="hit-tip" hidden>${tr(en,"Halkalar üst üste geldiğinde dokun","Tap when the rings line up")}</span>
@@ -85,6 +91,12 @@ priv fn plus_page(en: bool) -> str {
             </div>
           </div>
         </div>
+        <div id="zen-clock" hidden><span></span><b></b></div>
+        <div id="zen-done" hidden><h2>${tr(en,"Seans tamamlandı","Session complete")}</h2><button class="button" id="zen-exit">${tr(en,"Geri dön","Return")}</button></div>
+        <dialog id="plus-panel" aria-labelledby="panel-title">
+          <div class="panel-top"><h2 id="panel-title"></h2><button id="panel-close" aria-label="${tr(en,"Kapat","Close")}">${icon("close")}</button></div>
+          <div id="panel-body"></div>
+        </dialog>
       </main>
     </body>
     </html>
@@ -115,7 +127,8 @@ test "pulses score symmetrically and get more precise" {
 @export("resonance")
 pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32,
                  polar: f32, tide: f32, lotus: f32, nova: f32, stamp: f32,
-                 px: f32, py: f32, push: f32, recoil: f32, tilt: f32) {
+                 px: f32, py: f32, push: f32, recoil: f32, tilt: f32,
+                 frequency: f32, bass: f32, mid: f32, treble: f32) {
     let sn = wave(tilt)
     let cs = wave(tilt + 0.25)
     for i in 0..(points.len() / 10) {
@@ -219,6 +232,21 @@ pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32
             y = y + nova * r * wave(b)
             gain = gain + nova * (1.02 - v * 0.8)
             color = color + nova * (1.0 - v)
+        }
+        if frequency > 0.0 {
+            let phi = u + t * (0.42 + 0.15 * v)
+            let beat = 0.88 + bass * 0.19
+            let crest = wave(phi * 3.0 - 2.0 * t)
+            let twist = wave(phi * 5.0 + t * 1.4 + v * 0.37)
+            let r = beat + (0.11 + 0.10 * mid) * crest + (0.085 + 0.12 * v) * twist
+            let edge = saturate((v - 0.81) * 5.26)
+            let burst = edge * edge * (0.39 + 0.72 * treble) * (0.32 + z)
+            let depth = 0.5 + 0.5 * wave(phi + 0.27 + t * 0.3)
+            r = r + burst + (k - 0.5) * (0.062 + v * v * 0.2)
+            x = x + frequency * r * wave(phi + 0.25)
+            y = y + frequency * (r * wave(phi) * 0.82 + (v - 0.5) * 0.14)
+            gain = gain + frequency * (0.48 + depth * 0.39 + treble * edge) * (1.0 - edge * 0.54)
+            color = color + frequency * saturate(depth * 0.84 + v * 0.16)
         }
         let dx = x * cs - y * sn
         let dy = x * sn + y * cs

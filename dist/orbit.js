@@ -2,13 +2,12 @@
 // view also drives the low-power 2D renderer.
 const home = { yaw: Math.PI / 4, pitch: Math.atan2(6.53, Math.hypot(7, 7)), zoom: 1, x: 0, y: 0 }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
-export function orbit(frame, draw) {
-  const surface = frame.querySelector('.fleet-map')
+export function orbit(frame, draw, initial = home, surface = frame.querySelector('.fleet-map')) {
   const minus = frame.querySelector('.zoom-out'),
     plus = frame.querySelector('.zoom-in')
   const reset = frame.querySelector('.view-reset'),
     amount = frame.querySelector('.zoom-value')
-  const view = { ...home },
+  const view = { ...initial },
     touches = new Map()
   const min = 0.75,
     max = 3
@@ -41,7 +40,7 @@ export function orbit(frame, draw) {
     refresh()
   }
   function restore() {
-    Object.assign(view, home)
+    Object.assign(view, initial)
     refresh()
   }
   plus.onclick = () => zoom(1.2)
