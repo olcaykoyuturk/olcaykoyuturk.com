@@ -1,3 +1,4 @@
+import { orbit } from './orbit.js'
 import { createYard } from './yard.js'
 
 const duration = 10.8
@@ -60,17 +61,29 @@ export function drawFleet(frame, txt) {
       <span><i></i><b></b></span>
       <button type="button" class="priority" title="${txt('Geçiş önceliğini değiştir', 'Swap crossing priority')}">${txt('Öncelik', 'Priority')} <strong>A</strong> ⇄</button>
     </div>
-    <button class="fleet-map" aria-label="${txt('CubeFleet Mini oyununu aç', 'Play CubeFleet Mini')}" aria-haspopup="dialog">
+    <div class="fleet-map" tabindex="0" role="group" aria-label="${txt('CubeFleet sahnesi. Sürükleyerek veya ok tuşlarıyla döndür. Fare tekerleği veya artı ve eksi tuşlarıyla yakınlaştır.', 'CubeFleet scene. Drag or use the arrow keys to rotate. Zoom with the wheel or the plus and minus keys.')}" title="${txt('Döndürmek için sürükle · Yakınlaştırmak için tekerleği çevir · Kaydırmak için Shift ile sürükle', 'Drag to rotate · Scroll to zoom · Shift-drag to pan')}">
       <canvas class="sim" aria-hidden="true"></canvas>
-      <span class="mini-cue"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>${txt('Oyna', 'Play')}</span></span>
-    </button>
+    </div>
     <div class="transport">
       <button class="run" type="button"></button>
       <input type="range" aria-label="${txt('Simülasyon zamanı', 'Simulation time')}" min="0" max="2159" value="0">
       <span></span>
+    </div>
+    <div class="fleet-tools">
+      <div class="camera-buttons">
+        <button type="button" class="zoom-out" aria-label="${txt('Uzaklaş', 'Zoom out')}">−</button>
+        <span class="zoom-value">100%</span>
+        <button type="button" class="zoom-in" aria-label="${txt('Yaklaş', 'Zoom in')}">+</button>
+        <button type="button" class="view-reset" aria-label="${txt('Görünümü sıfırla', 'Reset view')}" title="${txt('Görünümü sıfırla', 'Reset view')}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 1.2 7"/></svg></button>
+      </div>
+      <button type="button" class="play-fleet" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8c3 0 4 1.5 5 6l1 5c.7 4-2.5 5-5 2l-2-2H9l-2 2c-2.5 3-5.7 2-5-2l1-5c1-4.5 2-6 5-6ZM6 10.5h4M8 8.5v4M15 11.5h.5M18 9.5h.5"/></svg>
+        ${txt('Mini oyunu aç', 'Play CubeFleet Mini')}
+      </button>
     </div>`
   const flatCanvas = frame.querySelector('canvas')
   const yard = createYard(flatCanvas)
+  const view = orbit(frame, render)
   let viewport = null,
     requested = false
   async function initialiseScene() {
@@ -150,7 +163,7 @@ export function drawFleet(frame, txt) {
       )
     }
     lamp.style.background = colors[reserved ? owner : priority]
-    if (viewport) viewport(state, colors)
+    if (viewport) viewport(state, colors, view)
     else drawFlat(vehicles, t, owner)
     slider.value = Math.min(+slider.max, Math.round(time * 100))
     slider.style.setProperty('--fraction', (time / (duration * 2)) * 100 + '%')
@@ -159,7 +172,7 @@ export function drawFleet(frame, txt) {
     slider.setAttribute('aria-valuetext', value)
   }
   function drawFlat(vehicles, t, owner) {
-    yard.start()
+    yard.start(view)
     for (const r of vehicles) {
       const color = colors[r.axis]
       for (const i of r.axis ? [2, 22] : [10, 14]) yard.pad(i, color)
@@ -179,7 +192,7 @@ export function drawFleet(frame, txt) {
       yard.pad(12, colors[owner], '', 0.435)
       yard.ping(12, colors[owner], (t * 1.3) % 1)
     }
-    for (const r of vehicles.sort((a, b) => a.pos - b.pos)) {
+    for (const r of vehicles.sort((a, b) => yard.depth(a) - yard.depth(b))) {
       if (r.waiting)
         yard.ping(time < duration ? (r.axis ? 7 : 11) : r.axis ? 17 : 13, colors[r.axis], (t * 1.8) % 1)
       yard.robot({ ...r, col: colors[r.axis] })

@@ -2,8 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// One world unit per RFID tile. The camera stays fixed while the arms and
-// wheels move, so the timing of a crossing can be compared in either direction.
+// One world unit per RFID tile. Orbit around the centre of the crossing.
 export function createFleetScene(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
   if (!gl) return null
@@ -14,8 +13,18 @@ export function createFleetScene(canvas) {
   const size = 3.86,
     height = (size * 423) / 640
   const camera = new T.OrthographicCamera(-size, size, height, -height, 0.1, 50)
-  camera.position.set(7, 6.72, 7)
-  camera.lookAt(0, 0.19, 0)
+  function orbit({ yaw, pitch, zoom, x, y }) {
+    const radius = 12 * Math.cos(pitch)
+    camera.position.set(radius * Math.sin(yaw), 0.19 + 12 * Math.sin(pitch), radius * Math.cos(yaw))
+    camera.lookAt(0, 0.19, 0)
+    // Fit the diagonal when viewed from above, before applying user zoom.
+    const scale = zoom * Math.min(1, 0.604 / Math.sin(pitch))
+    camera.left = (size * (-1 - 2 * x)) / scale
+    camera.right = (size * (1 - 2 * x)) / scale
+    camera.top = (height * (1 + 2 * y)) / scale
+    camera.bottom = (height * (-1 + 2 * y)) / scale
+    camera.updateProjectionMatrix()
+  }
   const group = (parent, x = 0, y = 0, z = 0) => {
     const g = new T.Group()
     g.position.set(x, y, z)
@@ -304,7 +313,8 @@ export function createFleetScene(canvas) {
   }
   const cars = [vehicle(0), vehicle(1)]
   let resolution = 0
-  return (state, colors) => {
+  return (state, colors, view) => {
+    orbit(view)
     const next = Math.min(
       1320,
       Math.round(Math.max(320, canvas.clientWidth) * Math.max(1.5, devicePixelRatio)),

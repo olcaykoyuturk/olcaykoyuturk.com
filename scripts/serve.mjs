@@ -17,7 +17,8 @@ const port = Number(process.env.PORT || 4173)
 export const server = createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-    if (path === '/') path = '/index.html'
+    if (path === '/blog' || path === '/blog/en') path += '/'
+    if (path.endsWith('/')) path += 'index.html'
     const file = resolve(root, '.' + path)
     const type = types[extname(file)]
     if (!type || !file.startsWith(root + sep)) throw Error()

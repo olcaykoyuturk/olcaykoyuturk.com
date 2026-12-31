@@ -1,6 +1,5 @@
 // Shared projection and geometry for the live demo and the dispatch puzzles.
 // Map coordinates are in tiles. Elevations are in projected pixels.
-const project = (u, v, z = 0) => [320 + (u - v) * 59, 83 + (u + v) * 31.5 - z]
 const tau = Math.PI * 2
 const center = (i) => [i % 5, Math.floor(i / 5)]
 
@@ -12,6 +11,18 @@ export function createYard(canvas) {
   const bg = cached.getContext('2d'),
     fg = canvas.getContext('2d')
   let c = bg
+  // The game keeps its original isometric view and hit coordinates.
+  let bearing = Math.PI / 4,
+    incline = Math.asin(31.5 / 59)
+  let sx = 1,
+    sz = 1,
+    slope = 31.5,
+    rise = 1
+  const depth = ({ u, v }) => (u - 2) * sx + (v - 2) * sz
+  const project = (u, v, z = 0) => [
+    320 + ((u - 2) * sz - (v - 2) * sx) * 59,
+    209 + depth({ u, v }) * slope - z * rise,
+  ]
   for (const pen of [bg, fg]) {
     pen.scale(pixelRatio, pixelRatio)
     pen.lineJoin = 'round'
@@ -61,20 +72,35 @@ export function createYard(canvas) {
   function slab(u, v, z, a, b, t, top, left, right, edge = '#061117', line = 1.3) {
     const floor = corners(u, v, z, a, b),
       lid = corners(u, v, z + t, a, b)
-    stroke([floor[1], floor[2], lid[2], lid[1]], edge, line, right)
-    stroke([floor[3], floor[2], lid[2], lid[3]], edge, line, left)
+    const side = (a, b, fill) => stroke([floor[a], floor[b], lid[b], lid[a]], edge, line, fill)
+    if (sx > 0) side(1, 2, right)
+    else side(0, 3, right)
+    if (sz > 0) side(3, 2, left)
+    else side(0, 1, left)
     stroke(lid, edge, line, top)
   }
-  function floor() {
+  function fitToView(pen, fit) {
+    pen.translate(320, 211.5)
+    pen.scale(fit, fit)
+    pen.translate(-320, -211.5)
+  }
+  function floor(fit = 1) {
     c = bg
+    c.clearRect(0, 0, 640, 423)
+    c.save()
+    fitToView(c, fit)
     glow([320, 260], 320, '#12566a52', 0.54)
     slab(2, 2, -21, 2.55, 2.55, 16, '#203540', '#14242f', '#0c1923', '#324a58', 1.5)
     slab(2, 2, -6, 2.54, 2.54, 5, '#14232b', '#263c4b', '#162a36', '#385360', 1)
     // Serial LEDs and cooling slots on the chamfered front edge.
     for (let i = 0; i < 50; i++) {
       const x = i / 10 - 0.43
-      stroke([project(x, 4.55, -10), project(x, 4.55, -16)], '#071017', 3.2)
-      stroke([project(4.55, x, -10), project(4.55, x, -16)], i % 15 === 0 ? '#83ecdd' : '#071017', 3.2)
+      stroke([project(x, sz > 0 ? 4.55 : -0.55, -10), project(x, sz > 0 ? 4.55 : -0.55, -16)], '#071017', 3.2)
+      stroke(
+        [project(sx > 0 ? 4.55 : -0.55, x, -10), project(sx > 0 ? 4.55 : -0.55, x, -16)],
+        i % 15 === 0 ? '#83ecdd' : '#071017',
+        3.2,
+      )
     }
     for (let i = 0; i < 25; i++) {
       const [u, v] = center(i)
@@ -119,6 +145,7 @@ export function createYard(canvas) {
       circle(pos, 4, '#5f7886', 0.55)
       circle(pos, 2.1, '#203640', 0.55)
     }
+    c.restore()
     c = fg
   }
   function pad(i, col, word = '', radius = 0.38) {
@@ -250,9 +277,27 @@ export function createYard(canvas) {
     stroke(path, col, 2)
     c.restore()
   }
-  function start() {
-    c.clearRect(0, 0, 640, 423)
+  function start(view) {
+    const fit = view ? Math.min(1, 0.602 / Math.sin(view.pitch)) : 1
+    if (view) {
+      if (view.yaw !== bearing || view.pitch !== incline) {
+        bearing = view.yaw
+        incline = view.pitch
+        sx = Math.SQRT2 * Math.sin(bearing)
+        sz = Math.SQRT2 * Math.cos(bearing)
+        slope = 59 * Math.sin(incline)
+        rise = Math.cos(incline) / 0.84
+        floor(fit)
+      }
+      c.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      c.clearRect(0, 0, 640, 423)
+      const zoom = view.zoom
+      c.translate(320 + 640 * view.x, 211.5 + 423 * view.y)
+      c.scale(zoom, zoom)
+      c.translate(-320, -211.5)
+    } else c.clearRect(0, 0, 640, 423)
     c.drawImage(cached, 0, 0, 640, 423)
+    if (view) fitToView(c, fit)
   }
   function ping(i, col, t) {
     const [u, v] = center(i)
@@ -276,5 +321,5 @@ export function createYard(canvas) {
     return u < 0 || v < 0 || u > 4 || v > 4 ? -1 : v * 5 + u
   }
   floor()
-  return { start, route, pad, crate, robot, wall, ping, hit }
+  return { start, depth, route, pad, crate, robot, wall, ping, hit }
 }

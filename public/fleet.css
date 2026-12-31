@@ -151,7 +151,7 @@
   border: 1px solid var(--line);
   overflow: hidden;
   display: grid;
-  grid-template-rows: 44px auto 44px;
+  grid-template-rows: 44px auto 44px auto;
   aspect-ratio: auto;
   background-color: #091016;
   background-image:
@@ -167,38 +167,110 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  touch-action: manipulation;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: -2px;
 }
-.fleet-map .mini-cue {
+.fleet-map.grabbing {
+  cursor: grabbing;
+}
+.fleet-map canvas {
+  pointer-events: none;
+}
+.fleet-tools,
+.camera-buttons,
+.play-fleet {
   display: flex;
   align-items: center;
-  gap: 6px;
-  position: absolute;
-  bottom: 4%;
-  right: 0;
+}
+.fleet-tools {
+  justify-content: space-between;
+  gap: 5px;
+  border-top: 1px solid var(--line);
+  padding: 11px 0 4px;
+  margin-top: 5px;
+}
+.camera-buttons {
+  color: var(--sub);
+  margin-left: -5px;
+}
+.camera-buttons button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font:
+    21px/1 Arial,
+    sans-serif;
+  color: var(--text);
+}
+.camera-buttons button:hover:not(:disabled) {
+  background: #ffffff0a;
   color: var(--accent);
+}
+.camera-buttons button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.zoom-value {
   font:
     13px mono,
     monospace;
+  width: 46px;
+  text-align: center;
 }
-.mini-cue .icon {
-  width: 19px;
-  height: 19px;
-  transition: transform 0.36s var(--ease-out);
+.view-reset .icon {
+  width: 17px;
+  height: 17px;
 }
-.mini-cue span {
-  opacity: 0;
-  transition: opacity 0.24s;
+.play-fleet {
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 13px;
+  border: 1px solid rgba(var(--rgb), 0.24);
+  border-radius: 7px;
+  color: var(--accent);
+  background: rgba(var(--rgb), 0.055);
 }
-.fleet-map:is(:hover, :focus-visible) .mini-cue span {
-  opacity: 1;
+.play-fleet:hover {
+  background: rgba(var(--rgb), 0.115);
+  border-color: var(--accent);
 }
-.fleet-map:is(:hover, :focus-visible) .icon {
-  transform: rotate(60deg);
+@media (max-width: 530px) {
+  .fleet-tools {
+    padding: 8px 0 5px;
+    margin-top: 0;
+  }
+  .camera-buttons button {
+    width: 32px;
+  }
+  .zoom-value {
+    width: 35px;
+    font-size: 11px;
+  }
+  .play-fleet {
+    padding: 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .play-fleet .icon {
+    width: 17px;
+  }
 }
-@media (hover: none) {
-  .mini-cue span {
-    opacity: 1;
+@media (max-width: 374px) {
+  .play-fleet {
+    font-size: 11px;
+  }
+  .play-fleet .icon {
+    display: none;
   }
 }
 .sim,

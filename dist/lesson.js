@@ -1,7 +1,8 @@
 import { solveArm } from './kinematics.js'
 
 export function illustrate(figure) {
-  const kind = figure.dataset.kind
+  const preview = !!figure.dataset.post
+  const kind = figure.dataset.kind || figure.dataset.post
   const canvas = figure.querySelector('canvas'),
     c = canvas.getContext('2d')
   const root = document.documentElement,
@@ -315,11 +316,12 @@ export function illustrate(figure) {
       return first ? 'A → X → B' : 'C → X'
     },
   }
-  let p = 0,
+  const initial = { kol: 0.02, uart: 0.67, adc: 0.38, kavsak: 0.24, bcd: 0.26, fft: 0.58 }
+  let p = preview ? initial[kind] : 0,
     handle = 0,
     last = 0,
     visible = true,
-    run = root.dataset.motion !== 'off'
+    run = !preview && root.dataset.motion !== 'off'
   function paint() {
     if (!w || !h) return
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -330,6 +332,7 @@ export function illustrate(figure) {
     c.lineCap = 'round'
     c.textBaseline = 'middle'
     const desc = scenes[kind](p)
+    if (preview) return
     if (output.value !== desc) {
       output.value = desc
       scale.setAttribute('aria-valuetext', desc)
@@ -345,19 +348,31 @@ export function illustrate(figure) {
   function sync() {
     cancelAnimationFrame(handle)
     last = 0
-    play.setAttribute('aria-pressed', run)
-    play.setAttribute('aria-label', run ? txt('Duraklat', 'Pause') : txt('Oynat', 'Play'))
+    play?.setAttribute('aria-pressed', run)
+    play?.setAttribute('aria-label', run ? txt('Duraklat', 'Pause') : txt('Oynat', 'Play'))
     if (run && visible && !document.hidden) handle = requestAnimationFrame(step)
   }
-  scale.oninput = () => {
-    p = scale.value / 1000
-    run = false
-    sync()
-    paint()
-  }
-  play.onclick = () => {
-    run = !run
-    sync()
+  if (preview) {
+    const activate = () => {
+      run =
+        root.dataset.motion !== 'off' &&
+        (figure.matches(':focus-visible') ||
+          (matchMedia('(hover:hover)').matches && figure.matches(':hover')))
+      sync()
+    }
+    for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur'])
+      figure.addEventListener(event, activate)
+  } else {
+    scale.oninput = () => {
+      p = scale.value / 1000
+      run = false
+      sync()
+      paint()
+    }
+    play.onclick = () => {
+      run = !run
+      sync()
+    }
   }
   document.addEventListener('visibilitychange', sync)
   new IntersectionObserver(([e]) => {

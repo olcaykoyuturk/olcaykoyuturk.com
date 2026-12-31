@@ -49,10 +49,11 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - Ana sayfada dört robot sırayla sahneye çıkar. Her robot sahnede sekiz saniye kalır. Simgeler, yatay kaydırma veya robot alanına odaklandıktan sonra yön tuşlarıyla seçim yapabilirsin. Halka düğmesi otomatik geçişi duraklatır. Hareket azaltma açıkken seçim elle yapılır.
 - Robotlar tıklamaya, basılı tutup bırakmaya ve art arda üç tıklamaya farklı tepkiler verir. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Sekme veya sahne görünmez olduğunda sahne saati durur.
 - Deneyim başlığının üstündeki dalgayı fareyle şekillendir. Basılı tutunca parçacıklar OK simgesini oluşturur.
-- CubeFleet haritasına tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
+- CubeFleet sahnesini sürükleyerek döndür. Fare tekerleğiyle veya iki parmakla yakınlaştır. Yakından bakarken Shift ile sürükleyerek ya da iki parmakla kaydır. Ok tuşları, +, − ve Home da kamerayı kontrol eder.
+- Sahnenin altındaki “Mini oyunu aç” düğmesiyle CubeFleet Mini’yi başlat. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
 - CubeFleet’te öncelik düğmesi kavşaktan ilk geçecek aracı belirler. Araçlar hareket halindeyse seçim sonraki yöne uygulanır. Zaman çubuğuyla durdurup aynı anda iki farklı önceliği karşılaştırabilirsin.
 - `model/contact.js` ayağın yere değdiği anda halka, tekerin aldığı yola göre lastik izi ve pervane ekseninden hava akımı üretir.
-- Yazılar aynı sekmede açılır. Yayındaki adresler `/blog/kol`, `/blog/uart`, `/blog/adc`, `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. Yazıdaki çizimi zaman çubuğuyla ileri geri sarabilirsin.
+- Blog listesi Türkçede `/blog/`, İngilizcede `/blog/en/` adresinde. Yazılar aynı sekmede açılır. Yayındaki adresler `/blog/kol`, `/blog/uart`, `/blog/adc`, `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. Yazıdaki çizimi zaman çubuğuyla ileri geri sarabilirsin.
 - `/tools` sayfasında `#arm`, `#uart`, `#adc`, `#bits` bağlantılarıyla bir araç seçebilirsin. 3B modeli sürükleyerek ya da ok tuşlarıyla döndür. İngilizce sürümlerin sonuna `-en` gelir. Eski bağlantılar geçerlidir. `#bcd-42` bit editöründeki örneği açar.
 
 ## Yayın

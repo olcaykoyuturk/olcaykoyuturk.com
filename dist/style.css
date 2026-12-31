@@ -585,7 +585,6 @@ h1 span {
 .place,
 .meta,
 .job > span,
-.note > span,
 .project-row > span,
 .dialogbar > span {
   font:
@@ -701,7 +700,6 @@ h3 {
   padding-bottom: 68px;
 }
 .meta,
-.note > span,
 .read {
   color: var(--accent);
 }
@@ -730,8 +728,7 @@ article p {
   gap: 28px;
   font-size: 15px;
 }
-.project-row,
-.note {
+.project-row {
   display: grid;
   align-items: center;
   gap: 25px;
@@ -744,8 +741,7 @@ article p {
   width: 34px;
   height: 30px;
 }
-.project-row > .icon:last-child,
-.note .icon {
+.project-row > .icon:last-child {
   justify-self: end;
   width: 25px;
   height: 25px;
@@ -912,7 +908,6 @@ article p {
   margin-top: 9px;
 }
 .job h3,
-.note h3,
 .project-row h3 {
   font-size: clamp(23px, 2vw, 32px);
 }
@@ -921,13 +916,8 @@ article p {
   font-size: 16px;
   line-height: 1.7;
 }
-#blog,
 #experience {
   padding-bottom: clamp(44px, 5vw, 88px);
-}
-.note {
-  grid-template-columns: 18% 1fr auto;
-  padding-block: 38px;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -1046,12 +1036,10 @@ footer h2 {
     color: var(--bg);
     border-color: transparent;
   }
-  .project-row:hover .icon:last-child,
-  .note:hover .icon {
+  .project-row:hover .icon:last-child {
     transform: translate(3px, -3px);
   }
-  .project-row .icon,
-  .note .icon {
+  .project-row .icon {
     transition: transform 0.2s var(--ease-out);
   }
 }
@@ -1231,8 +1219,7 @@ footer h2 {
   .scroll {
     display: none;
   }
-  .project-row,
-  .note {
+  .project-row {
     grid-template-columns: 1fr auto;
     gap: 9px;
     padding: 24px 0;
@@ -1244,15 +1231,13 @@ footer h2 {
   .project-row .icon:first-child {
     display: none;
   }
-  .project-row .icon:last-child,
-  .note .icon {
+  .project-row .icon:last-child {
     grid-column: 2;
     grid-row: 1/3;
     width: 20px;
   }
   .meta,
   .project-row > span,
-  .note > span,
   .dialogbar > span,
   .job > span {
     font-size: 13px;

@@ -28,7 +28,7 @@ priv fn tools_page(en: bool) -> str {
         <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
         <div class="actions">
           <a class="all-posts" href="$home">${icon("right")}${tr(en,"Ana sayfa","Home")}</a>
-          <a href="${home}#blog">Blog</a>
+          <a href="${blog_url(en)}">Blog</a>
           <a class="lang" href="${lab_url(!en)}">${icon("globe")}${tr(en,"EN","TR")}</a>
         </div>
       </div></header>

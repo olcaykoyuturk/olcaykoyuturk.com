@@ -49,8 +49,10 @@ try {
   closeSync(output)
 }
 const parts = readFileSync('output/pages.html', 'utf8').split('\n<!--PAGE-->\n')
-assert.equal(parts.length, 19)
-mkdirSync('dist/blog', { recursive: true })
+const posts = ['kol', 'uart', 'adc', 'kavsak', 'bcd', 'fft']
+const pagesPerLanguage = 4 + posts.length
+assert.equal(parts.length, 2 * pagesPerLanguage + 1)
+mkdirSync('dist/blog/en', { recursive: true })
 cpSync('public', target, { recursive: true })
 await build({
   entryPoints: ['model/quadruped.js'],
@@ -80,17 +82,23 @@ const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || '
 try {
   const page = await browser.newPage()
   for (const [i, locale] of ['TR', 'EN'].entries()) {
-    const html = parts[9 * i]
+    const html = parts[pagesPerLanguage * i]
     const file = 'dist/' + (i ? 'en' : 'index') + '.html'
     writeFileSync(file, html)
-    writeFileSync('dist/tools' + (i ? '-en' : '') + '.html', parts[9 * i + 2])
-    for (const [p, slug] of ['kol', 'uart', 'adc', 'kavsak', 'bcd', 'fft'].entries()) {
-      const post = parts[9 * i + 3 + p]
+    writeFileSync('dist/tools' + (i ? '-en' : '') + '.html', parts[pagesPerLanguage * i + 2])
+    const blogIndex = parts[pagesPerLanguage * i + 3]
+    assert.equal((blogIndex.match(/data-post=/g) || []).length, posts.length)
+    writeFileSync(i ? 'dist/blog/en/index.html' : 'dist/blog/index.html', blogIndex)
+    for (const [p, slug] of posts.entries()) {
+      const post = parts[pagesPerLanguage * i + 4 + p]
       const filename = slug + (i ? '-en' : '')
       assert.ok(post.includes('rel="canonical" href="https://olcaykoyuturk.com/blog/' + filename + '"'))
       writeFileSync('dist/blog/' + filename + '.html', post)
     }
-    writeFileSync('output/cv.html', parts[9 * i + 1].replace('href="cv.css"', 'href="../dist/cv.css"'))
+    writeFileSync(
+      'output/cv.html',
+      parts[pagesPerLanguage * i + 1].replace('href="cv.css"', 'href="../dist/cv.css"'),
+    )
     await page.goto(pathToFileURL(resolve('output/cv.html')).href)
     await page.evaluate(() => document.fonts.ready)
     const pdf = await page.pdf({

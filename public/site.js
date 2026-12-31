@@ -131,9 +131,13 @@ function syncDialog() {
     location.replace(toolsUrl + (location.hash === '#tools' ? '' : location.hash))
     return
   }
-  const article = all('.note').find((link) => location.hash === '#' + link.dataset.post)
-  if (article) {
-    location.replace(article.href)
+  if (location.hash === '#blog') {
+    location.replace($('nav a[href*="blog"]').href)
+    return
+  }
+  const post = location.hash.slice(1)
+  if (['kol', 'kavsak', 'bcd', 'fft'].includes(post)) {
+    location.replace('/blog/' + post + txt('', '-en') + '.html')
     return
   }
   const next = document.getElementById(location.hash.slice(1))
@@ -185,7 +189,7 @@ const engine = loadEngine().catch(() => null)
 window.addEventListener('fleet-code', () => location.assign(toolsUrl + '#mission'))
 startBoard(engine)
 ripple($('#ripple'))
-$('.fleet-map').onclick = async () => {
+$('.play-fleet').onclick = async () => {
   const lab = await engine
   if (lab) bootGame(txt, lab)
   else status(txt('Oyun yüklenemedi.', 'Game unavailable.'))
