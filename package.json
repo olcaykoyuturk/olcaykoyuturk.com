@@ -1,0 +1,22 @@
+{
+  "name": "newweb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Olcay Koyutürk — Blood portfolio & embedded lab",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node scripts/build.mjs --test && node scripts/smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@playwright/cli": "^0.1.27",
+    "playwright": "1.67.0-alpha-2026-12-17"
+  }
+}

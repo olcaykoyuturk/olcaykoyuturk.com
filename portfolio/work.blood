@@ -1,0 +1,156 @@
+namespace portfolio
+
+priv fn fleet(en: bool) -> str {
+    tr(en, "İki otonom araç, beş ESP32 ve bir Python kontrol paneli. Robotlar kamerayla buldukları küpleri elektromıknatıslı kolla alıp hedefe taşıyor.",
+        "Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.")
+}
+
+priv fn routes(en: bool) -> str {
+    tr(en, "Çizgi takibi için PID, kavşakları tanımak için RFID kullandım. A* ile rota çıkaran planlayıcıya kavşak rezervasyonu ekledim. Yollar kesiştiğinde araçlardan biri bekliyor, yol veriyor veya yeni bir rota izliyor.",
+        "I used PID to follow lines and RFID to identify junctions. I added node reservations to the A* planner. When paths intersect, one vehicle waits, yields or takes another route.")
+}
+
+priv fn vision(en: bool) -> str {
+    tr(en, "Robot kameralarından gelen görüntüleri etiketleyip YOLO11s eğittim ve 0,97 mAP@50 elde ettim. Küpün görüntüdeki konumunu zemin koordinatlarına çevirdim ve ters kinematikle kol açılarını hesapladım. Şasi ve kol parçalarını modelleyip 3B yazıcıda ürettim.",
+        "I labelled frames from the onboard cameras and trained YOLO11s, achieving 0.97 mAP@50. I mapped each cube from image to floor coordinates and calculated joint angles with inverse kinematics. I designed and 3D printed the chassis and arm parts.")
+}
+
+priv fn timing(en: bool) -> str {
+    tr(en, "Wi-Fi trafiği ultrasonik sensörün zamanlamasını etkileyince yankı süresini kesmelerle ölçtüm. Görüntü aktarımı kol komutlarını bekletmesin diye kamerayı ayrı bir FreeRTOS görevine taşıdım.",
+        "When Wi-Fi traffic interfered with ultrasonic timing, I switched to interrupt-based echo measurement. I moved camera streaming to a separate FreeRTOS task to keep arm commands responsive.")
+}
+
+priv fn meters(en: bool) -> str {
+    tr(en, "Sekiz su sayacını M-Bus üzerinden okuyan bir Python masaüstü uygulaması yazdım. Çerçeve oluşturma, sağlama toplamı ve BCD çözümlemeyi protokol kütüphanesi kullanmadan gerçekleştirdim.",
+        "I wrote a Python desktop application to read eight water meters over M-Bus. I implemented frame construction, checksums and BCD decoding from scratch.")
+}
+
+priv fn reports(en: bool) -> str {
+    tr(en, "Sayaçları arka planda sırayla sorguladım. Hatalı veri gönderen ve yanıt vermeyen cihazları ayrı işaretledim. Okumaları SQLite’a kaydedip tüketim eğilimleri, limit aşımları ve daire karşılaştırmaları dahil sekiz rapor hazırladım. Grafik ve PDF çıktısı ekleyip uygulamayı PyInstaller ile paketledim.",
+        "I polled each meter on a background thread, distinguishing invalid replies from timeouts. I stored readings in SQLite and built eight reports including consumption trends, limit violations and apartment comparisons. I added charts and PDF export and packaged the app with PyInstaller.")
+}
+
+priv fn sound(en: bool) -> str {
+    tr(en, "44,1 kHz mikrofon verisiyle çalışan yedi modüllü bir ses analiz uygulaması geliştirdim. Osiloskop, FFT, oktav bantları ve spektrogram grafiklerini kayan bir tampondan 50 ms aralıklarla güncelledim.",
+        "I built a seven-module audio analysis application for a 44.1 kHz microphone stream. I refreshed oscilloscope, FFT, octave band and spectrogram plots every 50 ms from a rolling buffer.")
+}
+
+priv fn spectrum(en: bool) -> str {
+    tr(en, "Spektrogramı NumPy ile yazdım. Hann penceresi ve ayarlanabilir örtüşme kullandım. Kayıt ve oynatma modüllerine ek olarak dört dalga biçimi, gürültü, frekans taraması, stereo panorama ve WAV çıktısı sunan bir sinyal üreteci geliştirdim.",
+        "I implemented the spectrogram in NumPy with a Hann window and adjustable overlap. Alongside recording and playback, I built a signal generator with four waveforms, noise, sweeps, stereo panning and WAV export.")
+}
+
+priv fn project_links(en: bool) -> str {
+    """
+    <div class="project-links">
+      <a href="https://github.com/olcaykoyuturk/CubeFleet">${icon("github")} GitHub</a>
+      <a href="https://youtu.be/K3o7TSBPqcI">${icon("play")}${tr(en,"Demoyu izle","Watch demo")}</a>
+    </div>
+    """
+}
+
+priv struct Article {
+    id: str
+    title: str
+    tag: str
+    body: str
+}
+
+priv fn details(en: bool, post: Article) -> str {
+    """
+    <dialog id="${post.id}" aria-labelledby="title-${post.id}">
+      <div class="dialogbar"><span>${post.tag}</span><button data-close aria-label="${tr(en,"Kapat","Close")}" autofocus>${icon("close")}</button></div>
+      <article><h2 id="title-${post.id}">${post.title}</h2>${post.body}</article>
+    </dialog>
+    """
+}
+
+priv fn projects(en: bool) -> str {
+    let mbus = tr(en,"M-Bus sayaç okuyucu","M-Bus meter reader")
+    let analyzer = tr(en,"Ses analizörü","Audio analyser")
+    let inside = """
+    <p>${fleet(en)}</p>
+    <h3>${tr(en,"İki araç, tek kavşak","Two vehicles, one junction")}</h3><p>${routes(en)}</p>
+    <h3>${tr(en,"Kameradan kola","From camera to arm")}</h3><p>${vision(en)}</p>
+    <h3>${tr(en,"ESP32’de zamanlama","Timing on the ESP32")}</h3><p>${timing(en)}</p>
+    ${project_links(en)}
+    """
+    let water = "<p>${meters(en)}</p><p>${reports(en)}</p>"
+    let audio = "<p>${sound(en)}</p><p>${spectrum(en)}</p>"
+    """
+    <section id="projects" class="block"><div class="wrap">
+      <h2>${tr(en,"Projeler","Projects")}</h2>
+      <div class="feature">
+        <div class="diagram" role="img" aria-label="${tr(en,"CubeFleet için iki aracın kesişen rotalarını gösteren temsili çizim","Illustration of two intersecting CubeFleet routes")}"></div>
+        <div class="feature-copy">
+          <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
+          <h3>CubeFleet</h3>
+          <p>${fleet(en)}</p>
+          <a class="read" href="#cubefleet">${tr(en,"Projeyi incele","Explore project")}${icon("right")}</a>
+          ${project_links(en)}
+        </div>
+      </div>
+      <a class="project-row" href="#mbus">${icon("meter")}<h3>$mbus</h3><span>Python / SQLite / M-Bus</span>${icon("out")}</a>
+      <a class="project-row" href="#audio">${icon("wave")}<h3>$analyzer</h3><span>NumPy / PyAudio / FFT</span>${icon("out")}</a>
+      ${details(en, Article { id: "cubefleet", title: "CubeFleet", tag: "2025 – 2026", body: inside })}
+      ${details(en, Article { id: "mbus", title: mbus, tag: "Teksan / 2025", body: water })}
+      ${details(en, Article { id: "audio", title: analyzer, tag: "Netax Technologies / 2024", body: audio })}
+    </div></section>
+    """
+}
+
+priv struct Position {
+    name: str
+    period: str
+    role: str
+    desc: str
+}
+
+priv fn job(item: Position) -> str {
+    """
+    <div class="job"><span>${item.period}</span><div><h3>${item.name}</h3><strong>${item.role}</strong><p>${item.desc}</p></div></div>
+    """
+}
+
+priv fn experience(en: bool) -> str {
+    let intern = tr(en,"Yazılım mühendisliği stajyeri","Software engineering intern")
+    """
+    <section id="experience" class="block"><div class="wrap split">
+      <div><h2>${tr(en,"Deneyim","Experience")}</h2><a class="read" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a></div>
+      <div>
+        ${job(Position { name: "Teksan", period: tr(en,"Haz – Ağu 2025","Jun – Aug 2025"), role: intern.clone(), desc: meters(en) })}
+        ${job(Position { name: "Netax Technologies", period: tr(en,"Tem – Eyl 2024","Jul – Sep 2024"), role: intern.clone(), desc: sound(en) })}
+        ${job(Position { name: tr(en,"İstanbul Atlas Üniversitesi","Istanbul Atlas University"), period: "2026", role: tr(en,"Yazılım Mühendisliği, Lisans","BSc in Software Engineering"), desc: tr(en,"Bitirme projem CubeFleet’te iki otonom robotun aynı sahada birlikte çalışmasını sağladım.","For my graduation project, CubeFleet, I coordinated two autonomous robots on a shared floor.") })}
+      </div>
+    </div></section>
+    """
+}
+
+priv fn resume(en: bool) -> str {
+    let intern = tr(en,"Yazılım mühendisliği stajyeri","Software engineering intern")
+    """
+    <!doctype html><html lang="${tr(en,"tr","en")}"><head><meta charset="utf-8">
+    <title>Olcay Koyutürk — CV</title><link rel="stylesheet" href="cv.css"></head>
+    <body>
+      <h1>Olcay Koyutürk</h1>
+      <strong>${tr(en,"Gömülü Yazılım Mühendisi","Embedded Software Engineer")}</strong>
+      <p>${tr(en,"İstanbul","Istanbul")}, Türkiye &ensp; / &ensp; <a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a></p>
+      <p class="profiles"><a href="https://github.com/olcaykoyuturk">github.com/olcaykoyuturk</a> &ensp; / &ensp; <a href="https://www.linkedin.com/in/olcaykoyuturk">linkedin.com/in/olcaykoyuturk</a></p>
+      <h2>${tr(en,"Proje","Project")}</h2>
+      <h3>CubeFleet <small>01.2025 – 06.2026</small></h3>
+      <a href="https://github.com/olcaykoyuturk/CubeFleet">github.com/olcaykoyuturk/CubeFleet</a> &ensp; / &ensp; <a href="https://youtu.be/K3o7TSBPqcI">Demo</a>
+      <p>${fleet(en)} ${routes(en)}</p><p>${timing(en)}</p><p>${vision(en)}</p>
+      <h2>${tr(en,"Deneyim","Experience")}</h2>
+      <h3>Teksan <small>06.2025 – 08.2025</small></h3>
+      <strong>$intern</strong><p>${meters(en)} ${reports(en)}</p>
+      <h3>Netax Technologies <small>07.2024 – 09.2024</small></h3>
+      <strong>$intern</strong><p>${sound(en)} ${spectrum(en)}</p>
+      <h2>${tr(en,"Eğitim","Education")}</h2>
+      <h3>${tr(en,"İstanbul Atlas Üniversitesi","Istanbul Atlas University")} <small>2026</small></h3>
+      <p>${tr(en,"Yazılım Mühendisliği, Lisans","BSc in Software Engineering")}</p>
+      <h2>${tr(en,"Yetkinlikler","Skills")}</h2>
+      <p>C/C++, Python, Java, SQL, Git, NumPy, PyAudio, Matplotlib, Tkinter, ESP32, Arduino, FreeRTOS, UART, SPI, I²C, M-Bus, WebSocket, PID, A*, OpenCV, YOLO, ${tr(en,"PCB tasarımı, lehimleme, 3B modelleme ve baskı","PCB design, soldering, 3D modelling and printing")}</p>
+      <p>${tr(en,"Türkçe (ana dil), İngilizce (B2)","Turkish (native), English (B2)")}</p>
+    </body></html>
+    """
+}

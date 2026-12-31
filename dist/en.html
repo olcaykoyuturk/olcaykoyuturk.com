@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a0d">
+  <title>Olcay Koyutürk — Embedded Software Engineer</title>
+  <meta name="description" content="Embedded software and robotics projects by Olcay Koyutürk, technical notes and browser-based UART, ADC and bit tools.">
+  <link rel="canonical" href="https://olcaykoyuturk.com/en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/en">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="prefs.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="#home"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Main menu">
+      <a href="#home" aria-current="location">Home</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#blog">Blog</a>
+      <a href="#tools">Tools</a>
+      <a href="#contact" class="mobile-contact">Contact</a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href="index.html" aria-label="Türkçe" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="icons.svg#globe"/></svg>TR</a>
+      <button class="theme" popovertarget="settings" aria-label="Appearance"><svg class="icon" aria-hidden="true"><use href="icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Theme</legend>
+          <button data-color="mint" aria-pressed="true">Phosphor</button>
+          <button data-color="blue" aria-pressed="false">Ice</button>
+          <button data-color="amber" aria-pressed="false">Amber</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animations</label>
+      </div>
+      <a class="button contact" href="#contact">Contact<svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button>
+    </div>
+  </div>
+</header>
+  <main id="main"><section id="home" aria-labelledby="name">
+  <div class="stage">
+    <canvas id="board" aria-hidden="true"></canvas>
+    <canvas id="current" aria-hidden="true"></canvas>
+    <button id="chip" aria-label="Trigger chip" title="Trigger chip"></button>
+  </div>
+  <div class="wrap intro">
+    <div class="role"><svg class="icon" aria-hidden="true"><use href="icons.svg#wave"/></svg>Embedded Software Engineer</div>
+    <h1 id="name">Olcay<br>Koyutürk<span>.</span></h1>
+    <p>I build autonomous robots and real-time embedded systems with ESP32, C++ and FreeRTOS.</p>
+    <div class="buttons">
+      <a class="button solid" href="#projects">View projects<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></a>
+      <a class="button download" download href="Olcay-Koyuturk-EN.pdf"><svg class="icon" aria-hidden="true"><use href="icons.svg#download"/></svg>Download CV</a>
+    </div>
+  </div>
+  <div class="wrap baseline">
+    <div class="social"><a href="https://github.com/olcaykoyuturk" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
+<a href="https://www.linkedin.com/in/olcaykoyuturk" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="icons.svg#linkedin"/></svg></a>
+<a href="mailto:olcaykoyuturk@gmail.com" aria-label="E-mail" title="olcaykoyuturk@gmail.com"><svg class="icon" aria-hidden="true"><use href="icons.svg#mail"/></svg></a></div>
+    <a href="#projects" class="scroll" aria-label="Scroll down"><i></i></a>
+    <div class="place"><svg class="icon" aria-hidden="true"><use href="icons.svg#pin"/></svg>Istanbul, TR<span></span><time></time></div>
+  </div>
+</section><section id="projects" class="block"><div class="wrap">
+  <h2>Projects</h2>
+  <div class="feature">
+    <div class="diagram" role="img" aria-label="Illustration of two intersecting CubeFleet routes"></div>
+    <div class="feature-copy">
+      <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
+      <h3>CubeFleet</h3>
+      <p>Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.</p>
+      <a class="read" href="#cubefleet">Explore project<svg class="icon" aria-hidden="true"><use href="icons.svg#right"/></svg></a>
+      <div class="project-links">
+  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg> GitHub</a>
+  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="icons.svg#play"/></svg>Watch demo</a>
+</div>
+    </div>
+  </div>
+  <a class="project-row" href="#mbus"><svg class="icon" aria-hidden="true"><use href="icons.svg#meter"/></svg><h3>M-Bus meter reader</h3><span>Python / SQLite / M-Bus</span><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+  <a class="project-row" href="#audio"><svg class="icon" aria-hidden="true"><use href="icons.svg#wave"/></svg><h3>Audio analyser</h3><span>NumPy / PyAudio / FFT</span><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+  <dialog id="cubefleet" aria-labelledby="title-cubefleet">
+  <div class="dialogbar"><span>2025 – 2026</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-cubefleet">CubeFleet</h2><p>Two autonomous vehicles, five ESP32 boards and a Python control panel. The robots locate cubes with a camera, pick them up with an electromagnetic arm and deliver them to their destination.</p>
+<h3>Two vehicles, one junction</h3><p>I used PID to follow lines and RFID to identify junctions. I added node reservations to the A* planner. When paths intersect, one vehicle waits, yields or takes another route.</p>
+<h3>From camera to arm</h3><p>I labelled frames from the onboard cameras and trained YOLO11s, achieving 0.97 mAP@50. I mapped each cube from image to floor coordinates and calculated joint angles with inverse kinematics. I designed and 3D printed the chassis and arm parts.</p>
+<h3>Timing on the ESP32</h3><p>When Wi-Fi traffic interfered with ultrasonic timing, I switched to interrupt-based echo measurement. I moved camera streaming to a separate FreeRTOS task to keep arm commands responsive.</p>
+<div class="project-links">
+  <a href="https://github.com/olcaykoyuturk/CubeFleet"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg> GitHub</a>
+  <a href="https://youtu.be/K3o7TSBPqcI"><svg class="icon" aria-hidden="true"><use href="icons.svg#play"/></svg>Watch demo</a>
+</div></article>
+</dialog>
+  <dialog id="mbus" aria-labelledby="title-mbus">
+  <div class="dialogbar"><span>Teksan / 2025</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-mbus">M-Bus meter reader</h2><p>I wrote a Python desktop application to read eight water meters over M-Bus. I implemented frame construction, checksums and BCD decoding from scratch.</p><p>I polled each meter on a background thread, distinguishing invalid replies from timeouts. I stored readings in SQLite and built eight reports including consumption trends, limit violations and apartment comparisons. I added charts and PDF export and packaged the app with PyInstaller.</p></article>
+</dialog>
+  <dialog id="audio" aria-labelledby="title-audio">
+  <div class="dialogbar"><span>Netax Technologies / 2024</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-audio">Audio analyser</h2><p>I built a seven-module audio analysis application for a 44.1 kHz microphone stream. I refreshed oscilloscope, FFT, octave band and spectrogram plots every 50 ms from a rolling buffer.</p><p>I implemented the spectrogram in NumPy with a Hann window and adjustable overlap. Alongside recording and playback, I built a signal generator with four waveforms, noise, sweeps, stereo panning and WAV export.</p></article>
+</dialog>
+</div></section><section id="experience" class="block"><div class="wrap split">
+  <div><h2>Experience</h2><a class="read" download href="Olcay-Koyuturk-EN.pdf"><svg class="icon" aria-hidden="true"><use href="icons.svg#download"/></svg>Download CV</a></div>
+  <div>
+    <div class="job"><span>Jun – Aug 2025</span><div><h3>Teksan</h3><strong>Software engineering intern</strong><p>I wrote a Python desktop application to read eight water meters over M-Bus. I implemented frame construction, checksums and BCD decoding from scratch.</p></div></div>
+    <div class="job"><span>Jul – Sep 2024</span><div><h3>Netax Technologies</h3><strong>Software engineering intern</strong><p>I built a seven-module audio analysis application for a 44.1 kHz microphone stream. I refreshed oscilloscope, FFT, octave band and spectrogram plots every 50 ms from a rolling buffer.</p></div></div>
+    <div class="job"><span>2026</span><div><h3>Istanbul Atlas University</h3><strong>BSc in Software Engineering</strong><p>For my graduation project, CubeFleet, I coordinated two autonomous robots on a shared floor.</p></div></div>
+  </div>
+</div></section><section id="blog" class="block"><div class="wrap">
+  <h2>Blog</h2><a class="note" href="#kavsak"><span>Robotics</span><h3>When two robots reach the same junction</h3><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+<dialog id="kavsak" aria-labelledby="title-kavsak">
+  <div class="dialogbar"><span>Robotics</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-kavsak">When two robots reach the same junction</h2><p>In CubeFleet, A* finds a path to each robot’s destination. When both paths pass through the same junction, which vehicle should enter first?</p>
+<h3>Three nodes on the map</h3>
+<pre>A → X → B
+    ↑
+    C</pre>
+<p>The robot at A is heading to B. The robot at C also wants to enter X. Both can observe an empty X at the same instant. The controller needs to reserve the junction for a single vehicle before granting access.</p>
+<h3>When should the reservation end?</h3>
+<p>Suppose A gets permission first. Reading the RFID tag at X tells us that A has reached the junction. The rear wheels might still be inside. Releasing the reservation here could let C enter too early.</p>
+<p>For a simple test, stop A directly over X. C should keep waiting. Confirm that A has cleared the junction before admitting C. A missing exit message should leave the junction’s state unknown.</p>
+<p>In CubeFleet I combined waiting, yielding and replanning. Waiting alone cannot resolve a situation in which each robot needs the node occupied by the other.</p>
+<a class="read" href="https://github.com/olcaykoyuturk/CubeFleet">CubeFleet / GitHub <svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a></article>
+</dialog><a class="note" href="#bcd"><span>M-Bus</span><h3>Why can 0x42 mean either 66 or 42?</h3><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+<dialog id="bcd" aria-labelledby="title-bcd">
+  <div class="dialogbar"><span>M-Bus</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-bcd">Why can 0x42 mean either 66 or 42?</h2><p>One of the formats I encountered in the meter readings at Teksan was BCD. As an unsigned integer, the byte 0x42 has a value of 66. As two packed decimal digits, it reads 42.</p>
+<h3>Read the field type first</h3>
+<p>The low four bits of the M-Bus DIF describe the data format. 0001 denotes an eight-bit integer, while 1001 denotes two BCD digits. The byte count alone cannot distinguish them.</p>
+<pre><code>def bcd_pair(byte):
+    hi, lo = byte &gt;&gt; 4, byte &amp; 15
+    if not (0 &lt;= hi &lt;= 9 and lo &lt;= 9):
+        raise ValueError(hex(byte))
+    return 10 * hi + lo</code></pre>
+<h3>An invalid value is different from zero</h3>
+<p>This example accepts just two unsigned decimal digits. A value such as 0xFA needs separate handling for special codes or errors. Saving it as a zero would create a false drop on a consumption chart.</p>
+<a class="read" href="#bcd-42">Try 0x42 in the bit editor<svg class="icon" aria-hidden="true"><use href="icons.svg#right"/></svg></a>
+<a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer <svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a></article>
+</dialog><a class="note" href="#fft"><span>FFT</span><h3>A spectrogram that refreshes every 50 ms</h3><svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+<dialog id="fft" aria-labelledby="title-fft">
+  <div class="dialogbar"><span>FFT</span><button data-close aria-label="Close" autofocus><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button></div>
+  <article><h2 id="title-fft">A spectrogram that refreshes every 50 ms</h2><p>At Netax I refreshed the analyser plots every 50 ms. At 44.1 kHz the microphone produces 2,205 new samples in that interval. What if we only analyse those samples on each refresh?</p>
+<h3>Window duration</h3>
+<p>For a 2,205-sample FFT, the centres of adjacent frequency bins are 20 Hz apart. Taking the last 4,410 samples from a rolling buffer gives a 100 ms window and 10 Hz spacing. The display can still refresh every 50 ms.</p>
+<pre><code>n = 4410
+frame = samples[-n:] * np.hanning(n)
+spectrum = np.abs(np.fft.rfft(frame))
+hz = np.fft.rfftfreq(n, d=1/44100)</code></pre>
+<p>Consecutive windows here share half their samples. A Hann window reduces the weight of samples near the edges. Bin spacing and the ability to distinguish two neighbouring tones are different quantities. The window shape matters too.</p>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq <svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann <svg class="icon" aria-hidden="true"><use href="icons.svg#out"/></svg></a></article>
+</dialog>
+</div></section><section id="tools" class="block"><div class="wrap">
+  <h2>Tools</h2>
+  <div class="lab">
+    <div class="choose">
+      <button aria-pressed="true" aria-controls="uart">UART</button>
+      <button aria-pressed="false" aria-controls="adc">ADC</button>
+      <button id="bcd-42" aria-pressed="false" aria-controls="bits">Bit editor</button>
+    </div>
+    <div id="uart" class="tool">
+      <h3>Serial transmission time</h3>
+      <p>An 8N1 frame sends one start bit, eight data bits and one stop bit per byte. The trace shows the first byte.</p>
+      <div class="fields">
+        <label>Baud<input id="baud" type="number" min="1" max="100000000" required value="115200"></label>
+        <label>Bytes<input id="count" type="number" min="1" max="100000000" required value="64"></label>
+        <label>First byte (HEX)<input id="data" value="4F" pattern="[A-Fa-f0-9]{1,2}" maxlength="2" required></label>
+      </div>
+      <output id="duration"></output>
+      <svg id="trace" viewBox="0 0 500 88" role="img" aria-label="8N1"></svg>
+    </div>
+    <div id="adc" class="tool" hidden>
+      <h3>Voltage to ADC code</h3>
+      <p>An ideal linear model maps 0 V through the reference to 0 through 2ⁿ−1. Values above the reference clip to the highest code.</p>
+      <div class="fields">
+        <label>Resolution<select id="resolution"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select></label>
+        <label>Vref (V)<input type="number" min="0.001" max="100" step="any" value="3.3" required id="vref"></label>
+        <label>Vin (V)<input type="number" min="0" max="100" step="any" value="1.65" required id="vin"></label>
+      </div>
+      <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter>
+    </div>
+    <div id="bits" class="tool" hidden>
+      <h3>16-bit register</h3>
+      <p>Toggle a bit or change the decimal value. The least significant bit is on the right.</p>
+      <div class="fields"><label>DEC<input id="register" type="number" min="0" max="65535" required value="2026"></label>
+        <button class="button" data-copy-bit><svg class="icon" aria-hidden="true"><use href="icons.svg#copy"/></svg>Copy HEX</button>
+      </div>
+      <output id="hex"></output><div class="switches"></div>
+      <output id="bcd-value"></output>
+    </div>
+    <div class="error" role="alert"></div>
+  </div>
+</div></section></main>
+  <footer id="contact"><div class="wrap">
+  <h2>Contact</h2>
+  <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
+    <button data-copy="olcaykoyuturk@gmail.com" aria-label="Copy email"><svg class="icon" aria-hidden="true"><use href="icons.svg#copy"/></svg></button>
+  </div>
+  <div class="end"><div class="social"><a href="https://github.com/olcaykoyuturk" aria-label="GitHub" title="GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
+<a href="https://www.linkedin.com/in/olcaykoyuturk" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" aria-hidden="true"><use href="icons.svg#linkedin"/></svg></a>
+<a href="mailto:olcaykoyuturk@gmail.com" aria-label="E-mail" title="olcaykoyuturk@gmail.com"><svg class="icon" aria-hidden="true"><use href="icons.svg#mail"/></svg></a></div><a href="#home">Back to top<svg class="icon" aria-hidden="true"><use href="icons.svg#up"/></svg></a></div>
+</div></footer>
+<div role="status" id="status"></div>
+</body>
+</html>

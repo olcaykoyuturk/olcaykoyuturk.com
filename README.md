@@ -1,0 +1,48 @@
+# Olcay Koyutürk
+
+Türkçe ve İngilizce kişisel site, teknik yazılar, gömülü sistem araçları ve iki dilde tek sayfalık CV.
+
+## Yerel önizleme
+
+Hazır çıktıyı açmak için proje klasöründe `npm start` çalıştırıp [127.0.0.1:4173](http://127.0.0.1:4173) adresine git. Sunucu yalnızca yerel makineden gelen bağlantıları kabul eder. Durdurmak için Ctrl+C kullan. HTML dosyasını doğrudan açarsan tarayıcı modül ve WebAssembly yüklemelerini engelleyebilir.
+
+| Komut | İşlev |
+| --- | --- |
+| `npm ci` | Başka bir makinede kilit dosyasındaki bağımlılıkları kurar. |
+| `npm run build` | Blood ile HTML ve WASM üretir. Her dilin CV’sini Chrome ile PDF olarak kaydeder. |
+| `npm start` | Mevcut `dist` klasörünü sunar. |
+| `npm run dev` | Bir kez derler ve sunucuyu başlatır. Dosyaları değiştirdiğinde yeniden derle. |
+| `npm test` | Blood kontrollerini, derlemeyi, PDF ve tarayıcı testlerini çalıştırır. |
+
+Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.cmd` kullan. Testler ayrı, geçici bir port açar. Önizleme açık kalabilir.
+
+## Kaynaklar
+
+| Dosya | İçerik |
+| --- | --- |
+| `portfolio/main.blood` | Sayfa, başlık, menü, profil, iletişim ve dil seçimi |
+| `portfolio/work.blood` | CubeFleet, stajlar, eğitim ve iki PDF için ortak metinler |
+| `portfolio/notes.blood` | Teknik yazılar. Yeni bir yazı için bir yazı fonksiyonunu örnek al, benzersiz bir `Article.id` ver ve `blog` listesine ekle. |
+| `portfolio/tools.blood` | Araçların form alanları |
+| `portfolio/lab.blood` | UART 8N1, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
+| `portfolio/fleet.blood` | CubeFleet Mini hareket ve çarpışma kuralları |
+| `public/board.js` | İzometrik çip, sinyal yolları ve parçacıklar |
+| `public/site.js`, `tools.js`, `fleet.js` | Tarayıcı olayları, araç ekranları, robot çizimi ve oyun denetimleri |
+| `public/style.css`, `cv.css` | Ekran temaları ve A4 baskı düzeni |
+| `scripts/` | Derleme, önizleme ve Chrome testleri |
+
+Metinleri `tr(en, "Türkçe", "English")` sırasıyla düzenle. Deneyim ve PDF içerikleri için `work.blood` içindeki `experience` ve `resume` bölümlerini güncelle.
+
+## Derleme ortamı
+
+Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), LLVM 22.1.8, Node.js 26 ve Chrome ile sınandı. [Blood Windows kılavuzu](https://github.com/anomalyco/blood/blob/v0.0.28/docs/windows-bootstrap.md) yerel kurulum seçeneklerini açıklar. Derleme betiği Windows’ta önce `%LOCALAPPDATA%\Programs\Blood\bin` ve `%LOCALAPPDATA%\Programs\LLVM-Blood\bin` dizinlerine bakar. Başka bir makinede `blood`, WebAssembly hedefli `clang` ve `wasm-ld` PATH üzerinde olmalı. Yerel Windows EXE derlemesi bu projenin parçası değil.
+
+- `wasm32-wasip1` hedefi derleme sırasında Node.js WASI ortamında HTML üretir. Node’un WASI deneysel özellik uyarısı görülebilir.
+- `wasm32-unknown-unknown` hedefi tarayıcıda çalışan `lab.wasm` dosyasını üretir. Hesaplamalar sunucuya gönderilmez.
+- Tema ve animasyon tercihi tarayıcıda saklanır. Sistem hareket azaltma ayarı açılışta önceliklidir.
+- Çipe iki saniye içinde üç kez dokunarak CubeFleet Mini’yi aç. Yön tuşlarıyla iki küpü toplayıp P’ye park et. R başa alır, Esc kapatır.
+- Yazılar doğrudan `#kavsak`, `#bcd` ve `#fft` bağlantılarıyla paylaşılabilir. `#bcd-42` bit editöründeki örneği açar.
+
+## Yayın
+
+[olcaykoyuturk.com](https://olcaykoyuturk.com/) için Netlify yayın klasörü `dist/`. `npm test` sonrasında kaynaklarla birlikte güncel `dist/` dosyalarını da Git'e ekle. Netlify bu paketi denetler ve yalnızca yayın klasörünü sunar. Fontlar ve lisansları pakete dahildir. Test görüntüleri ve ara dosyalar `output/` altında kalır.

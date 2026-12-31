@@ -1,0 +1,47 @@
+namespace portfolio
+
+priv fn tools(en: bool) -> str {
+    """
+    <section id="tools" class="block"><div class="wrap">
+      <h2>${tr(en,"Araçlar","Tools")}</h2>
+      <div class="lab">
+        <div class="choose">
+          <button aria-pressed="true" aria-controls="uart">UART</button>
+          <button aria-pressed="false" aria-controls="adc">ADC</button>
+          <button id="bcd-42" aria-pressed="false" aria-controls="bits">${tr(en,"Bit editörü","Bit editor")}</button>
+        </div>
+        <div id="uart" class="tool">
+          <h3>${tr(en,"Seri iletim süresi","Serial transmission time")}</h3>
+          <p>${tr(en,"8N1 çerçevesinde her bayt için bir başlangıç, sekiz veri ve bir dur biti gönderilir. Çizim ilk baytı gösterir.","An 8N1 frame sends one start bit, eight data bits and one stop bit per byte. The trace shows the first byte.")}</p>
+          <div class="fields">
+            <label>Baud<input id="baud" type="number" min="1" max="100000000" required value="115200"></label>
+            <label>${tr(en,"Bayt sayısı","Bytes")}<input id="count" type="number" min="1" max="100000000" required value="64"></label>
+            <label>${tr(en,"İlk bayt (HEX)","First byte (HEX)")}<input id="data" value="4F" pattern="[A-Fa-f0-9]{1,2}" maxlength="2" required></label>
+          </div>
+          <output id="duration"></output>
+          <svg id="trace" viewBox="0 0 500 88" role="img" aria-label="8N1"></svg>
+        </div>
+        <div id="adc" class="tool" hidden>
+          <h3>${tr(en,"Gerilimden ADC koduna","Voltage to ADC code")}</h3>
+          <p>${tr(en,"İdeal doğrusal model, 0 V ile referans arasını 0 ile 2ⁿ−1 arasına eşler. Referansı aşan değerler üst sınıra yuvarlanır.","An ideal linear model maps 0 V through the reference to 0 through 2ⁿ−1. Values above the reference clip to the highest code.")}</p>
+          <div class="fields">
+            <label>${tr(en,"Çözünürlük","Resolution")}<select id="resolution"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select></label>
+            <label>Vref (V)<input type="number" min="0.001" max="100" step="any" value="3.3" required id="vref"></label>
+            <label>Vin (V)<input type="number" min="0" max="100" step="any" value="1.65" required id="vin"></label>
+          </div>
+          <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter>
+        </div>
+        <div id="bits" class="tool" hidden>
+          <h3>${tr(en,"16 bitlik yazmaç","16-bit register")}</h3>
+          <p>${tr(en,"Bir bite dokun veya ondalık değeri değiştir. En düşük anlamlı bit sağda.","Toggle a bit or change the decimal value. The least significant bit is on the right.")}</p>
+          <div class="fields"><label>DEC<input id="register" type="number" min="0" max="65535" required value="2026"></label>
+            <button class="button" data-copy-bit>${icon("copy")}${tr(en,"HEX kopyala","Copy HEX")}</button>
+          </div>
+          <output id="hex"></output><div class="switches"></div>
+          <output id="bcd-value"></output>
+        </div>
+        <div class="error" role="alert"></div>
+      </div>
+    </div></section>
+    """
+}

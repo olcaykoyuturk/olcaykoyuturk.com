@@ -1,0 +1,135 @@
+namespace portfolio
+
+priv fn tr(en: bool, turkish: str, english: str) -> str {
+    if en { english.clone() } else { turkish.clone() }
+}
+
+priv fn icon(key: str) -> str {
+    """
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#$key"/></svg>
+    """
+}
+
+priv fn mark() -> str {
+    """
+    <svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg>
+    """
+}
+
+priv fn header(en: bool) -> str {
+    """
+    <a class="skip" href="#main">${tr(en,"İçeriğe geç","Skip to content")}</a>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" aria-label="Olcay Koyutürk" href="#home">${mark()}</a>
+        <nav id="links" aria-label="${tr(en,"Ana menü","Main menu")}">
+          <a href="#home" aria-current="location">${tr(en,"Ana sayfa","Home")}</a>
+          <a href="#projects">${tr(en,"Projeler","Projects")}</a>
+          <a href="#experience">${tr(en,"Deneyim","Experience")}</a>
+          <a href="#blog">Blog</a>
+          <a href="#tools">${tr(en,"Araçlar","Tools")}</a>
+          <a href="#contact" class="mobile-contact">${tr(en,"İletişim","Contact")}</a>
+        </nav>
+        <div class="actions">
+          <a class="lang" href="${tr(en,"en.html","index.html")}" aria-label="${tr(en,"English","Türkçe")}" hreflang="${tr(en,"en","tr")}">${icon("globe")}${tr(en,"EN","TR")}</a>
+          <button class="theme" popovertarget="settings" aria-label="${tr(en,"Görünüm","Appearance")}">${icon("theme")}</button>
+          <div id="settings" popover>
+            <fieldset><legend>${tr(en,"Tema","Theme")}</legend>
+              <button data-color="mint" aria-pressed="true">${tr(en,"Fosfor","Phosphor")}</button>
+              <button data-color="blue" aria-pressed="false">${tr(en,"Buz","Ice")}</button>
+              <button data-color="amber" aria-pressed="false">${tr(en,"Kehribar","Amber")}</button>
+            </fieldset>
+            <label><input type="checkbox" id="motion" checked> ${tr(en,"Animasyonlar","Animations")}</label>
+          </div>
+          <a class="button contact" href="#contact">${tr(en,"İletişim","Contact")}${icon("out")}</a>
+          <button id="menu" aria-label="${tr(en,"Menü","Menu")}" aria-expanded="false" aria-controls="links">${icon("menu")}${icon("close")}</button>
+        </div>
+      </div>
+    </header>
+    """
+}
+
+priv fn social() -> str {
+    """
+    <a href="https://github.com/olcaykoyuturk" aria-label="GitHub" title="GitHub">${icon("github")}</a>
+    <a href="https://www.linkedin.com/in/olcaykoyuturk" aria-label="LinkedIn" title="LinkedIn">${icon("linkedin")}</a>
+    <a href="mailto:olcaykoyuturk@gmail.com" aria-label="E-mail" title="olcaykoyuturk@gmail.com">${icon("mail")}</a>
+    """
+}
+
+priv fn hero(en: bool) -> str {
+    """
+    <section id="home" aria-labelledby="name">
+      <div class="stage">
+        <canvas id="board" aria-hidden="true"></canvas>
+        <canvas id="current" aria-hidden="true"></canvas>
+        <button id="chip" aria-label="${tr(en,"Çipi tetikle","Trigger chip")}" title="${tr(en,"Çipi tetikle","Trigger chip")}"></button>
+      </div>
+      <div class="wrap intro">
+        <div class="role">${icon("wave")}${tr(en,"Gömülü Yazılım Mühendisi","Embedded Software Engineer")}</div>
+        <h1 id="name">Olcay<br>Koyutürk<span>.</span></h1>
+        <p>${tr(en,"ESP32, C++ ve FreeRTOS ile otonom robotlar ve gerçek zamanlı gömülü sistemler geliştiriyorum.","I build autonomous robots and real-time embedded systems with ESP32, C++ and FreeRTOS.")}</p>
+        <div class="buttons">
+          <a class="button solid" href="#projects">${tr(en,"Projelerimi gör","View projects")}${icon("down")}</a>
+          <a class="button download" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a>
+        </div>
+      </div>
+      <div class="wrap baseline">
+        <div class="social">${social()}</div>
+        <a href="#projects" class="scroll" aria-label="${tr(en,"Aşağı kaydır","Scroll down")}"><i></i></a>
+        <div class="place">${icon("pin")}${tr(en,"İstanbul, TR","Istanbul, TR")}<span></span><time></time></div>
+      </div>
+    </section>
+    """
+}
+
+priv fn footer(en: bool) -> str {
+    """
+    <footer id="contact"><div class="wrap">
+      <h2>${tr(en,"İletişim","Contact")}</h2>
+      <div class="email"><a href="mailto:olcaykoyuturk@gmail.com">olcaykoyuturk@gmail.com</a>
+        <button data-copy="olcaykoyuturk@gmail.com" aria-label="${tr(en,"E-postayı kopyala","Copy email")}">${icon("copy")}</button>
+      </div>
+      <div class="end"><div class="social">${social()}</div><a href="#home">${tr(en,"Başa dön","Back to top")}${icon("up")}</a></div>
+    </div></footer>
+    <div role="status" id="status"></div>
+    """
+}
+
+priv fn page(en: bool) -> str {
+    let role = tr(en, "Gömülü Yazılım Mühendisi", "Embedded Software Engineer")
+    """
+    <!doctype html>
+    <html lang="${tr(en,"tr","en")}">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="theme-color" content="#060a0d">
+      <title>Olcay Koyutürk — $role</title>
+      <meta name="description" content="${tr(en,"Olcay Koyutürk’ün gömülü yazılım ve robotik projeleri, teknik yazıları ve tarayıcıda çalışan UART, ADC ve bit araçları.","Embedded software and robotics projects by Olcay Koyutürk, technical notes and browser-based UART, ADC and bit tools.")}">
+      <link rel="canonical" href="https://olcaykoyuturk.com/${tr(en,"","en")}">
+      <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/">
+      <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/en">
+      <link rel="icon" href="mark.svg">
+      <link rel="preload" href="fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="stylesheet" href="style.css">
+      <script src="prefs.js"></script>
+      <script type="module" src="site.js"></script>
+    </head>
+    <body>
+      ${header(en)}
+      <main id="main">${hero(en)}${projects(en)}${experience(en)}${blog(en)}${tools(en)}</main>
+      ${footer(en)}
+    </body>
+    </html>
+    """
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for en in [false, true] {
+        std.sys.Stdio.write_out(page(en))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(resume(en))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+    }
+}

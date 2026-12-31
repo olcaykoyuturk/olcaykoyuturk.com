@@ -1,0 +1,12 @@
+[build]
+  # Blood and Chrome produce the tested bundle before it reaches Git.
+  publish = "dist"
+  command = "test -s dist/index.html && test -s dist/en.html && test -s dist/lab.wasm && test -s dist/Olcay-Koyuturk-TR.pdf && test -s dist/Olcay-Koyuturk-EN.pdf"
+
+[build.environment]
+  NPM_FLAGS = "--omit=dev --no-audit --no-fund"
+
+[[headers]]
+  for = "/lab.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"

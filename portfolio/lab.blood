@@ -1,0 +1,84 @@
+namespace portfolio
+
+// 8N1 transmits 1 start, 8 data (LSB first) and 1 stop bit.
+@export("uart_time")
+pub fn uart_time(baud: u32, count: u32) -> f64 {
+    if baud == 0 { return 0.0 }
+    10000.0 * count.to_f64() / baud.to_f64()
+}
+
+@export("uart_level")
+pub fn uart_level(value: u32, position: u32) -> u32 {
+    if position == 0 { return 0 }
+    if position >= 9 { return 1 }
+    (value >> (position - 1)) & 1
+}
+
+@export("flip_bit")
+pub fn flip_bit(value: u32, index: u32) -> u32 {
+    if index >= 32 { return value }
+    value ^ (1u32 << index)
+}
+
+// Interpret a 16-bit word as four unsigned packed decimal digits.
+@export("packed_decimal")
+pub fn packed_decimal(value: u32) -> i32 {
+    if value > 65535 { return -1 }
+    let result = 0i32
+    for i in 0..4u32 {
+        let digit = (value >> (12 - 4 * i)) & 15
+        if digit > 9 { return -1 }
+        result = result * 10 + digit.to_i32()
+    }
+    result
+}
+
+test "integer 66 encodes decimal 42 and a non-decimal digit is invalid" {
+    assert packed_decimal(66) == 42
+    assert packed_decimal(0x9999) == 9999
+    assert packed_decimal(0x00fa) == -1
+}
+
+// Endpoint-scaled ideal ADC. Round to the nearest code and clip at Vref.
+priv fn max_code(bits: u32) -> u32 {
+    if bits < 1 || bits > 24 { return 0 }
+    (1u32 << bits) - 1
+}
+
+@export("adc_code")
+pub fn adc_code(bits: u32, vref: f64, voltage: f64) -> u32 {
+    if !(vref > 0.0 && voltage > 0.0) { return 0 }
+    let top = max_code(bits)
+    if voltage >= vref { return top }
+    (voltage / vref * top.to_f64() + 0.5).to_u32()
+}
+
+@export("adc_volts")
+pub fn adc_volts(bits: u32, vref: f64, code: u32) -> f64 {
+    let top = max_code(bits)
+    if top == 0 || vref <= 0.0 { return 0.0 }
+    if code >= top { return vref }
+    code.to_f64() / top.to_f64() * vref
+}
+
+test "8N1 timing, data and framing" {
+    assert uart_time(9600, 96) == 100.0
+    assert uart_level(255, 0) == 0
+    assert uart_level(1, 1) == 1
+    assert uart_level(1, 8) == 0
+    assert uart_level(0, 9) == 1
+}
+
+test "toggle is reversible for all bits" {
+    for i in 0..32u32 {
+        assert flip_bit(flip_bit(18, i), i) == 18
+    }
+}
+
+test "ideal ADC endpoints, clipping and midpoint" {
+    assert adc_code(12, 3.3, 4.0) == 4095
+    assert adc_code(12, 3.3, 1.65) == 2048
+    assert adc_code(12, 3.3, -0.2) == 0
+    assert adc_volts(12, 3.3, 4095) == 3.3
+    assert adc_volts(12, 3.3, 0) == 0.0
+}
