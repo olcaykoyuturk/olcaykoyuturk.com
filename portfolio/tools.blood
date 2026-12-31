@@ -5,7 +5,6 @@ priv fn lab_url(en: bool) -> str {
 }
 
 priv fn tools_page(en: bool) -> str {
-    let home = tr(en,"/","/en.html")
     """
     <!doctype html>
     <html lang="${tr(en,"tr","en")}">
@@ -16,7 +15,10 @@ priv fn tools_page(en: bool) -> str {
       <link rel="canonical" href="https://olcaykoyuturk.com/${tr(en,"tools","tools-en")}">
       <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/tools">
       <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/tools-en">
+      <meta name="theme-color" content="#06090c">
       <link rel="icon" href="/mark.svg">
+      <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="modulepreload" href="/quadruped.js">
       <link rel="stylesheet" href="/style.css">
       <link rel="stylesheet" href="/fleet.css">
       <link rel="stylesheet" href="/bench.css">
@@ -24,15 +26,8 @@ priv fn tools_page(en: bool) -> str {
       <script type="module" src="/bench.js"></script>
     </head>
     <body class="bench">
-      <header class="stuck"><div class="wrap bar">
-        <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
-        <div class="actions">
-          <a class="all-posts" href="$home">${icon("right")}${tr(en,"Ana sayfa","Home")}</a>
-          <a href="${blog_url(en)}">Blog</a>
-          <a class="lang" href="${lab_url(!en)}">${icon("globe")}${tr(en,"EN","TR")}</a>
-        </div>
-      </div></header>
-      <main>${tools(en)}</main>
+      ${header(en,"tools",lab_url(!en))}
+      <main id="main">${tools(en)}</main>
       <div role="status" id="status"></div>
     </body></html>
     """
@@ -41,7 +36,7 @@ priv fn tools_page(en: bool) -> str {
 priv fn tools(en: bool) -> str {
     """
     <section id="tools" class="wrap">
-      <h1>${tr(en,"Gömülü sistem araçları","Embedded systems tools")}</h1>
+      <h1 class="page-heading">${tr(en,"Gömülü sistem araçları","Embedded systems tools")}</h1>
       <div class="lab">
         <div class="choose">
           <button aria-pressed="true" aria-controls="arm"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h15M6 21l4-10M10 21l3-10m2-3 4 3 2-1m-2 1v3M9 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0M4 21v-3h8v3"/></svg>${tr(en,"Robot kolu","Robot arm")}</button>

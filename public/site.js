@@ -10,9 +10,6 @@ const en = root.lang === 'en'
 const txt = (turkish, english) => (en ? english : turkish)
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
-const header = $('header')
-const settings = $('#settings')
-const motion = $('#motion')
 const locationTime = $('.place time')
 const clock = new Intl.DateTimeFormat('tr-TR', {
   timeZone: 'Europe/Istanbul',
@@ -34,7 +31,6 @@ const contactLinks = all('header a[href="#contact"]')
 const sections = navlinks.map((a) => $(a.hash))
 function updateSection() {
   const y = scrollY
-  header.classList.toggle('stuck', y > 32)
   const contact = $('#contact').getBoundingClientRect()
   const atEnd =
     contact.top < innerHeight * 0.5 || y + innerHeight >= document.documentElement.scrollHeight - 2
@@ -61,58 +57,6 @@ function syncLang() {
 }
 lang.addEventListener('pointerdown', syncLang)
 lang.addEventListener('focus', syncLang)
-
-function save(key, value) {
-  root.dataset[key] = value
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-  window.dispatchEvent(new Event('settings'))
-}
-function appearance() {
-  motion.checked = root.dataset.motion !== 'off'
-  const bonus = $('[data-color="aurora"]')
-  try {
-    if (localStorage.getItem('ok.aurora') === '1' || root.dataset.theme === 'aurora') bonus.hidden = false
-  } catch {}
-  for (const button of all('[data-color]')) {
-    button.setAttribute('aria-pressed', button.dataset.color === (root.dataset.theme || 'mint'))
-  }
-}
-appearance()
-settings.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-color]')
-  if (!button || button.getAttribute('aria-pressed') === 'true') return
-  const change = () => {
-    save('theme', button.dataset.color)
-    appearance()
-  }
-  if (!document.startViewTransition || !motion.checked || !event.detail) return change()
-  const { clientX: x, clientY: y } = event
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-  root.classList.add('change-color')
-  const transition = document.startViewTransition(change)
-  transition.finished.finally(() => root.classList.remove('change-color'))
-  transition.ready
-    .then(() => {
-      root.animate(
-        {
-          clipPath: [
-            'circle(0px at ' + x + 'px ' + y + 'px)',
-            'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)',
-          ],
-        },
-        { duration: 420, easing: 'cubic-bezier(.23,1,.32,1)', pseudoElement: '::view-transition-new(root)' },
-      )
-    })
-    .catch(() => {}) // A subsequent switch may supersede this transition.
-})
-motion.onchange = () => save('motion', motion.checked ? 'on' : 'off')
-matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-  root.dataset.motion = e.matches ? 'off' : 'auto'
-  appearance()
-  window.dispatchEvent(new Event('settings'))
-})
 
 let dismissTimer
 function status(text) {

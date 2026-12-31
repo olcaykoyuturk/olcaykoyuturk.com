@@ -8,7 +8,10 @@
   <link rel="canonical" href="https://olcaykoyuturk.com/blog/">
   <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/">
   <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/en/">
+  <meta name="theme-color" content="#06090c">
   <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/lesson.js">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/fleet.css">
   <link rel="stylesheet" href="/blog.css">
@@ -16,16 +19,37 @@
   <script type="module" src="/blog.js"></script>
 </head>
 <body class="journal">
-  <header class="stuck"><div class="wrap bar">
-    <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+  <a class="skip" href="#main">İçeriğe geç</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Ana menü">
+      <a href="/">Ana sayfa<i aria-hidden="true"></i></a>
+      <a href="/#projects">Projeler<i aria-hidden="true"></i></a>
+      <a href="/#experience">Deneyim<i aria-hidden="true"></i></a>
+      <a href="/blog/" aria-current="page">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools.html">Araçlar<i aria-hidden="true"></i></a>
+      <a href="/#contact" class="mobile-contact">İletişim<i aria-hidden="true"></i></a>
+    </nav>
     <div class="actions">
-      <a class="all-posts" href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Ana sayfa</a>
-      <a href="/tools.html">Araçlar</a>
-      <a class="lang" href="/blog/en/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      <a class="lang" href="/blog/en/" aria-label="English" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      <button class="theme" popovertarget="settings" aria-label="Görünüm"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Tema</legend>
+          <button data-color="mint" aria-pressed="true">Fosfor</button>
+          <button data-color="blue" aria-pressed="false">Buz</button>
+          <button data-color="amber" aria-pressed="false">Kehribar</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animasyonlar</label>
+      </div>
+      <a class="button contact" href="#contact">İletişim<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menü" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
     </div>
-  </div></header>
-  <main class="wrap">
-    <h1>Blog</h1>
+  </div>
+</header>
+  <main id="main" class="wrap">
+    <h1 class="page-heading">Blog</h1>
     <div class="post-list">
       <a class="post-link" href="/blog/kol.html" data-post="kol">
   <canvas aria-hidden="true"></canvas>

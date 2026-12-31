@@ -7,26 +7,48 @@
   <link rel="canonical" href="https://olcaykoyuturk.com/blog/adc-en">
   <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/adc">
   <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/adc-en">
+  <meta name="theme-color" content="#06090c">
   <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/lesson.js">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/fleet.css">
   <script src="/prefs.js"></script>
   <script type="module" src="/reading.js"></script>
 </head>
 <body class="reading">
-  <header class="stuck">
-    <div class="wrap bar">
-      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
-      <div class="actions">
-        <a href="/blog/en/" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
-        <a class="lang" href="/blog/adc.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+  <a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/en.html"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Main menu">
+      <a href="/en.html">Home<i aria-hidden="true"></i></a>
+      <a href="/en.html#projects">Projects<i aria-hidden="true"></i></a>
+      <a href="/en.html#experience">Experience<i aria-hidden="true"></i></a>
+      <a href="/blog/en/" aria-current="location">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools-en.html">Tools<i aria-hidden="true"></i></a>
+      <a href="/en.html#contact" class="mobile-contact">Contact<i aria-hidden="true"></i></a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href="/blog/adc.html" aria-label="Türkçe" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      <button class="theme" popovertarget="settings" aria-label="Appearance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Theme</legend>
+          <button data-color="mint" aria-pressed="true">Phosphor</button>
+          <button data-color="blue" aria-pressed="false">Ice</button>
+          <button data-color="amber" aria-pressed="false">Amber</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animations</label>
       </div>
+      <a class="button contact" href="#contact">Contact<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
     </div>
-    <div id="progress"></div>
-  </header>
-  <main>
+  </div><div id="progress"></div>
+</header>
+  <main id="main">
     <article>
-      <div class="byline"><span>ADC</span>Olcay Koyutürk</div>
+      <div class="byline"><a href="/blog/en/" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a><span>ADC</span>Olcay Koyutürk</div>
       <h1>Why does 1.65 volts become 2048?</h1>
       <figure class="lesson" data-kind="adc">
         <canvas aria-label="Why does 1.65 volts become 2048?"></canvas>

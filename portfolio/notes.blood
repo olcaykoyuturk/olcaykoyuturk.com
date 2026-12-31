@@ -15,8 +15,8 @@ priv fn note(en: bool, post: Article) -> str {
 }
 
 priv fn reading(en: bool, post: Article, following: Article) -> str {
-    let home = tr(en,"/","/en.html")
     let suffix = tr(en,"","-en")
+    let translation = "/blog/${post.id}${tr(en,"-en","")}.html"
     """
     <!doctype html>
     <html lang="${tr(en,"tr","en")}">
@@ -27,26 +27,20 @@ priv fn reading(en: bool, post: Article, following: Article) -> str {
       <link rel="canonical" href="https://olcaykoyuturk.com/blog/${post.id}${suffix}">
       <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/${post.id}">
       <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/${post.id}-en">
+      <meta name="theme-color" content="#06090c">
       <link rel="icon" href="/mark.svg">
+      <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="modulepreload" href="/lesson.js">
       <link rel="stylesheet" href="/style.css">
       <link rel="stylesheet" href="/fleet.css">
       <script src="/prefs.js"></script>
       <script type="module" src="/reading.js"></script>
     </head>
     <body class="reading">
-      <header class="stuck">
-        <div class="wrap bar">
-          <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
-          <div class="actions">
-            <a href="${blog_url(en)}" class="all-posts">${icon("right")}Blog</a>
-            <a class="lang" href="/blog/${post.id}${tr(en,"-en","")}.html" hreflang="${tr(en,"en","tr")}">${icon("globe")}${tr(en,"EN","TR")}</a>
-          </div>
-        </div>
-        <div id="progress"></div>
-      </header>
-      <main>
+      ${header(en,"article",translation)}
+      <main id="main">
         <article>
-          <div class="byline"><span>${post.tag}</span>Olcay Koyutürk</div>
+          <div class="byline"><a href="${blog_url(en)}" class="all-posts">${icon("right")}Blog</a><span>${post.tag}</span>Olcay Koyutürk</div>
           <h1>${post.title}</h1>
           <figure class="lesson" data-kind="${post.id}">
             <canvas aria-label="${post.title}"></canvas>
@@ -118,7 +112,6 @@ priv fn fft_note(en: bool) -> Article {
 }
 
 priv fn blog(en: bool) -> str {
-    let home = tr(en,"/","/en.html")
     """
     <!doctype html>
     <html lang="${tr(en,"tr","en")}">
@@ -130,7 +123,10 @@ priv fn blog(en: bool) -> str {
       <link rel="canonical" href="https://olcaykoyuturk.com${blog_url(en)}">
       <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/">
       <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/en/">
+      <meta name="theme-color" content="#06090c">
       <link rel="icon" href="/mark.svg">
+      <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="modulepreload" href="/lesson.js">
       <link rel="stylesheet" href="/style.css">
       <link rel="stylesheet" href="/fleet.css">
       <link rel="stylesheet" href="/blog.css">
@@ -138,16 +134,9 @@ priv fn blog(en: bool) -> str {
       <script type="module" src="/blog.js"></script>
     </head>
     <body class="journal">
-      <header class="stuck"><div class="wrap bar">
-        <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
-        <div class="actions">
-          <a class="all-posts" href="$home">${icon("right")}${tr(en,"Ana sayfa","Home")}</a>
-          <a href="${lab_url(en)}">${tr(en,"Araçlar","Tools")}</a>
-          <a class="lang" href="${blog_url(!en)}">${icon("globe")}${tr(en,"EN","TR")}</a>
-        </div>
-      </div></header>
-      <main class="wrap">
-        <h1>Blog</h1>
+      ${header(en,"blog",blog_url(!en))}
+      <main id="main" class="wrap">
+        <h1 class="page-heading">Blog</h1>
         <div class="post-list">
           ${note(en,arm_note(en))}${note(en,uart_note(en))}${note(en,adc_note(en))}
           ${note(en,crossing_note(en))}${note(en,bcd_note(en))}${note(en,fft_note(en))}

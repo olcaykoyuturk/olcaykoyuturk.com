@@ -142,6 +142,19 @@ try {
   const snap = (name) => page.screenshot({ path: 'output/' + name + '.png' })
   const click = (selector) => page.locator(selector).click()
   const text = (selector) => page.locator(selector).textContent()
+  const headerLayout = () =>
+    page.locator('header .bar').evaluate((el) =>
+      [...el.querySelectorAll('.logo,nav a,.lang,.theme,.contact,#menu')].map((item) => {
+        const { x, y, width, height } = item.getBoundingClientRect()
+        return [x, y, width, height].map(Math.round)
+      }),
+    )
+  async function checkHeader(section, expected) {
+    await page.evaluate(() => document.fonts.ready)
+    assert.equal(await text('nav a[aria-current]'), section)
+    assert.deepEqual(await headerLayout(), expected)
+    assert.equal(await page.locator('header #settings [data-color][aria-pressed=true]').count(), 1)
+  }
   for (const [width, height] of [
     [320, 640],
     [375, 812],
@@ -279,10 +292,15 @@ try {
     else await click('dialog[open] [data-close]')
     await page.waitForSelector('dialog[open]', { state: 'detached' })
   }
+  const desktopBar = await headerLayout()
   await click('nav a[href="/blog/"]')
   await page.waitForURL('**/blog/')
   assert.equal(await page.locator('[data-post]').count(), 6)
+  await checkHeader('Blog', desktopBar)
   await snap('blog-list')
+  await click('.theme')
+  await click('[data-color="mint"]')
+  await page.keyboard.press('Escape')
   for (const key of ['kol', 'uart', 'adc', 'kavsak', 'bcd', 'fft']) {
     const link = '[data-post="' + key + '"]'
     const title = await text(link + ' h2')
@@ -290,6 +308,8 @@ try {
     await page.waitForSelector('article h1')
     assert.equal(page.url(), url + 'blog/' + key + '.html')
     assert.equal(await text('article h1'), title)
+    await checkHeader('Blog', desktopBar)
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'mint')
     await page.waitForSelector('.lesson output:not(:empty)')
     assert.equal(await page.getAttribute('.transport-play', 'aria-pressed'), 'false')
     await click('.transport-play')
@@ -311,7 +331,12 @@ try {
   await click('.logo')
   await click('nav a[href="/tools.html"]')
   await page.waitForSelector('#angles:not(:empty)')
+  await checkHeader('Araçlar', desktopBar)
   assert.match(await text('#angles'), /63,2°/)
+  await click('.theme')
+  await click('[data-color="amber"]')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'amber')
   await page.locator('#target-x').fill('210')
   assert.match(await text('#angles'), /erişim dışında/)
   await click('#reset-tool')
@@ -365,11 +390,16 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url + '#fft')
   await page.waitForURL('**/blog/fft.html')
+  await page.evaluate(() => document.fonts.ready)
+  const mobileBar = await headerLayout()
   await click('.all-posts')
   await page.waitForURL('**/blog/')
-  await click('.actions a[href="/tools.html"]')
+  await checkHeader('Blog', mobileBar)
+  await click('#menu')
+  await click('nav a[href="/tools.html"]')
   await page.waitForURL('**/tools.html')
   await page.waitForSelector('#angles:not(:empty)')
+  await checkHeader('Araçlar', mobileBar)
   await snap('mobile-tools')
   for (const width of [320, 390, 741, 965, 1280]) {
     await page.setViewportSize({ width, height: 844 })

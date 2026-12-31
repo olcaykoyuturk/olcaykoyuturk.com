@@ -17,6 +17,7 @@ window.addEventListener('aurora', () => {
     localStorage.setItem('ok.aurora', '1')
     localStorage.theme = 'aurora'
   } catch {}
+  window.dispatchEvent(new Event('settings'))
   notice(txt('OK · Aurora teması açıldı', 'OK · Aurora theme unlocked'))
 })
 async function copy(value) {
@@ -29,12 +30,14 @@ async function copy(value) {
 }
 
 const canvas = $('.scene canvas')
-const accent = getComputedStyle(root).getPropertyValue('--accent').trim()
+const readAccent = () => getComputedStyle(root).getPropertyValue('--accent').trim()
+let accent = readAccent()
+let motion = root.dataset.motion !== 'off'
 let model,
   values,
   time = 0,
   last = 0,
-  running = root.dataset.motion !== 'off',
+  running = motion,
   visible = true,
   frame = 0
 function schedule() {
@@ -65,6 +68,19 @@ animate.onclick = () => {
   showState()
 }
 showState()
+window.addEventListener('settings', () => {
+  const next = readAccent()
+  if (accent !== next) {
+    accent = next
+    model?.setAccent?.(accent)
+  }
+  const enabled = root.dataset.motion !== 'off'
+  if (motion !== enabled) {
+    motion = enabled
+    running = motion && !$('.viewbar').hidden
+  }
+  showState()
+})
 loadEngine()
   .then((lab) => startLab(txt, copy, lab, update))
   .catch(() => {

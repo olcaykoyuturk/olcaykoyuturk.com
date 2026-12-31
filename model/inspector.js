@@ -36,6 +36,7 @@ export function inspector(canvas, accent, onBit) {
     [4, -1, 2, 0xb7d2ff, 1.1],
   ]) {
     const lamp = new T.DirectionalLight(color, power)
+    if (color === accent) lamp.color = led.color
     lamp.position.set(x, y, z)
     scene.add(lamp)
   }
@@ -152,7 +153,8 @@ export function inspector(canvas, accent, onBit) {
       box(target, led, s * 16, 0, 23, 8, 0.81, 1)
       box(target, led, 0, s * 16, 23, 0.81, 8, 1)
     }
-    const floor = new T.GridHelper(510, 30, accent, 0x22343c)
+    const floor = new T.GridHelper(510, 30, 0x96adbb, 0x22343c)
+    floor.material.color = led.color
     floor.position.y = -41
     floor.material.transparent = true
     floor.material.opacity = 0.43
@@ -376,5 +378,5 @@ export function inspector(canvas, accent, onBit) {
     camera.lookAt(0, 0, 0)
     renderer.render(scene, camera)
   }
-  return { draw, resize, reset, magnify }
+  return { draw, resize, reset, magnify, setAccent: (color) => led.color.set(color) }
 }

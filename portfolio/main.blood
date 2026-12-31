@@ -16,22 +16,28 @@ priv fn mark() -> str {
     """
 }
 
-priv fn header(en: bool) -> str {
+priv fn header(en: bool, page_id: str, translation: str) -> str {
+    let home = if page_id == "home" { "" } else { tr(en,"/","/en.html") }
+    let top = if page_id == "home" { "#home" } else { home.clone() }
+    let current_home = if page_id == "home" { " aria-current=\"location\"" } else { "" }
+    let current_blog = if page_id == "blog" { " aria-current=\"page\"" } else if page_id == "article" { " aria-current=\"location\"" } else { "" }
+    let current_lab = if page_id == "tools" { " aria-current=\"page\"" } else { "" }
+    let progress = if page_id == "article" { "<div id=\"progress\"></div>" } else { "" }
     """
     <a class="skip" href="#main">${tr(en,"İçeriğe geç","Skip to content")}</a>
     <header>
       <div class="wrap bar">
-        <a class="logo" aria-label="Olcay Koyutürk" href="#home">${mark()}</a>
+        <a class="logo" aria-label="Olcay Koyutürk" href="$top">${mark()}</a>
         <nav id="links" aria-label="${tr(en,"Ana menü","Main menu")}">
-          <a href="#home" aria-current="location">${tr(en,"Ana sayfa","Home")}</a>
-          <a href="#projects">${tr(en,"Projeler","Projects")}</a>
-          <a href="#experience">${tr(en,"Deneyim","Experience")}</a>
-          <a href="${blog_url(en)}">Blog</a>
-          <a href="${lab_url(en)}">${tr(en,"Araçlar","Tools")}</a>
-          <a href="#contact" class="mobile-contact">${tr(en,"İletişim","Contact")}</a>
+          <a href="$top"$current_home>${tr(en,"Ana sayfa","Home")}<i aria-hidden="true"></i></a>
+          <a href="${home}#projects">${tr(en,"Projeler","Projects")}<i aria-hidden="true"></i></a>
+          <a href="${home}#experience">${tr(en,"Deneyim","Experience")}<i aria-hidden="true"></i></a>
+          <a href="${blog_url(en)}"$current_blog>Blog<i aria-hidden="true"></i></a>
+          <a href="${lab_url(en)}"$current_lab>${tr(en,"Araçlar","Tools")}<i aria-hidden="true"></i></a>
+          <a href="${home}#contact" class="mobile-contact">${tr(en,"İletişim","Contact")}<i aria-hidden="true"></i></a>
         </nav>
         <div class="actions">
-          <a class="lang" href="${tr(en,"en.html","index.html")}" aria-label="${tr(en,"English","Türkçe")}" hreflang="${tr(en,"en","tr")}">${icon("globe")}${tr(en,"EN","TR")}</a>
+          <a class="lang" href="$translation" aria-label="${tr(en,"English","Türkçe")}" hreflang="${tr(en,"en","tr")}">${icon("globe")}${tr(en,"EN","TR")}</a>
           <button class="theme" popovertarget="settings" aria-label="${tr(en,"Görünüm","Appearance")}">${icon("theme")}</button>
           <div id="settings" popover>
             <fieldset><legend>${tr(en,"Tema","Theme")}</legend>
@@ -45,7 +51,7 @@ priv fn header(en: bool) -> str {
           <a class="button contact" href="#contact">${tr(en,"İletişim","Contact")}${icon("out")}</a>
           <button id="menu" aria-label="${tr(en,"Menü","Menu")}" aria-expanded="false" aria-controls="links">${icon("menu")}${icon("close")}</button>
         </div>
-      </div>
+      </div>$progress
     </header>
     """
 }
@@ -121,7 +127,7 @@ priv fn page(en: bool) -> str {
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <meta name="theme-color" content="#060a0d">
+      <meta name="theme-color" content="#06090c">
       <title>Olcay Koyutürk — $role</title>
       <meta name="description" content="${tr(en,"Olcay Koyutürk’ün gömülü yazılım ve robotik projeleri, teknik yazıları ve tarayıcıda çalışan UART, ADC ve bit araçları.","Embedded software and robotics projects by Olcay Koyutürk, technical notes and browser-based UART, ADC and bit tools.")}">
       <link rel="canonical" href="https://olcaykoyuturk.com/${tr(en,"","en")}">
@@ -135,7 +141,7 @@ priv fn page(en: bool) -> str {
       <script type="module" src="site.js"></script>
     </head>
     <body class="portfolio">
-      ${header(en)}
+      ${header(en,"home",tr(en,"/en.html","/"))}
       <main id="main">${hero(en)}${projects(en)}${experience(en)}</main>
       ${footer(en)}
     </body>

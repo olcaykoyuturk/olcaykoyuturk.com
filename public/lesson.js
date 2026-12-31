@@ -7,7 +7,9 @@ export function illustrate(figure) {
     c = canvas.getContext('2d')
   const root = document.documentElement,
     txt = (tr, en) => (root.lang === 'tr' ? tr : en)
-  const accent = getComputedStyle(root).getPropertyValue('--accent').trim()
+  const readAccent = () => getComputedStyle(root).getPropertyValue('--accent').trim()
+  let accent = readAccent()
+  let motion = root.dataset.motion !== 'off'
   const white = '#e6f0f6',
     sub = '#9fadc1',
     gold = '#ffa57f',
@@ -321,7 +323,7 @@ export function illustrate(figure) {
     handle = 0,
     last = 0,
     visible = true,
-    run = !preview && root.dataset.motion !== 'off'
+    run = !preview && motion
   function paint() {
     if (!w || !h) return
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -352,14 +354,24 @@ export function illustrate(figure) {
     play?.setAttribute('aria-label', run ? txt('Duraklat', 'Pause') : txt('Oynat', 'Play'))
     if (run && visible && !document.hidden) handle = requestAnimationFrame(step)
   }
-  if (preview) {
-    const activate = () => {
-      run =
-        root.dataset.motion !== 'off' &&
-        (figure.matches(':focus-visible') ||
-          (matchMedia('(hover:hover)').matches && figure.matches(':hover')))
-      sync()
+  function activate() {
+    run =
+      motion &&
+      (!preview ||
+        figure.matches(':focus-visible') ||
+        (matchMedia('(hover:hover)').matches && figure.matches(':hover')))
+    sync()
+  }
+  window.addEventListener('settings', () => {
+    accent = readAccent()
+    const enabled = root.dataset.motion !== 'off'
+    if (enabled !== motion) {
+      motion = enabled
+      activate()
     }
+    paint()
+  })
+  if (preview) {
     for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur'])
       figure.addEventListener(event, activate)
   } else {

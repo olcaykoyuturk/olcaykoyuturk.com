@@ -73,16 +73,6 @@ meter::-webkit-meter-optimum-value {
   margin: 18px 0 0;
 }
 
-.bench main {
-  padding: calc(var(--header) + clamp(25px, 4.5vh, 64px)) 0 60px;
-}
-.bench h1 {
-  font-size: clamp(34px, 4.1vw, 65px);
-  line-height: 1.1;
-  letter-spacing: -0.055em;
-  margin: 0 0 clamp(26px, 4vh, 50px) -0.035em;
-}
-.bench .actions a:hover,
 .lab-end button:hover,
 .lab-end a:hover,
 .choose button:hover,
@@ -142,7 +132,7 @@ meter::-webkit-meter-optimum-value {
   position: absolute;
   inset: 0;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
 }
 .scene canvas:active {
   cursor: grabbing;
@@ -314,16 +304,6 @@ meter::-webkit-meter-optimum-value {
   }
 }
 @media (max-width: 680px) {
-  .bench .wrap {
-    width: 90%;
-  }
-  .bench .all-posts {
-    margin: 0;
-    gap: 6px;
-  }
-  .bench .actions {
-    font-size: 14px;
-  }
   .choose {
     grid-template-columns: 1.3fr 1fr 0.85fr 1.3fr;
   }
@@ -374,18 +354,11 @@ meter::-webkit-meter-optimum-value {
   #bytes {
     font-size: 12px;
   }
-  .bench h1 {
-    font-size: clamp(24px, 6.9vw, 38px);
-    margin-bottom: 22px;
-  }
 }
 @media (max-width: 380px) {
   .view-help {
     visibility: hidden;
     width: 0;
-  }
-  .bench .all-posts .icon {
-    display: none;
   }
   .viewbar {
     padding: 6px 10px 12px;

@@ -7,7 +7,10 @@
   <link rel="canonical" href="https://olcaykoyuturk.com/tools-en">
   <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/tools">
   <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/tools-en">
+  <meta name="theme-color" content="#06090c">
   <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/quadruped.js">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/fleet.css">
   <link rel="stylesheet" href="/bench.css">
@@ -15,16 +18,37 @@
   <script type="module" src="/bench.js"></script>
 </head>
 <body class="bench">
-  <header class="stuck"><div class="wrap bar">
-    <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/en.html"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Main menu">
+      <a href="/en.html">Home<i aria-hidden="true"></i></a>
+      <a href="/en.html#projects">Projects<i aria-hidden="true"></i></a>
+      <a href="/en.html#experience">Experience<i aria-hidden="true"></i></a>
+      <a href="/blog/en/">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools-en.html" aria-current="page">Tools<i aria-hidden="true"></i></a>
+      <a href="/en.html#contact" class="mobile-contact">Contact<i aria-hidden="true"></i></a>
+    </nav>
     <div class="actions">
-      <a class="all-posts" href="/en.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Home</a>
-      <a href="/blog/en/">Blog</a>
-      <a class="lang" href="/tools.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      <a class="lang" href="/tools.html" aria-label="Türkçe" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      <button class="theme" popovertarget="settings" aria-label="Appearance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Theme</legend>
+          <button data-color="mint" aria-pressed="true">Phosphor</button>
+          <button data-color="blue" aria-pressed="false">Ice</button>
+          <button data-color="amber" aria-pressed="false">Amber</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animations</label>
+      </div>
+      <a class="button contact" href="#contact">Contact<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
     </div>
-  </div></header>
-  <main><section id="tools" class="wrap">
-  <h1>Embedded systems tools</h1>
+  </div>
+</header>
+  <main id="main"><section id="tools" class="wrap">
+  <h1 class="page-heading">Embedded systems tools</h1>
   <div class="lab">
     <div class="choose">
       <button aria-pressed="true" aria-controls="arm"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h15M6 21l4-10M10 21l3-10m2-3 4 3 2-1m-2 1v3M9 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0M4 21v-3h8v3"/></svg>Robot arm</button>
