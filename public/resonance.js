@@ -1,3 +1,4 @@
+import { soundscape } from './soundscape.js'
 import { loadEngine } from './engine.js'
 import { createCosmos } from './cosmos.js'
 const $ = (s) => document.querySelector(s)
@@ -12,7 +13,23 @@ const response = $('#response'),
   freeze = $('#freeze'),
   start = $('#start'),
   expand = $('#expand')
-const titles = [tr('Tutulma', 'Eclipse'), tr('Sarmal', 'Spiral'), tr('Örgü', 'Weave')]
+const sound = soundscape($('#sound'), $('#sound-status'), tr)
+const titles = [
+  tr('Tutulma', 'Eclipse'),
+  tr('Sarmal', 'Spiral'),
+  tr('Örgü', 'Weave'),
+  tr('Kutup', 'Aurora'),
+  tr('Gelgit', 'Tide'),
+  tr('Lotus', 'Lotus'),
+  'Nova',
+]
+let unlocked = false
+try {
+  unlocked = localStorage.getItem('ok.nova') === '1'
+} catch {}
+const format = (n) => n.toLocaleString(root.lang)
+const streak = $('#streak')
+const pointsLabel = $('#score')
 const clamp = (v) => Math.min(1, Math.max(0, v))
 const smooth = (v) => v * v * (3 - 2 * v)
 const TAU = Math.PI * 2
@@ -56,7 +73,7 @@ let steerX = 0,
 const idleLabel = sky.getAttribute('aria-label')
 const state = {
   time: 0,
-  weights: [1, 0, 0],
+  weights: [1, 0, 0, 0, 0, 0, 0],
   brightness: 1,
   strength: 1,
   stamp: 0,
@@ -96,6 +113,7 @@ function resize() {
   rings.width = Math.round(w * dpr)
   rings.height = Math.round(h * dpr)
   cosmos?.resize(w, h, dpr)
+  if (game?.reward) locateSlot()
   paint(0)
 }
 function schedule() {
@@ -122,7 +140,8 @@ function choose(delta, drifting = false) {
   drift = 0
   blendSeconds = drifting ? 5.6 : 1.92
   from = state.weights.slice()
-  choice = (choice + delta + titles.length) % titles.length
+  const count = unlocked ? titles.length : titles.length - 1
+  choice = (choice + delta + count) % count
   transition = paused ? 1 : 0
   $('#scene-name').textContent = titles[choice]
   if (!drifting) paint(0)
@@ -158,10 +177,9 @@ function playingControls() {
       'aria-label',
       paused ? tr('Devam et', 'Resume') : tr('Halkalar eşleşince dokun', 'Tap when the rings align'),
     )
-    message(
-      paused ? tr('Duraklatıldı', 'Paused') : '',
-      paused ? tr('Devam etmek için dokun', 'Tap to resume') : '',
-    )
+    if (paused) message(tr('Duraklatıldı', 'Paused'), tr('Devam etmek için dokun', 'Tap to resume'))
+    else if (game.reward) showReward()
+    else message('', '')
   } else sky.setAttribute('aria-label', idleLabel)
 }
 function pause(value) {
@@ -201,8 +219,11 @@ function message(title, detail) {
   response.hidden = !title
   response.querySelector('strong').textContent = title
   response.querySelector('small').textContent = detail
+  response.querySelector('b').textContent = ''
+  response.dataset.grade = ''
 }
 function turn() {
+  game.reward = null
   game.elapsed = 0
   game.delay = 0.38
   game.target = 1.58 - game.index * 0.074 + (game.index % 3) * 0.07
@@ -220,7 +241,9 @@ function play() {
   energy = hold = state.stamp = 0
   release = 9
   pointer = null
-  game = { index: 0, total: 0, perfect: 0 }
+  game = { index: 0, total: 0, perfect: 0, hits: 0, streak: 0, longest: 0, unlock: false }
+  streak.textContent = unlocked ? '' : tr('Üst üste 3 → Nova', '3 in a row → Nova')
+  streak.className = ''
   body.classList.add('playing')
   $('.cockpit').hidden = $('.hit-tip').hidden = $('#quit').hidden = false
   $('#score').textContent = '0'
@@ -246,12 +269,26 @@ function finish(done) {
     showRecord()
     $('#instructions').hidden = true
     $('#result').hidden = false
-    $('#result').textContent =
-      (best ? tr('Yeni rekor! ', 'New best! ') : '') +
-      round.total +
-      tr(' puan · ', ' points · ') +
+    const scoreLine = document.createElement('strong')
+    scoreLine.textContent =
+      (best ? tr('Yeni rekor! ', 'New best! ') : '') + format(round.total) + tr(' puan', ' points')
+    const summary = document.createElement('span')
+    summary.textContent =
+      round.hits +
+      tr('/8 isabet · ', '/8 hits · ') +
       round.perfect +
-      tr(' tam isabet', ' perfect')
+      tr(' tam isabet · ', ' perfect · ') +
+      tr('Seri ', 'Streak ') +
+      round.longest
+    $('#result').replaceChildren(scoreLine, summary)
+    if (round.unlock) {
+      choose(6 - choice)
+      if (savedPause) transition = 1
+      const reward = document.createElement('em')
+      reward.textContent = tr('✦ Nova sahnesi açıldı', '✦ Nova scene unlocked')
+      $('#result').append(reward)
+    }
+    if (round.hits) sound.cue('reward')
     start.querySelector('span').textContent = tr('Tekrar oyna', 'Play again')
     burst(0.52)
   } else {
@@ -266,6 +303,12 @@ function finish(done) {
 function advance(dt) {
   if (game.rest > 0) {
     game.rest -= dt
+    const reward = game.reward
+    if (reward.points) {
+      const progress = still ? 1 : clamp((reward.duration - game.rest) / 0.5)
+      const display = game.total - Math.round(reward.points * (1 - progress) ** 3)
+      if (pointsLabel.textContent !== String(display)) pointsLabel.textContent = display
+    }
     if (game.rest <= 0) {
       if (++game.index === 8) finish(true)
       else turn()
@@ -287,24 +330,88 @@ function strike(missed = false) {
   if (!game || game.rest > 0 || game.delay > 0) return
   const error = Math.round(1000 * (game.elapsed - game.target))
   const points = missed ? 0 : engine.pulse_score(error, game.index)
-  if (points === 1000) game.perfect++
-  game.total += points
-  shots[game.index].className = points ? 'hit' : 'miss'
-  $('#score').textContent = game.total
-  const result = missed
-    ? tr('Kaçtı', 'Missed')
-    : points === 1000
-      ? tr('Tam isabet', 'Perfect')
-      : points
-        ? '+' + points
+  const perfect = points === 1000
+  const hit = points > 0
+  if (perfect) game.perfect++
+  if (hit) game.hits++
+  game.streak = hit ? game.streak + 1 : 0
+  game.longest = Math.max(game.streak, game.longest)
+  const multiplier = 1 + Math.min(4, Math.max(0, game.streak - 1)) * 0.25
+  const earned = Math.round(points * multiplier)
+  game.total += earned
+  const bonus = earned - points
+  const nova = game.streak === 3 && !unlocked
+  if (nova) {
+    unlocked = game.unlock = true
+    try {
+      localStorage.setItem('ok.nova', '1')
+    } catch {}
+  }
+  const grade = perfect ? 'perfect' : hit ? 'hit' : 'miss'
+  const slot = shots[game.index]
+  slot.className = perfect ? 'hit perfect' : grade
+  const timing = Math.abs(error) + ' ms ' + (error < 0 ? tr('erken', 'early') : tr('geç', 'late'))
+  const title = perfect
+    ? tr('Tam isabet!', 'Perfect!')
+    : hit
+      ? tr('İsabet!', 'Hit!')
+      : missed
+        ? tr('Kaçtı', 'Missed')
         : error < 0
           ? tr('Erken', 'Early')
           : tr('Geç', 'Late')
-  const delta =
-    error === 0 ? '0 ms' : Math.abs(error) + ' ms ' + (error < 0 ? tr('erken', 'early') : tr('geç', 'late'))
-  message(result, missed ? '' : points === 1000 ? '+1000' : delta)
-  if (points) burst(0.16 + points * 0.00025)
-  game.rest = 0.85
+  const detail = nova
+    ? tr('✦ Nova açıldı!', '✦ Nova unlocked!')
+    : bonus
+      ? 'Bonus +' + format(bonus)
+      : missed
+        ? tr('Halkaya odaklan', 'Watch the ring')
+        : !hit || error === 0
+          ? Math.abs(error) + ' ms'
+          : timing
+  streak.className = game.streak >= 2 ? 'combo' : ''
+  streak.textContent = !unlocked
+    ? game.streak
+      ? 'Nova ' + game.streak + '/3' + (game.streak === 2 ? ' · ' + format(multiplier) + '×' : '')
+      : tr('Üst üste 3 → Nova', '3 in a row → Nova')
+    : game.streak >= 2
+      ? tr('Seri ', 'Streak ') + game.streak + '  ·  ' + format(multiplier) + '×'
+      : ''
+  game.rest = nova ? 1.65 : perfect ? 1.22 : hit ? 1.03 : 0.92
+  game.reward = {
+    points: earned,
+    perfect,
+    nova,
+    duration: game.rest,
+    radius: 0.22 + (0.78 * game.elapsed) / game.target,
+    grade,
+    title,
+    detail,
+  }
+  locateSlot()
+  showReward()
+  if (hit) {
+    burst(perfect ? 0.57 : 0.21 + points * 0.00023)
+    sound.cue(perfect ? 'perfect' : 'hit', 1 + Math.min(5, game.streak - 1) * 0.053)
+    if (nova) sound.cue('reward')
+    else if (game.streak > 1) sound.cue('chain')
+    if (!still) {
+      const pop = { duration: 420, easing: 'cubic-bezier(.23,1,.32,1)' }
+      response.querySelector('b').animate(
+        [
+          { transform: 'scale(.72)', opacity: 0.38 },
+          { transform: 'scale(1.1)', offset: 0.52 },
+          { transform: 'scale(1)', opacity: 1 },
+        ],
+        pop,
+      )
+      slot.animate([{ transform: 'scale(1.85)' }, { transform: 'scale(1)' }], pop)
+      pointsLabel.animate(
+        [{ color: perfect ? '#ffcf79' : accent, transform: 'scale(1.2)' }, { transform: 'scale(1)' }],
+        pop,
+      )
+    }
+  }
 }
 function burst(amount) {
   wavePower = amount
@@ -420,6 +527,10 @@ freeze.onclick = () => {
   pause(!paused)
   if (game) sky.focus({ preventScroll: true })
 }
+$('#sound').addEventListener('click', () => {
+  wake()
+  if (game) sky.focus({ preventScroll: true })
+})
 $('#quit').onclick = () => finish(false)
 expand.onclick = fullscreen
 start.onclick = play
@@ -459,6 +570,84 @@ function circle(radius, color, width = 1, opacity = 1) {
   c.strokeStyle = color
   c.stroke()
 }
+function showReward() {
+  const { title, detail, nova, grade, points } = game.reward
+  message(title, detail)
+  response.dataset.grade = nova ? 'perfect' : grade
+  response.querySelector('b').textContent = points ? '+' + format(points) : ''
+}
+function locateSlot() {
+  const box = shots[game.index].getBoundingClientRect()
+  const rect = rings.getBoundingClientRect()
+  game.reward.x = box.left + box.width / 2 - rect.left
+  game.reward.y = box.top + box.height / 2 - rect.top
+}
+function rewardRing(aim) {
+  const shot = game.reward
+  const t = still ? 0.32 : clamp(1 - game.rest / shot.duration)
+  const glow = shot.perfect || shot.nova
+  const ink = glow ? '#ffd47c' : '#76ffe0'
+  const fade = 1 - smooth(clamp((t - 0.68) / 0.32))
+  c.save()
+  if (!shot.points) {
+    c.setLineDash([aim * 0.093, aim * 0.047])
+    circle(aim, accent, 1.6, 0.76 * fade)
+    c.setLineDash([aim * 0.28, aim * 0.03])
+    const tapped = aim * shot.radius
+    circle(tapped, '#ff9d7c', 2.6, (0.18 + 0.69 * smooth(clamp((tapped - 23) / 18))) * fade)
+    c.restore()
+    return
+  }
+  // The captured shell closes on the target, then sheds a fan of sparks.
+  const radius = aim * (1 + (shot.radius - 1) * (1 - clamp(t * 6)) ** 3)
+  c.globalCompositeOperation = 'lighter'
+  c.shadowColor = ink
+  c.shadowBlur = 18
+  circle(radius, ink, 4 + 5 * (1 - t) ** 5, 0.78 * fade)
+  c.shadowBlur = 0
+  circle(radius, '#fff', 1.6, fade)
+  const spread = 1 - (1 - t) ** 3
+  circle(aim * (1 + 0.55 * spread), ink, 1.4, (1 - t) ** 2)
+  circle(aim * (1 - 0.12 * spread), ink, 1, 0.52 * fade)
+  c.lineCap = 'round'
+  const count = shot.nova ? 142 : glow ? 93 : 54
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.39996 + game.index
+    const dx = Math.cos(a),
+      dy = Math.sin(a)
+    const speed = 0.21 + (0.79 * ((i * 73) % 101)) / 100
+    const distance = aim * (1 + spread * speed * (glow ? 0.94 : 0.65))
+    const len = 1 + aim * (1 - t) ** 3 * (i % 9 ? 0.08 : 0.28) * speed
+    c.globalAlpha = clamp((1 - t) * 1.6 - speed * 0.46)
+    c.lineWidth = i % 7 ? 1.35 : 2.8
+    c.strokeStyle = i % 4 ? ink : '#fff'
+    c.beginPath()
+    c.moveTo(dx * distance, dy * distance)
+    c.lineTo(dx * (distance + len), dy * (distance + len))
+    c.stroke()
+  }
+  // Trails converge on the exact slot for the shot, also after rotation.
+  if (!still) {
+    const x = shot.x - state.x,
+      y = shot.y - state.y
+    c.fillStyle = ink
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.42
+      for (let j = 0; j < 10; j++) {
+        const f = clamp((t - 0.18 - 0.046 * Math.abs(i) - 0.012 * j) / 0.53)
+        if (!f || f === 1) continue
+        const u = 1 - f
+        const px = Math.sin(a) * aim * u * (u + 3.9 * f) + x * f * f
+        const py = -Math.cos(a) * aim * u * u + 2 * f * u * y * 0.64 + y * f * f
+        c.globalAlpha = (1 - j / 10) * Math.min(1, f * 8)
+        c.beginPath()
+        c.arc(px, py, (j ? 1.95 : 3.1) * (1 - j / 12), 0, TAU)
+        c.fill()
+      }
+    }
+  }
+  c.restore()
+}
 function gameRings(r) {
   // A fixed dashed ring and a moving solid one remain legible without colour.
   const f = clamp(game.elapsed / game.target)
@@ -470,7 +659,10 @@ function gameRings(r) {
   gradient.addColorStop(1, 'rgba(2,7,11,0)')
   c.fillStyle = gradient
   c.fillRect(-r * 1.14, -r * 1.14, 2.28 * r, 2.28 * r)
-  if (game.rest > 0) return
+  if (game.rest > 0) {
+    rewardRing(aim)
+    return
+  }
   const radius = Math.max(1, aim * (0.22 + (0.78 * game.elapsed) / game.target))
   const match = clamp(1 - Math.abs(game.elapsed - game.target) / track)
   circle(aim, accent, (aim * 1.56 * track) / game.target, 0.083)
@@ -508,7 +700,8 @@ function paint(dt) {
     if (drift >= 28) choose(1, true)
   }
   if (from) s.weights = from.map((start, i) => start + (Number(i === choice) - start) * smooth(transition))
-  const [a, b, d] = s.weights
+  sound.mix(s.weights)
+  const [a, b, d, polar, , lotus] = s.weights
   const mobileY = idleY
   const cx = portrait ? w * 0.5 : w * 0.686,
     cy = portrait ? mobileY : h * 0.502
@@ -526,7 +719,12 @@ function paint(dt) {
   s.scale =
     (idleScale + (scale - idleScale) * immersion) *
     (1 - 0.16 * energy + 0.025 * Math.sin(s.time * 0.55) + s.recoil * 0.22)
-  s.angle = 0.275 + 0.051 * Math.sin(s.time * 0.31) - steerY * 0.09 + steerX * 0.039
+  s.angle =
+    (0.275 + 0.051 * Math.sin(s.time * 0.31)) * (a + b + d) +
+    polar * 0.07 +
+    lotus * 0.19 -
+    steerY * 0.065 +
+    steerX * 0.032
   if (offset) {
     s.mx = (pointer.x - s.x) / s.scale
     s.my = (s.y - pointer.y) / s.scale
@@ -538,8 +736,29 @@ function paint(dt) {
     (1 - 0.43 * focus) *
     (1 + 0.18 * energy) *
     Math.min(1.55, Math.max(0.65, s.scale / 215))
-  s.cold = shade(hue(accent), [0.32, 0.6, 1], b * 0.59)
-  s.warm = shade(shade(hue(second), [0.84, 0.47, 1], b), [0.47, 0.58, 1], d)
+  const base = hue(accent)
+  const colors = [
+    base,
+    shade(base, [0.32, 0.6, 1], 0.59),
+    base,
+    [0.13, 1, 0.7],
+    [0.12, 0.64, 1],
+    [0.95, 0.25, 0.62],
+    [1, 0.18, 0.044],
+  ]
+  const lights = [
+    hue(second),
+    [0.84, 0.47, 1],
+    [0.47, 0.58, 1],
+    [0.55, 0.31, 1],
+    [1, 0.62, 0.26],
+    [1, 0.79, 0.32],
+    [1, 0.8, 0.28],
+  ]
+  const blend = (palette) =>
+    [0, 1, 2].map((j) => s.weights.reduce((v, weight, i) => v + weight * palette[i][j], 0))
+  s.cold = blend(colors)
+  s.warm = blend(lights)
   c.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
   c.clearRect(0, 0, w, h)
   cosmos.draw(s, c)

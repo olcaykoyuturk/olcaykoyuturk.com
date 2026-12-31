@@ -7,6 +7,7 @@ void main(){gl_Position=vec4(corner,0.,1.);}
 const field = `
 precision highp float;
 uniform vec3 origin, weights, cold, warm;
+uniform vec4 extra;
 uniform vec2 axis;
 uniform float time, strength;
 uniform sampler2D grain;
@@ -62,6 +63,76 @@ vec3 nebula(vec2 p,float t){
   vec3 color=mix(cold,warm,.5+.5*sin(a*2.+r*3.));
   return color*max(0.,layer-.34)*(.13+.11*glow(r-1.,.9));
 }
+vec3 aurora(vec2 p,float t){
+  // Tall striations follow the folded lower edge of the curtain.
+  vec3 result=vec3(0.);
+  for(int i=0;i<3;i++){
+    float j=float(i),x=p.x-.18*(p.y+.27)+.43*j;
+    float fold=.26*sin(x*2.702+t)+.13*sin(x*5.466-1.42*t);
+    float base= -.38+fold+.09*sin(x*11.435+t)+.22*j;
+    float y=p.y-base;
+    float grain=.53*noise(vec2(x*.068+t*.011,j*.14))+.47*noise(vec2(x*.58-t*.025,y*.004));
+    float silk=exp(-max(0.,y)*(2.65+.6*sin(x*3.+t)))*smoothstep(-.06,.14,y);
+    vec3 tint=mix(cold,warm,smoothstep(-.06,.94,y+fold*.64+.13*j));
+    float rays=silk*(.22+1.56*grain*grain)+glow(y,.036)*.27*grain;
+    result+=tint*rays*(1.-j*.32);
+  }
+  return result*(1.-smoothstep(.7,2.18,abs(p.x)))*.85;
+}
+vec3 ocean(vec2 p,float t){
+  // Low rolling swells catch the reflection in broken horizontal bands.
+  vec2 moon=p-vec2(0.,.52);
+  float r=length(moon);
+  vec3 gold=mix(warm,vec3(1.,.93,.82),.48);
+  vec3 result=warm*(glow(r,.44)*.37+glow(r-.318,.035)*.22);
+  result+=gold*(1.-smoothstep(.30,.32,r))*(.79+.13*sin(p.y*8.));
+  result+=warm*glow(p.y-.17,.105)*glow(p.x,.66)*.36;
+  for(int i=0;i<12;i++){
+    float row=float(i)/12.;
+    float phase=3.519*p.x-t*1.46+row*4.147;
+    float swell=.17*sin(phase)+.085*sin(phase*1.86+.92*t-row*6.283);
+    float h=p.y+.05+row*row*1.17-swell-.035*sin(p.x*12.566+row*18.85+t);
+    float ripple=noise(vec2(p.x*.08-t*.012,h*.98+row));
+    float reflection=glow(p.x+ripple*.20-.10,.1+.18*row);
+    vec3 tint=mix(cold,gold,reflection);
+    result+=tint*(glow(h,.006)*.5+glow(h,.062)*.16)*(.32+ripple)*(.88-row*.56);
+  }
+  float mask=glow(p.x,.24)*glow(p.y+.32,.56)*(1.-smoothstep(-.17,.04,p.y));
+  result+=gold*mask*pow(noise(vec2(p.x*.12,p.y*.87+t*.036)),3.)*1.9;
+  return result*(1.-smoothstep(1.1,2.35,abs(p.x)));
+}
+vec3 blossom(vec2 p,float t){
+  float r=length(p),a=atan(p.y,p.x+.00001);
+  vec3 result=vec3(0.);
+  for(int i=0;i<3;i++){
+    float j=float(i), size=1.-.245*j;
+    float phase=a*8.-t*2.3+j*2.702;
+    float wave=.51+.46*sin(phase);
+    float radius=size*(.28+wave*(1.02+.11*sin(t*1.32)));
+    float d=r-radius;
+    float lines=.5+.5*cos(116.*d+2.7*sin(phase+.7*t));
+    float silk=glow(d,.144)*(.28+.38*lines);
+    vec3 tint=mix(cold,warm,clamp(1.18-r,0.,1.));
+    result+=tint*(glow(d,.011)*.8+silk*.53+glow(d+.061,.007)*.23);
+  }
+  float streak=pow(abs(cos(a*8.+t)),16.)*.28;
+  return result+warm*glow(r,.19)*(.73+streak)+vec3(1.,.91,.73)*glow(r,.055);
+}
+vec3 nova(vec2 p,float t){
+  float r=length(p),a=atan(p.y,p.x+.00001);
+  vec2 n=p/max(.001,r);
+  float rays=.26*sin(a*17.+1.83*t)+.18*sin(a*6.-t);
+  float plasma=noise(p*.12+vec2(t*.012,.1));
+  float cells=noise(p*.032+plasma*.008-t*.004);
+  float flicker=noise(n*.13+vec2(t*.005,r*.011));
+  float d=r-.68;
+  vec3 body=mix(cold,warm,smoothstep(.22,.94,cells+.3*plasma));
+  vec3 surface=body*(.35+.6*cells+.35*plasma)*(.6+.4*r);
+  vec3 corona=mix(cold,warm,flicker)*(.45+flicker)*glow(d,.32+rays*.47);
+  vec3 result=mix(surface,corona,smoothstep(-.016,.016,d));
+  return result+warm*(.44*glow(d,.06)+.43*glow(d-.03*plasma,.012))+
+    vec3(1.,.94,.76)*(.63*glow(d,.014)+.26*glow(p.y,.008)*glow(abs(p.x)-.65,.44));
+}
 void main(){
   vec2 p=(gl_FragCoord.xy-origin.xy)/origin.z;
   p=vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)));
@@ -86,6 +157,11 @@ void main(){
     float twist=4.5*a-2.153*t;
     col+=weights.z*(fiber(r,k,twist,t)+fiber(r,k+3.141593,twist+3.141593,t));
   }
+  float phase=time*.194779;
+  if(extra.x>.001) col+=aurora(p,phase)*extra.x;
+  if(extra.y>.001) col+=ocean(p,phase)*extra.y;
+  if(extra.z>.001) col+=blossom(p,phase)*extra.z;
+  if(extra.w>.001) col+=nova(p,phase)*extra.w;
   col*=strength*(1.-smoothstep(2.2,3.6,r));
   gl_FragColor=vec4(col,1.);
 }
@@ -188,7 +264,8 @@ function gpu(canvas, random) {
     gl.disable(gl.BLEND)
     const a = use(sky)
     gl.uniform1f(a.time, s.time)
-    gl.uniform3fv(a.weights, s.weights)
+    gl.uniform3fv(a.weights, s.weights.slice(0, 3))
+    gl.uniform4fv(a.extra, s.weights.slice(3))
     gl.uniform2f(a.axis, Math.cos(s.angle), Math.sin(s.angle))
     gl.uniform1f(a.strength, s.strength)
     gl.bindBuffer(gl.ARRAY_BUFFER, quad)
@@ -244,6 +321,20 @@ function flat(canvas) {
       c.stroke()
     }
     c.restore()
+    for (const [idx, x, y, radius] of [
+      [4, 0.0, -0.52, 0.31],
+      [5, 0, 0, 0.16],
+      [6, 0, 0, 0.67],
+    ]) {
+      if (s.weights[idx] < 0.001) continue
+      c.globalAlpha = s.weights[idx] * s.strength
+      const disk = c.createRadialGradient(r * x, r * y, 0, r * x, r * y, r * radius * 1.6)
+      disk.addColorStop(0, rgb(s.warm))
+      disk.addColorStop(0.6, idx === 6 ? rgb(s.cold) : rgb(s.warm))
+      disk.addColorStop(1, 'transparent')
+      c.fillStyle = disk
+      c.fillRect(-r, -1.65 * r, 2 * r, 3 * r)
+    }
     const palette = Array.from({ length: 12 }, (_, i) =>
       rgb(s.cold.map((x, j) => x + ((s.warm[j] - x) * i) / 11)),
     )
@@ -300,14 +391,12 @@ export function createCosmos(canvas, lab) {
       canvas.height = Math.round(h * dpr)
     },
     draw(s, c) {
-      const [a, b, d] = s.weights
+      const [a] = s.weights
       lab.resonance(
         ptr,
         points.length,
         s.time,
-        a,
-        b,
-        d,
+        ...s.weights,
         s.stamp,
         s.mx,
         s.my,

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#06090c">
   <title>OK+ · Resonance — Olcay Koyutürk</title>
-  <meta name="description" content="Shape light in three interactive particle scenes. Match the rings in Resonance to test your timing.">
+  <meta name="description" content="Shape light in six interactive particle scenes. Match the rings in Resonance to test your timing.">
   <link rel="canonical" href="https://olcaykoyuturk.com/ok/en/">
   <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
   <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
@@ -68,9 +68,11 @@
       <div class="cockpit" hidden>
         <div><span>Pulse</span><b id="round">01 / 08</b></div>
         <div class="shots" aria-hidden="true"></div>
+        <div id="streak"></div>
         <div class="score"><span>Score</span><b id="score">0</b></div>
       </div>
-      <div id="response" aria-live="polite" hidden><strong></strong><small></small></div>
+      <div id="response" aria-live="polite" hidden><strong></strong><b></b><small></small></div>
+      <span id="sound-status" role="status"></span>
       <div class="dock">
         <span class="hold-tip">
           <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M8 5a8 8 0 0 0 0 14M16 5a8 8 0 0 1 0 14M12 1v4M12 19v4"/></svg>
@@ -84,6 +86,9 @@
         <span class="hit-tip" hidden>Tap when the rings line up</span>
         <div class="playback">
           <button id="back" hidden aria-label="Return"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+          <button id="sound" aria-label="Enable sound" aria-pressed="false">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+          </button>
           <button id="freeze" aria-label="Pause"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
           <button id="quit" hidden aria-label="Exit game"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
           <button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>

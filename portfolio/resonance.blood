@@ -13,7 +13,7 @@ priv fn plus_page(en: bool) -> str {
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <meta name="theme-color" content="#06090c">
       <title>OK+ · ${tr(en,"Rezonans","Resonance")} — Olcay Koyutürk</title>
-      <meta name="description" content="${tr(en,"Üç parçacık sahnesinde ışığı şekillendir. Rezonans’ta halkaları eşleştir ve zamanlamanı ölç.","Shape light in three interactive particle scenes. Match the rings in Resonance to test your timing.")}">
+      <meta name="description" content="${tr(en,"Altı parçacık sahnesinde ışığı şekillendir. Rezonans’ta halkaları eşleştir ve zamanlamanı ölç.","Shape light in six interactive particle scenes. Match the rings in Resonance to test your timing.")}">
       <link rel="canonical" href="https://olcaykoyuturk.com${plus_url(en)}">
       <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
       <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
@@ -47,9 +47,11 @@ priv fn plus_page(en: bool) -> str {
           <div class="cockpit" hidden>
             <div><span>${tr(en,"Atış","Pulse")}</span><b id="round">01 / 08</b></div>
             <div class="shots" aria-hidden="true"></div>
+            <div id="streak"></div>
             <div class="score"><span>${tr(en,"Puan","Score")}</span><b id="score">0</b></div>
           </div>
-          <div id="response" aria-live="polite" hidden><strong></strong><small></small></div>
+          <div id="response" aria-live="polite" hidden><strong></strong><b></b><small></small></div>
+          <span id="sound-status" role="status"></span>
           <div class="dock">
             <span class="hold-tip">
               <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M8 5a8 8 0 0 0 0 14M16 5a8 8 0 0 1 0 14M12 1v4M12 19v4"/></svg>
@@ -63,6 +65,9 @@ priv fn plus_page(en: bool) -> str {
             <span class="hit-tip" hidden>${tr(en,"Halkalar üst üste geldiğinde dokun","Tap when the rings line up")}</span>
             <div class="playback">
               <button id="back" hidden aria-label="${tr(en,"Geri dön","Return")}">${icon("close")}</button>
+              <button id="sound" aria-label="${tr(en,"Sesi aç","Enable sound")}" aria-pressed="false">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+              </button>
               <button id="freeze" aria-label="${tr(en,"Duraklat","Pause")}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
               <button id="quit" hidden aria-label="${tr(en,"Oyundan çık","Exit game")}">${icon("close")}</button>
               <button id="expand" aria-label="${tr(en,"Tam ekran","Full screen")}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
@@ -97,7 +102,8 @@ test "pulses score symmetrically and get more precise" {
 // Four output floats, four seeds and two logo coordinates per point.
 // World units are independent of screen size and pixel density.
 @export("resonance")
-pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32, stamp: f32,
+pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32,
+                 polar: f32, tide: f32, lotus: f32, nova: f32, stamp: f32,
                  px: f32, py: f32, push: f32, recoil: f32, tilt: f32) {
     let sn = wave(tilt)
     let cs = wave(tilt + 0.25)
@@ -160,6 +166,48 @@ pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32
             let depth = 0.52 + 0.45 * wave(arc + 0.25)
             gain = gain + knot * (0.4 + 0.49 * depth) * (1.0 - 0.86 * v)
             color = color + knot * depth
+        }
+        if polar > 0.0 {
+            let h = (u - 0.5) * 4.4
+            let fold = 0.26 * wave(h * 0.43 + t) + 0.13 * wave(h * 0.87 - t * 1.42)
+            let base = -0.38 + fold + 0.09 * wave(h * 1.82 + t)
+            let lift = v * v * (1.25 + 0.23 * wave(h * 1.34 - t))
+            x = x + polar * (h + lift * 0.18)
+            y = y + polar * (base + lift + (k - 0.5) * 0.085)
+            gain = gain + polar * (0.71 - 0.6 * v) * (1.0 - 0.21 * h * h)
+            color = color + polar * saturate(v + fold * 0.65)
+        }
+        if tide > 0.0 {
+            let h = (u - 0.5) * 4.4
+            let row = (v * 38.0).to_i32().to_f32() / 38.0
+            let phase = 0.56 * h - t * 1.46 + row * 0.66
+            let swell = 0.17 * wave(phase) + 0.085 * wave(phase * 1.86 + 0.92 * t - row)
+            let surface = -0.05 - row * row * 1.17 + swell + 0.035 * wave(h * 2.0 + row * 3.0 + t)
+            x = x + tide * h
+            y = y + tide * (surface + (k - 0.5) * 0.018)
+            let light = saturate(1.0 - (h + 0.06 * wave(row * 18.0 + t)) * (h + 0.06 * wave(row * 18.0 + t)) * 13.0)
+            gain = gain + tide * (0.43 + light * 0.57 + swell) * (1.0 - row * 0.65)
+            color = color + tide * light
+        }
+        if lotus > 0.0 {
+            let ring = (k * 3.0).to_i32().to_f32()
+            let phi = u + t * 0.17
+            let bloom = 0.51 + 0.46 * wave(phi * 8.0 - t * 2.3 + ring * 0.43)
+            let size = 1.0 - 0.245 * ring
+            let r = size * (0.28 + bloom * (1.02 + 0.11 * wave(t * 1.32)) + dust * 0.37)
+            x = x + lotus * r * wave(phi + 0.25)
+            y = y + lotus * r * wave(phi)
+            gain = gain + lotus * (0.76 - 0.62 * v) * (0.56 + 0.5 * bloom)
+            color = color + lotus * saturate(1.18 - r)
+        }
+        if nova > 0.0 {
+            let b = u + t * 0.21
+            let ray = wave(b * 17.0 + t * 1.83) * 0.26 + wave(b * 6.0 - t) * 0.18
+            let r = 0.68 + (0.59 + ray) * v * v + (k - 0.5) * 0.055
+            x = x + nova * r * wave(b + 0.25)
+            y = y + nova * r * wave(b)
+            gain = gain + nova * (1.02 - v * 0.8)
+            color = color + nova * (1.0 - v)
         }
         let dx = x * cs - y * sn
         let dy = x * sn + y * cs

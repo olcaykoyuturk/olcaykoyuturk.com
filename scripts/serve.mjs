@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path'
 const root = resolve('dist')
 const types = {
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
   '.js': 'text/javascript',

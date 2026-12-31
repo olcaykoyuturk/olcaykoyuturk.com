@@ -78,6 +78,25 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+.brief #result > * {
+  display: block;
+}
+#result strong {
+  font:
+    600 clamp(19px, 1.76vw, 29px) space,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+#result span {
+  font-size: clamp(13px, 1.05vw, 16px);
+  color: var(--sub);
+  margin-top: 6px;
+}
+#result em {
+  font-style: normal;
+  color: #ffd47c;
+  font-size: 15px;
+}
 .launch,
 .scenes,
 .playback,
@@ -157,6 +176,29 @@
 .playback {
   gap: 5px;
 }
+#sound[aria-pressed='false'] .audible,
+#sound[aria-pressed='true'] .muted {
+  display: none;
+}
+#sound[aria-pressed='true'] {
+  color: var(--accent);
+}
+#sound[aria-busy] {
+  opacity: 0.56;
+}
+#sound-status {
+  position: absolute;
+  right: 0;
+  bottom: calc(60px + 5svh);
+  color: var(--text);
+  font-size: 14px;
+}
+#sound-status:not(:empty) {
+  background: var(--bg);
+  padding: 8px 15px;
+  border: 1px solid var(--sub);
+  border-radius: 10px;
+}
 #freeze .icon {
   stroke-width: 2.5;
 }
@@ -219,6 +261,7 @@
   display: none;
 }
 .cockpit {
+  position: relative;
   width: 100%;
   align-self: start;
   justify-content: space-between;
@@ -243,22 +286,74 @@
 .score {
   text-align: right;
 }
+#streak {
+  position: absolute;
+  bottom: -0.8em;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(11px, 1vw, 15px);
+}
+#streak.combo {
+  color: #ffd47c;
+}
 .shots {
-  gap: 7px;
+  gap: clamp(6px, 1vw, 16px);
 }
 .shots i {
-  width: clamp(14px, 2.2vw, 34px);
-  height: 3px;
-  background: #34404b;
+  flex: none;
+  width: clamp(13px, 1.48vw, 23px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #586571;
+  display: grid;
+  place-items: center;
+  background: #07101980;
 }
 .shots .on {
-  background: white;
+  border: 2px solid #fff;
+  box-shadow: 0 0 11px #ffffff55;
 }
-.shots .hit {
-  background: var(--accent);
+.shots .hit,
+.shots .miss {
+  border: 0;
+  color: #76ffe0;
+  background: none;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.shots :is(.hit, .miss)::before {
+  content: '';
+  width: 90%;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 96% 50%, 50% 100%, 4% 50%);
+}
+.shots .perfect {
+  color: #ffd47c;
+}
+.shots .perfect::before {
+  width: 119%;
+  clip-path: polygon(50% 0, 63% 35%, 100% 50%, 63% 65%, 50% 100%, 37% 65%, 0 50%, 37% 35%);
 }
 .shots .miss {
-  background: #e39e7e;
+  color: #ff9975;
+  filter: none;
+}
+.shots .miss::before {
+  clip-path: polygon(
+    10% 23%,
+    23% 10%,
+    50% 38%,
+    77% 10%,
+    90% 23%,
+    62% 50%,
+    90% 77%,
+    77% 90%,
+    50% 62%,
+    23% 90%,
+    10% 77%,
+    38% 50%
+  );
 }
 #response {
   position: absolute;
@@ -270,15 +365,36 @@
   white-space: nowrap;
   text-shadow: 0 1px 10px #020407;
 }
+#response[data-grade='perfect'] {
+  --reward: #ffd47c;
+}
+#response[data-grade='hit'] {
+  --reward: #76ffe0;
+}
+#response[data-grade='miss'] {
+  --reward: #ffab8c;
+}
+#response b:not(:empty) {
+  display: block;
+  color: var(--reward);
+  font:
+    700 clamp(32px, 6.6vmin, 82px)/1.08 space,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0 26px color-mix(in srgb, var(--reward) 45%, transparent);
+}
+#response[data-grade='miss'] strong {
+  color: var(--reward);
+}
 #response strong {
   font:
-    600 clamp(22px, 2.5vw, 46px) space,
+    600 clamp(16px, 2.5vmin, 32px) space,
     sans-serif;
   letter-spacing: -0.04em;
 }
 #response small {
   display: block;
-  color: var(--accent);
+  color: var(--reward, var(--accent));
   font:
     clamp(12px, 1.18vw, 18px) mono,
     monospace;
@@ -393,6 +509,19 @@
     width: clamp(10px, 3vw, 20px);
   }
 }
+@media (max-width: 415px) {
+  .playing .dock button,
+  .watching .dock button {
+    width: clamp(34px, 10.65vw, 44px);
+  }
+  #response small {
+    font-size: 11px;
+  }
+  .playing .hit-tip {
+    max-width: 50%;
+    font-size: 12px;
+  }
+}
 @media (max-width: 385px) {
   .launch {
     gap: 7px;
@@ -416,7 +545,7 @@
     width: 40px;
   }
   .scenes span {
-    min-width: 73px;
+    min-width: 67px;
     font-size: 14px;
   }
 }
@@ -441,7 +570,19 @@
     margin-top: 14px;
   }
 }
+@media (max-height: 615px) and (orientation: landscape) {
+  .plus.playing header {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .plus.playing .console {
+    padding-top: 12px;
+  }
+}
 @media (max-height: 540px) and (orientation: landscape) {
+  #response small {
+    font-size: 11px;
+  }
   .plus #main {
     min-height: 310px;
   }
@@ -479,6 +620,9 @@
   }
   .plus.watching .dock {
     justify-content: space-between;
+  }
+  #streak {
+    bottom: -1.1em;
   }
   .cockpit {
     padding-top: 0;

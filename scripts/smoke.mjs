@@ -334,6 +334,23 @@ try {
   assert.equal(await page.getAttribute('#freeze', 'aria-pressed'), 'true')
   await click('#next')
   assert.equal(await text('#scene-name'), 'Sarmal')
+  for (const name of ['Örgü', 'Kutup', 'Gelgit', 'Lotus', 'Tutulma']) {
+    await click('#next')
+    assert.equal(await text('#scene-name'), name)
+  }
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+  assert.equal(
+    await page.evaluate(
+      () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sound/')).length,
+    ),
+    0,
+  )
+  await click('#sound')
+  await page.waitForSelector('#sound:not([aria-busy])')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+  assert.equal(await text('#sound-status'), '')
+  await click('#sound')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
   await click('#watch')
   await page.waitForSelector('body.watching')
   await page.keyboard.press('Escape')

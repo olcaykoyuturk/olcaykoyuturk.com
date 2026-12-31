@@ -30,7 +30,7 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
 | `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
 | `public/particles.js`, `flow.js`, `ripple.js` | Giriş ekranının arka planı, bölümleri birbirine bağlayan devre izi ve iletişim bölümündeki OK imzası |
-| `portfolio/resonance.blood`, `public/resonance.js`, `cosmos.js` | OK+ parçacık sahneleri, serbest izleme ve sekiz atışlık zamanlama oyunu. Yörüngeler ve puan Blood ile hesaplanır. |
+| `portfolio/resonance.blood`, `public/resonance.js`, `cosmos.js`, `soundscape.js` | OK+ altı sahneyle başlar. Ses açılınca sahnelerle birlikte ortam sesleri de değişir. Sekiz atışlık oyunda üst üste üç isabet Nova’yı açar. Çarpan beşinci isabette 2× olur. Yörüngeler ve temel puan Blood ile hesaplanır. |
 | `public/prefs.js`, `site.js`, `tools.js` | Ortak menü, sayfa geçişleri, temalar, ana sayfa ve araç ekranları |
 | `public/fleet.js`, `model/fleet.js`, `public/yard.js` | CubeFleet taşıma döngüsü, eklemli 3B araçlar ve WebGL bulunmadığında izometrik çizim |
 | `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
