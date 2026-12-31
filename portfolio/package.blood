@@ -4,6 +4,6 @@ Package {
     entry: "portfolio.main"
     ffi: Ffi { symbols: [
         "uart_time", "adc_code", "adc_volts", "flip_bit", "uart_level",
-        "packed_decimal", "fleet_wall", "fleet_move"
+        "packed_decimal", "fleet_wall", "fleet_move", "fleet_gate", "fleet_delivery"
     ] }
 }

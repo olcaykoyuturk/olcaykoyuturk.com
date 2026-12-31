@@ -4,6 +4,7 @@ import { closeSync, openSync, readFileSync, writeFileSync, mkdirSync, cpSync } f
 import { join, delimiter, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
+import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 
 const target = 'dist'
@@ -50,6 +51,15 @@ try {
 const parts = readFileSync('output/pages.html', 'utf8').split('\n<!--PAGE-->\n')
 assert.equal(parts.length, 5)
 cpSync('public', target, { recursive: true })
+await build({
+  entryPoints: ['model/quadruped.js'],
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  minify: true,
+  outfile: 'dist/quadruped.js',
+})
+cpSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
 mkdirSync('dist/fonts', { recursive: true })
 for (const [alias, family, weight] of [
   ['space', 'space-grotesk', 'wght'],

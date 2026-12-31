@@ -81,7 +81,7 @@ priv fn projects(en: bool) -> str {
     <section id="projects" class="block"><div class="wrap">
       <h2>${tr(en,"Projeler","Projects")}</h2>
       <div class="feature">
-        <div class="diagram" role="img" aria-label="${tr(en,"CubeFleet için iki aracın kesişen rotalarını gösteren temsili çizim","Illustration of two intersecting CubeFleet routes")}"></div>
+        <div class="diagram" role="group" aria-label="${tr(en,"CubeFleet rota simülasyonu","CubeFleet route simulation")}"></div>
         <div class="feature-copy">
           <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
           <h3>CubeFleet</h3>

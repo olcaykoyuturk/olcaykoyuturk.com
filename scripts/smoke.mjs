@@ -2,6 +2,74 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { once } from 'node:events'
+import { dispatch } from '../public/fleet.js'
+import { puzzle } from '../public/missions.js'
+import { carousel } from '../public/carousel.js'
+import { readFileSync } from 'node:fs'
+
+// Simulate regular, slow and high refresh rates with no wall-clock timers.
+for (const fps of [16, 30, 60, 120]) {
+  const tour = carousel()
+  const state = tour.state
+  const play = (seconds, held = false) => {
+    for (let i = 0; i < Math.round(fps * seconds); i++) tour.tick(1 / fps, held)
+  }
+  play(7.8)
+  play(8, true)
+  assert.equal(state.phase, 'show')
+  tour.react()
+  tour.step(1)
+  tour.step(1)
+  play(3.8)
+  assert.equal(state.index, 0)
+  assert.equal(state.phase, 'show')
+  play(0.5)
+  assert.equal(state.phase, 'leave')
+  tour.select(3)
+  tour.react()
+  play(0.5)
+  assert.equal(state.index, 3)
+  assert.equal(state.phase, 'enter')
+  tour.step(-1)
+  play(2)
+  assert.equal(state.index, 3)
+  play(3.6)
+  assert.equal(state.index, 2)
+  state.paused = true
+  play(60)
+  assert.equal(state.index, 2)
+  state.paused = false
+  for (const next of [3, 0, 1, 2]) {
+    for (let i = 0; i < fps * 11 && state.index !== next; i++) tour.tick(1 / fps)
+    assert.equal(state.index, next)
+  }
+  tour.select(0)
+  tour.reset()
+  assert.equal(state.opacity, 1)
+  assert.equal(state.travel, 0)
+  assert.equal(state.phase, 'show')
+}
+
+// Test both crossing priorities, including the loaded return leg.
+for (const order of [0, 1]) {
+  for (let tick = 0; tick < 2160; tick++) {
+    const {
+      vehicles: [a, b],
+    } = dispatch(tick / 100, order)
+    assert.ok(Math.hypot(a.u - b.u, a.v - b.v) > 0.92, 'Both vehicles in the intersection')
+    assert.ok(a.cargo === b.cargo || a.done || b.done)
+  }
+}
+const { instance } = await WebAssembly.instantiate(readFileSync('dist/lab.wasm'))
+instance.exports.__wasm_call_ctors?.()
+const plans = [1, 2, 3].map((n) => {
+  const rules = puzzle(n, instance.exports)
+  return rules.plan(rules.initial)
+})
+assert.deepEqual(
+  plans.map((path) => path.length),
+  [18, 18, 16],
+)
 
 process.env.PORT = '0'
 const { server } = await import('./serve.mjs')
@@ -49,8 +117,12 @@ try {
         if (el.scrollWidth > el.clientWidth + 1) problems.push(el.className)
       }
       const name = document.querySelector('h1').getBoundingClientRect()
-      const chip = document.querySelector('#chip').getBoundingClientRect()
-      if (innerWidth > 740 && chip.left < name.right) problems.push('name vs chip')
+      const robot = document.querySelector('#quadruped').getBoundingClientRect()
+      const picker = document.querySelector('.machines').getBoundingClientRect()
+      if (picker.left < 0 || picker.right > innerWidth) problems.push('picker outside screen')
+      if (innerWidth <= 740 && picker.bottom > document.querySelector('.intro').getBoundingClientRect().top)
+        problems.push('picker overlaps text')
+      if (innerWidth > 740 && robot.left + robot.width * 0.07 < name.right) problems.push('name vs robot')
       return problems
     })
     if (issues.length) failures.push([width, ...issues])
@@ -60,14 +132,49 @@ try {
   await page.goto(url)
   await page.waitForSelector('#duration:not(:empty)')
   assert.match(await text('#duration'), /5,556 ms/)
-  const chip = page.locator('#chip')
-  await chip.click({ clickCount: 3 })
+  const robot = page.locator('#quadruped')
+  for (const n of [1, 2, 3, 0]) {
+    await click('.machines [data-unit="' + n + '"]')
+    assert.equal(await robot.getAttribute('data-unit'), String(n))
+    assert.equal(await page.locator('.machines [aria-pressed=true]').getAttribute('data-unit'), String(n))
+  }
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await robot.getAttribute('data-unit'), '3')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await robot.getAttribute('data-unit'), '0')
+  await click('#scope')
+  assert.equal(await page.locator('#scope').getAttribute('aria-pressed'), 'true')
+  await robot.click({ clickCount: 3 })
   await page.waitForSelector('dialog.game[open]')
   await snap('mini')
   for (const move of 'DDRDDLRUU RUURRDDDD'.replaceAll(' ', '')) {
     await page.keyboard.press('Arrow' + { D: 'Down', R: 'Right', U: 'Up', L: 'Left' }[move])
   }
   assert.match(await text('.game output'), /tamamlandı/)
+  for (let mission = 2; mission <= 3; mission++) {
+    await click('.next-task button')
+    await click('.hint')
+    await click('.suggested')
+    await click('[data-undo]')
+    let selected = 0
+    for (const { bot, key } of plans[mission - 1]) {
+      if (selected !== bot) {
+        await page.keyboard.press('q')
+        selected = bot
+      }
+      await page.keyboard.press(key)
+    }
+    assert.match(await text('.game output'), /tamamlandı/)
+    await snap('mission-' + mission)
+  }
+  await click('.next-task button')
+  for (const i of [14, 11, 10, 9, 8, 6, 3, 1, 0]) await click('[aria-label="Bit ' + i + '"]')
+  assert.equal(await text('#hex'), '0x4F4B')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'aurora')
+  await click('nav a[href="#home"]')
+  await robot.click({ clickCount: 3 })
+  await page.waitForSelector('.game[open]')
+  assert.equal(await text('#game-title'), 'Nöbet değişimi')
   await page.keyboard.press('Escape')
   await click('.theme')
   await click('[data-color="amber"]')
@@ -77,6 +184,11 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'amber')
   await snap('amber')
   await click('.solid')
+  await click('.priority')
+  assert.match(await text('.telemetry b'), /B geçiyor/)
+  await click('.run')
+  await click('.run')
+  assert.equal(await page.locator('.run').getAttribute('data-playing'), 'false')
   for (const key of ['cubefleet', 'mbus', 'audio', 'kavsak', 'bcd', 'fft']) {
     await click('a[href="#' + key + '"]')
     await page.waitForSelector('#' + key + '[open]')

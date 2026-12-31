@@ -1,6 +1,7 @@
 import { startBoard } from './board.js'
 import { startLab } from './tools.js'
-import { drawFleet, bootGame } from './fleet.js'
+import { drawFleet } from './fleet.js'
+import { bootGame } from './game.js'
 
 const root = document.documentElement
 const en = root.lang === 'en'
@@ -87,6 +88,10 @@ function save(key, value) {
 }
 function appearance() {
   motion.checked = root.dataset.motion !== 'off'
+  const bonus = $('[data-color="aurora"]')
+  try {
+    if (localStorage.getItem('ok.aurora') === '1' || root.dataset.theme === 'aurora') bonus.hidden = false
+  } catch {}
   for (const button of all('[data-color]')) {
     button.setAttribute('aria-pressed', button.dataset.color === (root.dataset.theme || 'mint'))
   }
@@ -189,8 +194,19 @@ for (const dialog of all('dialog')) {
 window.addEventListener('popstate', syncDialog)
 window.addEventListener('hashchange', syncDialog)
 syncDialog()
-drawFleet($('.diagram'))
+drawFleet($('.diagram'), txt)
 const engine = startLab(txt, copy)
+window.addEventListener('aurora', () => {
+  const bonus = $('[data-color="aurora"]')
+  if (!bonus.hidden) return
+  bonus.hidden = false
+  try {
+    localStorage.setItem('ok.aurora', '1')
+  } catch {}
+  save('theme', 'aurora')
+  appearance()
+  status(txt('OK · Aurora teması açıldı', 'OK · Aurora theme unlocked'))
+})
 startBoard(async () => {
   const lab = await engine
   if (lab) bootGame(txt, lab)

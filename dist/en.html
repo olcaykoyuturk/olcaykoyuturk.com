@@ -12,6 +12,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fleet.css">
   <script src="prefs.js"></script>
   <script type="module" src="site.js"></script>
 </head>
@@ -36,6 +37,7 @@
           <button data-color="mint" aria-pressed="true">Phosphor</button>
           <button data-color="blue" aria-pressed="false">Ice</button>
           <button data-color="amber" aria-pressed="false">Amber</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
         </fieldset>
         <label><input type="checkbox" id="motion" checked> Animations</label>
       </div>
@@ -46,12 +48,23 @@
 </header>
   <main id="main"><section id="home" aria-labelledby="name">
   <div class="stage">
-    <canvas id="board" aria-hidden="true"></canvas>
     <canvas id="current" aria-hidden="true"></canvas>
-    <button id="chip" aria-label="Trigger chip" title="Trigger chip"></button>
+    <button id="quadruped" aria-label="Signal the quadruped robot">
+      <canvas id="robot" aria-hidden="true"></canvas>
+      <span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <div class="machines" role="group" aria-label="Robot selection">
+      <button data-step="-1" aria-label="Previous robot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      <button data-unit="0" aria-label="Quadruped" aria-pressed="true"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 8h18v6H5zM5 9H2v4h3M10 8V5h4v3M7 14l2 4-4 6m6-10 2 4-2 4m7-8 3 4-3 6m4-10 3 4-1 4"/></svg></button>
+      <button data-unit="1" aria-label="Humanoid" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="11" y="2" width="6" height="5" rx="1.6"/><path d="M9 10h10l-2 7h-6zM6 10l-2 8m18-8 2 8m-13 2-1 5m7-5 1 5"/></svg></button>
+      <button data-unit="2" aria-label="Ground rover · UGV" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 15v-3h24v3M9 12V8m-3-4h6v4H6zM21 12l2-8"/><circle cx="6" cy="20" r="3"/><circle cx="14" cy="20" r="3"/><circle cx="22" cy="20" r="3"/></svg></button>
+      <button data-unit="3" aria-label="Drone" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M1 7h8m10 0h8M5 7v5l5 2h8l5-2V7M9 14l-2 6m12-6 2 6M10 14v-4h8v4"/><circle cx="14" cy="19" r="2.5"/></svg></button>
+      <button data-step="1" aria-label="Next robot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      <button class="autoplay" aria-label="Pause automatic switching"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12"/><circle class="countdown" cx="14" cy="14" r="12" pathLength="1"/><path d="M11.5 10.5v7m5-7v7"/><path d="m12 10 6 4-6 4z"/></svg></button>
+    </div>
   </div>
   <div class="wrap intro">
-    <div class="role"><svg class="icon" aria-hidden="true"><use href="icons.svg#wave"/></svg>Embedded Software Engineer</div>
+    <div class="role"><button id="scope" aria-label="Switch waveform" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#wave"/></svg></button>Embedded Software Engineer</div>
     <h1 id="name">Olcay<br>Koyutürk<span>.</span></h1>
     <p>I build autonomous robots and real-time embedded systems with ESP32, C++ and FreeRTOS.</p>
     <div class="buttons">
@@ -69,7 +82,7 @@
 </section><section id="projects" class="block"><div class="wrap">
   <h2>Projects</h2>
   <div class="feature">
-    <div class="diagram" role="img" aria-label="Illustration of two intersecting CubeFleet routes"></div>
+    <div class="diagram" role="group" aria-label="CubeFleet route simulation"></div>
     <div class="feature-copy">
       <div class="meta">ESP32 / FreeRTOS / YOLO11s</div>
       <h3>CubeFleet</h3>

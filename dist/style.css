@@ -372,7 +372,7 @@ input[type='checkbox'] {
   background: var(--bg);
 }
 .stage,
-.stage canvas {
+.stage #current {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -380,20 +380,144 @@ input[type='checkbox'] {
 }
 .stage {
   z-index: -1;
-  --x: 0.73;
+  --x: 0.724;
   --y: 0.495;
 }
-#chip {
+#quadruped {
   position: absolute;
   left: calc(var(--x) * 100%);
   top: calc(var(--y) * 100%);
   transform: translate(-50%, -50%);
-  width: min(32vw, 610px);
-  aspect-ratio: 1.32;
-  clip-path: polygon(0 38%, 52% 1%, 100% 36%, 100% 60%, 48% 99%, 0 60%);
+  width: min(52vw, 90svh, 890px);
+  aspect-ratio: 1.17;
+  background: center/contain no-repeat url('robot.webp');
+  border-radius: 35%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-#chip:focus-visible {
-  background: rgba(var(--rgb), 0.13);
+#quadruped[data-unit='1']:not(.ready) {
+  background-image: url('humanoid.webp');
+}
+#quadruped[data-unit='2']:not(.ready) {
+  background-image: url('rover.webp');
+}
+#quadruped[data-unit='3']:not(.ready) {
+  background-image: url('drone.webp');
+}
+#quadruped:active {
+  transform: translate(-50%, -50%);
+}
+#quadruped.ready {
+  background-image: none;
+}
+#robot {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.machines {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100% + min(21.5vw, 34svh, 363px));
+  transform: translate(-50%, -50%);
+  color: #a2b0b9;
+  gap: clamp(0px, 0.4vw, 7px);
+}
+.machines button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  position: relative;
+}
+.machines svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  filter: drop-shadow(0 1px 4px #05080c);
+}
+.machines [data-step] svg {
+  width: 19px;
+  height: 19px;
+}
+.machines [data-unit]::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  height: 2px;
+  width: 18px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.32s var(--ease-out);
+  box-shadow: 0 0 12px rgba(var(--rgb), 0.68);
+}
+.machines [aria-pressed='true'],
+.machines button.pending {
+  color: var(--accent);
+}
+.machines [aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+.machines .pending::after {
+  transform: scaleX(0.2);
+}
+@media (hover: hover) {
+  .machines button:hover {
+    color: var(--accent);
+    background: rgba(var(--rgb), 0.07);
+  }
+}
+.autoplay circle:first-child {
+  stroke: #536168;
+  stroke-width: 1.25;
+}
+.autoplay .countdown {
+  stroke: var(--accent);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+.autoplay:not(.paused) path:last-child,
+.autoplay.paused path:first-of-type,
+:root[data-motion='off'] .autoplay {
+  display: none;
+}
+.autoplay path:last-child {
+  fill: currentColor;
+}
+.signal {
+  display: flex;
+  position: absolute;
+  gap: 7px;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.signal i {
+  width: 16px;
+  height: 3px;
+  background: #41545b;
+}
+#quadruped[data-taps] .signal {
+  opacity: 1;
+}
+.signal i.lit {
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+}
+#quadruped:focus-visible {
+  outline-offset: -30px;
 }
 .intro {
   align-self: center;
@@ -573,20 +697,6 @@ h3 {
   gap: 6%;
   align-items: center;
   padding-bottom: 68px;
-}
-.diagram {
-  width: 100%;
-  aspect-ratio: 1.38;
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at center, rgba(var(--rgb), 0.07), transparent 74%), #0a1014;
-  border: 1px solid var(--line);
-}
-.diagram svg {
-  width: 100%;
-  height: 100%;
-  color: var(--accent);
 }
 .meta,
 .note > span,
@@ -938,9 +1048,7 @@ footer h2 {
   .feature {
     gap: 4%;
   }
-  .diagram {
-    aspect-ratio: 1.12;
-  }
+
   .split {
     grid-template-columns: 30% 1fr;
   }
@@ -1002,9 +1110,7 @@ footer h2 {
     grid-template-columns: 1fr;
     gap: 35px;
   }
-  .diagram {
-    aspect-ratio: 1.8;
-  }
+
   .job {
     grid-template-columns: 148px 1fr;
     gap: 20px;
@@ -1059,18 +1165,31 @@ footer h2 {
   }
   .stage {
     --x: 0.5;
-    --y: 0.5;
+    --y: 0.419;
+    container-type: size;
     height: clamp(270px, 76vw, 410px);
     position: relative;
     flex-grow: 1;
     max-height: 54svh;
   }
-  .stage canvas {
+  .stage #current {
     height: 120%;
-    top: -10%;
+    top: -8.38%;
   }
-  #chip {
-    width: min(66vw, 360px);
+  #quadruped {
+    width: min(100vw, 510px, 106cqh);
+  }
+  .machines {
+    top: auto;
+    bottom: 7px;
+    gap: 0;
+    transform: translateX(-50%);
+  }
+  .machines button {
+    width: min(13.8vw, 44px);
+  }
+  .signal {
+    bottom: 13%;
   }
   h1 {
     font-size: clamp(64px, 15.4vw, 96px);
@@ -1143,9 +1262,7 @@ footer h2 {
     grid-template-columns: 1fr;
     gap: 10px;
   }
-  .diagram {
-    aspect-ratio: 1.34;
-  }
+
   .fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1203,101 +1320,8 @@ footer h2 {
 .mobile-contact {
   display: none;
 }
-.route {
-  animation: flow 2s linear infinite;
-}
-.agv-a {
-  animation: agv-a 12s ease-in-out infinite;
-}
-.agv-b {
-  animation: agv-b 12s ease-in-out infinite;
-}
-@keyframes agv-a {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  30%,
-  74% {
-    transform: translate(224px, 128px);
-  }
-}
-@keyframes agv-b {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  10%,
-  22%,
-  78%,
-  90% {
-    transform: translate(-56px, 32px);
-  }
-  46%,
-  54% {
-    transform: translate(-224px, 128px);
-  }
-}
-@keyframes flow {
-  to {
-    stroke-dashoffset: -42;
-  }
-}
 .tool:not([hidden]) {
   animation: appear 0.24s ease-out;
-}
-.game {
-  max-width: 440px;
-}
-.playfield {
-  padding: 7%;
-  text-align: center;
-}
-.map {
-  width: min(33svh, 260px, 100%);
-  aspect-ratio: 1;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(5, 1fr);
-  gap: 4px;
-  margin: 18px auto;
-}
-.map span,
-.dpad button {
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  border-radius: 5px;
-  font-size: 20px;
-}
-.map .wall {
-  background: #34414a;
-}
-.map .robot {
-  background: var(--accent);
-  color: #000;
-}
-.map .crate {
-  color: #ffb467;
-}
-.map .park {
-  outline: 1px dashed var(--sub);
-  outline-offset: -3px;
-}
-.dpad {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-}
-.dpad button {
-  width: 48px;
-  height: 46px;
-  font-family: Arial;
-  border: 1px solid #53616a;
-}
-.game output {
-  font-size: 16px;
-  margin: 15px auto;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

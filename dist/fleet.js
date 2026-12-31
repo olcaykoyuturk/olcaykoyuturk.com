@@ -1,186 +1,187 @@
-// Axonometric diagram of the two routes. Vehicle B waits at the intersection.
-export function drawFleet(frame) {
-  const iso = (u, v, z = 0) => [300 + (u - v) * 56, 72 + (u + v) * 32 - z]
-  const points = (corners) => corners.map((p) => iso(...p).join(',')).join(' ')
-  function box(x, y, rx, ry, z, height, top, side, edge) {
-    const a = x - rx,
-      b = x + rx,
-      c = y - ry,
-      d = y + ry,
-      t = z + height
-    return (
-      '<g stroke="#050f15" stroke-width="1.5">' +
-      '<polygon fill="' +
-      side +
-      '" points="' +
-      points([
-        [a, d, z],
-        [b, d, z],
-        [b, d, t],
-        [a, d, t],
-      ]) +
-      '"/>' +
-      '<polygon fill="' +
-      edge +
-      '" points="' +
-      points([
-        [b, c, z],
-        [b, d, z],
-        [b, d, t],
-        [b, c, t],
-      ]) +
-      '"/>' +
-      '<polygon fill="' +
-      top +
-      '" points="' +
-      points([
-        [a, c, t],
-        [b, c, t],
-        [b, d, t],
-        [a, d, t],
-      ]) +
-      '"/></g>'
-    )
-  }
-  function robot(x, y, paint) {
-    let parts = ''
-    for (const v of [-0.24, 0.24])
-      for (const u of [-0.19, 0.19]) {
-        parts += box(x + u, y + v, 0.095, 0.08, 0, 12, '#36444a', '#243342', '#4c5964')
-      }
-    parts += box(x, y, 0.33, 0.25, 8, 14, paint, '#345355', '#52777b')
-    parts += box(x - 0.1, y, 0.16, 0.19, 22, 9, '#2f4b50', '#263943', '#5d737d')
-    parts += box(x - 0.15, y, 0.065, 0.065, 31, 19, paint, '#39646e', '#477779')
-    parts += box(x + 0.02, y, 0.22, 0.055, 47, 7, '#d1e3ee', '#6b8d9b', '#63869a')
-    parts += box(x + 0.24, y, 0.058, 0.07, 40, 14, paint, '#6b8d9b', '#baa083')
-    return parts
-  }
-  let grid = ''
-  for (let i = 0; i < 5; i++) {
-    grid +=
-      '<polyline fill="none" stroke="#416067" points="' +
-      points([
-        [i, 0],
-        [i, 4],
-      ]) +
-      '"/><polyline fill="none" stroke="#416067" points="' +
-      points([
-        [0, i],
-        [4, i],
-      ]) +
-      '"/>'
-    for (let j = 0; j < 5; j++) {
-      const [x, y] = iso(i, j)
-      grid += '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="3.5" fill="#192d35" stroke="#6b9eaa"/>'
+import { createYard } from './yard.js'
+
+const duration = 10.8
+const ease = (t, a, b) => {
+  const u = Math.max(0, Math.min(1, (t - a) / (b - a)))
+  return u * u * (3 - 2 * u)
+}
+// Both trajectories are evaluated against the same clock. In the return
+// journey the cubes stay on their new docks and the robots turn around.
+export function dispatch(time, priority = 0) {
+  const reverse = time >= duration
+  const t = time % duration
+  const vehicles = [0, 1].map((axis) => {
+    const first = axis === priority
+    const depart = first ? 1.85 : 1.95
+    const arrive = first ? 6.05 : 8.5
+    const distance = first
+      ? 3.1 * ease(t, depart, arrive)
+      : 0.59 * ease(t, depart, 3.13) + 2.51 * ease(t, 5.08, arrive)
+    const start = reverse ? 4 : 0,
+      end = 4 - start,
+      sign = reverse ? -1 : 1
+    const pos = start + sign * (0.45 + distance)
+    const raise = ease(t, 0.5, 1.13)
+    const lower = ease(t, arrive + 0.53, arrive + 1.16)
+    const drop = arrive + 1.16
+    const turn = ease(t, 1.13, 1.83)
+    const extend = ease(t, arrive, arrive + 0.53)
+    const attach = t >= 0.5 && t <= drop
+    const facing = (axis * Math.PI) / 2 + (reverse ? Math.PI : 0)
+    return {
+      id: axis ? 'B' : 'A',
+      axis,
+      u: axis ? 2 : pos,
+      v: axis ? pos : 2,
+      pos,
+      angle: facing + (1 - turn) * Math.PI,
+      reach: 0.66 - 0.43 * (turn - extend),
+      lift: 1 + 36 * (raise - lower),
+      cargo: attach,
+      dock: t < 0.5 ? start - sign * 0.21 : end + sign * 0.21,
+      scan: t < 0.5 ? 1 - ease(t, 0.18, 0.5) : t >= drop ? 1 - ease(t, drop, drop + 0.5) : 0,
+      done: t > drop,
+      waiting: !first && t >= 3.13 && t < 5.08,
+      moving: t >= depart && t < arrive,
     }
-  }
-  frame.innerHTML =
-    '<svg viewBox="0 0 600 402" aria-hidden="true">' +
-    '<defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle r="1" cx="4" cy="4" fill="#90babc" opacity=".24"/></pattern></defs>' +
-    '<rect width="600" height="402" fill="url(#dots)"/>' +
-    box(2, 2, 2.35, 2.35, -12, 12, '#0b181e', '#172934', '#273844') +
-    grid +
-    '<g fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8">' +
-    '<polyline class="route" stroke="currentColor" points="' +
-    points([
-      [0, 2],
-      [4, 2],
-      [4, 1],
-    ]) +
-    '"/>' +
-    '<polyline class="route" stroke="#ffb467" points="' +
-    points([
-      [2, 0],
-      [2, 4],
-      [3, 4],
-    ]) +
-    '"/></g>' +
-    box(4, 1, 0.16, 0.16, 0, 21, 'currentColor', '#31605b', '#43797c') +
-    box(3, 4, 0.16, 0.16, 0, 21, '#ffb467', '#944929', '#cf723e') +
-    '<g class="agv-a">' +
-    robot(0, 2, 'currentColor') +
-    '</g>' +
-    '<g class="agv-b">' +
-    robot(2, 0, '#ffb467') +
-    '</g></svg>'
+  })
+  return { vehicles, t }
 }
 
-// A tiny logistics puzzle tucked into the chip. Pick up both crates, then park.
-export function bootGame(txt, engine) {
-  const dialog = document.createElement('dialog')
-  dialog.className = 'game'
-  dialog.setAttribute('aria-labelledby', 'game-title')
-  const message = txt('İki küpü topla ve aracı P noktasına park et.', 'Pick up both cubes and park at P.')
-  dialog.innerHTML =
-    '<div class="dialogbar"><span id="game-title">CubeFleet Mini</span><button data-close aria-label="' +
-    txt('Kapat', 'Close') +
-    '"><svg class="icon"><use href="icons.svg#close"/></svg></button></div>' +
-    '<div class="playfield"><p>' +
-    message +
-    '</p><div class="map" aria-hidden="true"></div><output aria-live="polite"></output><div class="dpad"></div></div>'
-  document.body.append(dialog)
-  const field = dialog.querySelector('.map')
-  const result = dialog.querySelector('output')
-  const pad = dialog.querySelector('.dpad')
-  let bot, crates, steps, done
-  const tiles = Array.from({ length: 25 }, () => {
-    const el = document.createElement('span')
-    field.append(el)
-    return el
-  })
+export function drawFleet(frame, txt) {
+  const play = txt('Oynat', 'Play'),
+    pause = txt('Duraklat', 'Pause')
+  frame.innerHTML = `
+    <div class="telemetry">
+      <span><i></i><b></b></span>
+      <button type="button" class="priority" title="${txt('Geçiş önceliğini değiştir', 'Swap crossing priority')}">${txt('Öncelik', 'Priority')} <strong>A</strong> ⇄</button>
+    </div>
+    <canvas class="sim" role="img" aria-label="${txt('İki robot sırayla kavşağı geçerek küpleri karşı istasyona taşıyor.', 'Two robots take turns at the junction and transfer cubes to the opposite dock.')}"></canvas>
+    <div class="transport">
+      <button class="run" type="button"></button>
+      <input type="range" aria-label="${txt('Simülasyon zamanı', 'Simulation time')}" min="0" max="2159" value="0">
+      <span></span>
+    </div>`
+  const yard = createYard(frame.querySelector('canvas'))
+  const desc = frame.querySelector('.telemetry b'),
+    lamp = frame.querySelector('.telemetry i')
+  const button = frame.querySelector('.run'),
+    slider = frame.querySelector('input')
+  const order = frame.querySelector('.priority'),
+    clock = frame.querySelector('.transport span')
+  const reduced = () => document.documentElement.dataset.motion === 'off'
+  let active = false,
+    running = !reduced(),
+    time = reduced() ? 3.93 : 0,
+    priority = 0,
+    raf,
+    previous
+  let colors
+  function palette() {
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
+    colors = [primary, document.documentElement.dataset.theme === 'amber' ? '#6cdaff' : '#ffab5f']
+  }
   function render() {
-    tiles.forEach((el, i) => {
-      el.className =
-        bot === i ? 'robot' : engine.fleet_wall(i) ? 'wall' : crates.has(i) ? 'crate' : i === 24 ? 'park' : ''
-      el.textContent = bot === i ? '◉' : crates.has(i) ? '◆' : i === 24 ? 'P' : ''
-    })
-    done = crates.size === 0 && bot === 24
-    result.textContent =
-      (done ? txt('Teslimat tamamlandı! ', 'Delivered! ') : 2 - crates.size + '/2 · ') +
-      steps +
-      txt(' hamle', ' moves')
-  }
-  function reset() {
-    bot = 0
-    crates = new Set([4, 20])
-    steps = 0
-    render()
-  }
-  function move(dx, dy) {
-    const next = engine.fleet_move(bot, dx, dy)
-    if (done || bot === next) return
-    bot = next
-    steps++
-    crates.delete(bot)
-    render()
-  }
-  const controls = {
-    ArrowLeft: [-1, 0, '←', txt('Sol', 'Left')],
-    ArrowUp: [0, -1, '↑', txt('Yukarı', 'Up')],
-    ArrowDown: [0, 1, '↓', txt('Aşağı', 'Down')],
-    ArrowRight: [1, 0, '→', txt('Sağ', 'Right')],
-    r: [0, 0, '↻', txt('Sıfırla', 'Reset')],
-  }
-  function handle(key) {
-    if (key === 'r') reset()
-    else move(...controls[key])
-  }
-  for (const [key, [, , symbol, title]] of Object.entries(controls)) {
-    const button = document.createElement('button')
-    button.textContent = symbol
-    button.setAttribute('aria-label', title)
-    button.title = title
-    button.onclick = () => handle(key)
-    pad.append(button)
-  }
-  dialog.onkeydown = (e) => {
-    if (Object.hasOwn(controls, e.key)) {
-      e.preventDefault()
-      handle(e.key)
+    const { vehicles, t } = dispatch(time, priority)
+    const first = vehicles[priority],
+      second = vehicles[1 - priority]
+    const reserved = t > 2.7 && t < 7.55
+    const owner = t < 5.08 ? priority : 1 - priority
+    const label =
+      t < 1.85
+        ? txt('Küpler alınıyor', 'Picking up')
+        : second.waiting
+          ? txt(
+              first.id + ' geçiyor · ' + second.id + ' bekliyor',
+              first.id + ' crossing · ' + second.id + ' waiting',
+            )
+          : second.done
+            ? txt('Teslim edildi', 'Delivered')
+            : !second.moving && first.done
+              ? txt('Küp bırakılıyor', 'Unloading')
+              : txt('Taşınıyor', 'In transit')
+    if (desc.textContent !== label) desc.textContent = label
+    lamp.style.background = colors[reserved ? owner : priority]
+    yard.start()
+    for (const r of vehicles) {
+      const color = colors[r.axis]
+      for (const i of r.axis ? [2, 22] : [10, 14]) yard.pad(i, color)
+      const path = r.axis
+        ? [
+            [2, 0],
+            [2, 4],
+          ]
+        : [
+            [0, 2],
+            [4, 2],
+          ]
+      yard.route(time < duration ? path : path.reverse(), color, time)
+      if (!r.cargo) yard.crate(r.axis ? 2 : r.dock, r.axis ? r.dock : 2, 1, color)
     }
+    if (reserved) {
+      yard.pad(12, colors[owner], '', 0.435)
+      yard.ping(12, colors[owner], (t * 1.3) % 1)
+    }
+    for (const r of vehicles.sort((a, b) => a.pos - b.pos)) {
+      if (r.waiting)
+        yard.ping(time < duration ? (r.axis ? 7 : 11) : r.axis ? 17 : 13, colors[r.axis], (t * 1.8) % 1)
+      yard.robot({ ...r, col: colors[r.axis] })
+    }
+    slider.value = Math.round(time * 100)
+    slider.style.setProperty('--fraction', (time / (duration * 2)) * 100 + '%')
+    const value = '00:' + String(Math.floor(time)).padStart(2, '0')
+    if (clock.textContent !== value) clock.textContent = value
+    slider.setAttribute('aria-valuetext', value)
   }
-  dialog.querySelector('[data-close]').onclick = () => dialog.close()
-  dialog.onclose = () => dialog.remove()
-  reset()
-  dialog.showModal()
+  function frameTick(now) {
+    if (!active || !running || document.hidden || document.querySelector('dialog[open]')) return
+    if (previous === undefined) previous = now
+    if (now - previous >= 1000 / 40) {
+      time = (time + Math.min(0.09, (now - previous) / 1000)) % (duration * 2)
+      previous = now
+      render()
+    }
+    raf = requestAnimationFrame(frameTick)
+  }
+  function sync() {
+    cancelAnimationFrame(raf)
+    previous = undefined
+    button.setAttribute('aria-label', running ? pause : play)
+    button.title = running ? pause : play
+    button.dataset.playing = running
+    render()
+    if (active && running) raf = requestAnimationFrame(frameTick)
+  }
+  button.onclick = () => {
+    running = !running
+    sync()
+  }
+  order.onclick = () => {
+    priority = 1 - priority
+    order.querySelector('strong').textContent = priority ? 'B' : 'A'
+    time = running ? 1.65 : 3.94
+    sync()
+  }
+  slider.oninput = () => {
+    running = false
+    time = Number(slider.value) / 100
+    sync()
+  }
+  palette()
+  sync()
+  new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting
+    sync()
+  }).observe(frame)
+  document.addEventListener('visibilitychange', sync)
+  document.addEventListener('close', sync, true)
+  let wasReduced = reduced()
+  window.addEventListener('settings', () => {
+    if (wasReduced !== reduced()) {
+      wasReduced = reduced()
+      running = !wasReduced
+    }
+    palette()
+    sync()
+  })
 }

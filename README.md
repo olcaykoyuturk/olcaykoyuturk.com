@@ -25,10 +25,13 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | `portfolio/notes.blood` | Teknik yazılar. Yeni bir yazı için bir yazı fonksiyonunu örnek al, benzersiz bir `Article.id` ver ve `blog` listesine ekle. |
 | `portfolio/tools.blood` | Araçların form alanları |
 | `portfolio/lab.blood` | UART 8N1, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
-| `portfolio/fleet.blood` | CubeFleet Mini hareket ve çarpışma kuralları |
-| `public/board.js` | İzometrik çip, sinyal yolları ve parçacıklar |
-| `public/site.js`, `tools.js`, `fleet.js` | Tarayıcı olayları, araç ekranları, robot çizimi ve oyun denetimleri |
-| `public/style.css`, `cv.css` | Ekran temaları ve A4 baskı düzeni |
+| `portfolio/fleet.blood` | CubeFleet Mini hareket, geçit, çarpışma ve teslimat kuralları |
+| `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
+| `public/board.js`, `carousel.js`, `particles.js` | Robot seçimi, hareket sırası, tarama düzlemi ve parçacıklar |
+| `public/site.js`, `tools.js` | Tarayıcı olayları, temalar ve araç ekranları |
+| `public/fleet.js`, `yard.js` | CubeFleet taşıma döngüsü ve izometrik çizim |
+| `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
+| `public/style.css`, `fleet.css`, `cv.css` | Ekran temaları, simülasyon ve A4 baskı düzeni |
 | `scripts/` | Derleme, önizleme ve Chrome testleri |
 
 Metinleri `tr(en, "Türkçe", "English")` sırasıyla düzenle. Deneyim ve PDF içerikleri için `work.blood` içindeki `experience` ve `resume` bölümlerini güncelle.
@@ -40,7 +43,11 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - `wasm32-wasip1` hedefi derleme sırasında Node.js WASI ortamında HTML üretir. Node’un WASI deneysel özellik uyarısı görülebilir.
 - `wasm32-unknown-unknown` hedefi tarayıcıda çalışan `lab.wasm` dosyasını üretir. Hesaplamalar sunucuya gönderilmez.
 - Tema ve animasyon tercihi tarayıcıda saklanır. Sistem hareket azaltma ayarı açılışta önceliklidir.
-- Çipe iki saniye içinde üç kez dokunarak CubeFleet Mini’yi aç. Yön tuşlarıyla iki küpü toplayıp P’ye park et. R başa alır, Esc kapatır.
+- Üç boyutlu modeller esbuild ile paketlenir. WebGL 2 kullanılamadığında her robotun WebP görseli gösterilir.
+- Ana sayfada dört robot sırayla sahneye çıkar. Her robot sahnede sekiz saniye kalır. Simgeler, yatay kaydırma veya robot alanına odaklandıktan sonra yön tuşlarıyla seçim yapabilirsin. Halka düğmesi otomatik geçişi duraklatır. Hareket azaltma açıkken seçim elle yapılır.
+- Tek tıklama robotun hareketini tetikler. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Başka bir sekmeye geçildiğinde, sayfa aşağı kaydırıldığında veya bir pencere açıldığında sahne saati durur.
+- Robotu üç kez tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
+- Her iki yönde yük taşıyan CubeFleet gösteriminde geçiş önceliği değiştirilebilir. Zaman çubuğu simülasyonu durdurup seçilen ana götürür.
 - Yazılar doğrudan `#kavsak`, `#bcd` ve `#fft` bağlantılarıyla paylaşılabilir. `#bcd-42` bit editöründeki örneği açar.
 
 ## Yayın

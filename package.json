@@ -17,6 +17,10 @@
     "@fontsource-variable/space-grotesk": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.2",
     "@playwright/cli": "^0.1.27",
+    "esbuild": "0.28.2",
     "playwright": "1.67.0-alpha-2026-12-17"
+  },
+  "dependencies": {
+    "three": "0.188.0"
   }
 }

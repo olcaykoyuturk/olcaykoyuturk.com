@@ -1,7 +1,7 @@
 [build]
   # Blood and Chrome produce the tested bundle before it reaches Git.
   publish = "dist"
-  command = "test -s dist/index.html && test -s dist/en.html && test -s dist/lab.wasm && test -s dist/Olcay-Koyuturk-TR.pdf && test -s dist/Olcay-Koyuturk-EN.pdf"
+  command = "for file in index.html en.html lab.wasm Olcay-Koyuturk-TR.pdf Olcay-Koyuturk-EN.pdf quadruped.js carousel.js robot.webp humanoid.webp rover.webp drone.webp; do test -s dist/$file || exit 1; done"
 
 [build.environment]
   NPM_FLAGS = "--omit=dev --no-audit --no-fund"

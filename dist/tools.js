@@ -6,6 +6,19 @@ export async function startLab(txt, copy) {
     new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: decimals }).format(v)
   const error = $('.error')
   let lab
+  let mission = false
+  const goal = document.createElement('p')
+  goal.className = 'target-byte'
+  goal.hidden = true
+  $('#bits').append(goal)
+  window.addEventListener('fleet-code', () => {
+    mission = true
+    $('#register').value = 0
+    $('#bcd-42').click()
+    history.pushState(null, '', '#tools')
+    $('.lab').scrollIntoView({ block: 'center' })
+    $('#register').focus({ preventScroll: true })
+  })
   const buttons = Array.from({ length: 16 }, (_, i) => {
     const b = document.createElement('button')
     b.setAttribute('aria-label', 'Bit ' + (15 - i))
@@ -64,6 +77,24 @@ export async function startLab(txt, copy) {
     const decimal = lab.packed_decimal(value)
     $('#bcd-value').value = 'BCD · ' + (decimal < 0 ? txt('Geçersiz basamak', 'Invalid digit') : decimal)
     $('#hex').value = '0x' + value.toString(16).toUpperCase().padStart(4, '0')
+    const match = value === 0x4f4b
+    if (match) window.dispatchEvent(new Event('aurora'))
+    goal.hidden = !mission && !match
+    if (match) {
+      mission = false
+      goal.textContent = txt(
+        '0x4F 0x4B → OK. Aurora temasını görünüm menüsünde bulabilirsin.',
+        '0x4F 0x4B → OK. Find Aurora in the appearance menu.',
+      )
+    } else if (mission) {
+      const hi = value >> 8 === 0x4f ? '✓' : '·',
+        lo = (value & 255) === 0x4b ? '✓' : '·'
+      goal.textContent =
+        txt('Bitleri değiştir. Sol bayt 4F ', 'Toggle the bits. Left byte 4F ') +
+        hi +
+        txt(' sağ bayt 4B ', ' right byte 4B ') +
+        lo
+    }
     buttons.forEach((b, i) => {
       const high = !!(value & (1 << (15 - i)))
       b.textContent = high ? '1' : '0'
@@ -109,6 +140,7 @@ export async function startLab(txt, copy) {
   )
   function bcdExample() {
     if (location.hash !== '#bcd-42') return
+    mission = false
     $('#register').value = 66
     $('#bcd-42').click()
     $('.lab').scrollIntoView({ block: 'start' })

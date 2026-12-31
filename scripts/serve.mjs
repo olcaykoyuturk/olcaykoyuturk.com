@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 const root = resolve('dist')
 const types = {
+  '.webp': 'image/webp',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
   '.js': 'text/javascript',
