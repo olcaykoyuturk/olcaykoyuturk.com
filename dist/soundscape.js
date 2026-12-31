@@ -2,30 +2,36 @@
 export function soundscape(button, status, tr, wake) {
   const group = button.parentElement
   const panel = group.querySelector('#volume-panel')
-  const slider = group.querySelector('#volume')
-  const readout = group.querySelector('#volume-value')
   const mute = group.querySelector('#volume-mute')
   mute.append(button.querySelector('svg').cloneNode(true))
-  const key = 'ok.volume'
-  const fallback = Number(slider.defaultValue)
-  let level = fallback
-  try {
-    const stored = localStorage.getItem(key)
-    if (stored !== null && /^\d{1,3}$/.test(stored) && Number(stored) <= 100) level = Number(stored)
-  } catch {}
-  let previous = level || fallback
+  function channel(id, key) {
+    const slider = group.querySelector(id)
+    const readout = group.querySelector(id + '-value')
+    const fallback = Number(slider.defaultValue)
+    let level = fallback
+    try {
+      // Use the old shared setting only until this channel has its own value.
+      const stored = localStorage.getItem(key) ?? localStorage.getItem('ok.volume')
+      if (stored !== null && /^\d{1,3}$/.test(stored) && Number(stored) <= 100) level = Number(stored)
+    } catch {}
+    return { slider, readout, key, level, previous: level || fallback }
+  }
+  const ambience = channel('#volume', 'ok.volume.ambience')
+  const gameFX = channel('#effects-volume', 'ok.volume.effects')
+  const channels = [ambience, gameFX]
+  const audible = () => channels.some((ch) => ch.level > 0)
   let touch = matchMedia('(pointer: coarse)').matches
   const names = ['eclipse', 'spiral', 'weave', 'aurora', 'tide', 'lotus']
-  const levels = [0.67, 0.32, 0.39, 0.24, 0.57, 0.25]
+  const levels = [0.76, 0.32, 0.39, 0.24, 0.57, 0.25]
   const streams = []
   const cues = new Set()
-  let context, master, effects, ready, timer, alertTimer
-  let enabled = level > 0,
+  let context, effects, ready, timer, alertTimer
+  let enabled = audible(),
     weights = [1, 0, 0, 0, 0, 0, 0]
   function buttonLabel() {
     const text = enabled ? tr('Sesi kapat', 'Mute sound') : tr('Sesi aç', 'Enable sound')
     const touchLabel = panel.inert
-      ? slider.getAttribute('aria-label')
+      ? panel.getAttribute('aria-label')
       : tr('Ses ayarını kapat', 'Close volume control')
     button.setAttribute('aria-label', touch ? touchLabel : text)
     button.setAttribute('aria-pressed', String(enabled))
@@ -33,19 +39,20 @@ export function soundscape(button, status, tr, wake) {
   }
   function label() {
     buttonLabel()
-    const value = enabled ? level : 0
-    const percent = tr('%' + value, value + '%')
-    slider.valueAsNumber = value
-    slider.setAttribute('aria-valuetext', percent)
-    slider.style.setProperty('--level', value + '%')
-    readout.textContent = percent
+    for (const { level, slider, readout } of channels) {
+      const percent = tr('%' + level, level + '%')
+      slider.valueAsNumber = level
+      slider.setAttribute('aria-valuetext', percent)
+      slider.style.setProperty('--level', level + '%')
+      readout.textContent = percent
+    }
     group.classList.toggle('touch', touch)
     group.classList.toggle('muted', !enabled)
   }
   function fail() {
     enabled = false
     label()
-    if (master) volume()
+    if (context) volume()
     status.textContent = tr('Ses yüklenemedi', 'Audio unavailable')
     clearTimeout(alertTimer)
     alertTimer = setTimeout(() => {
@@ -67,10 +74,8 @@ export function soundscape(button, status, tr, wake) {
     weights = values
     if (!enabled || !streams.length) return
     // Equal-power fades follow exactly the same interpolation as the particles.
-    // Nova combines the warmth of Eclipse with the higher register of Weave.
-    for (const { node, i } of streams) {
-      const amount = values[i] + values[6] * (i === 0 ? 0.56 : i === 2 ? 0.44 : 0)
-      const target = Math.sqrt(Math.max(0, amount)) * levels[i]
+    for (const { node, i, level, nova } of streams) {
+      const target = Math.sqrt(Math.max(0, values[i] * level ** 2 + values[6] * nova ** 2))
       if (node.target === target) continue
       node.target = target
       node.gain.setTargetAtTime(target, context.currentTime, 0.072)
@@ -89,15 +94,23 @@ export function soundscape(button, status, tr, wake) {
         data[k] = data[k] * Math.cos(a) + data[skip + j] * Math.sin(a)
       }
     }
-    const src = context.createBufferSource()
-    const node = gain(master)
-    src.buffer = buffer
-    src.loop = true
-    src.loopStart = (skip + overlap) / buffer.sampleRate
-    src.loopEnd = end / buffer.sampleRate
-    src.connect(node)
-    src.start(0, src.loopStart)
-    streams.push({ node, i })
+    function layer(rate, level, nova = 0) {
+      const src = context.createBufferSource()
+      const node = gain(ambience.bus)
+      src.buffer = buffer
+      src.playbackRate.value = rate
+      src.loop = true
+      src.loopStart = (skip + overlap) / buffer.sampleRate
+      src.loopEnd = end / buffer.sampleRate
+      src.connect(node)
+      src.start(0, src.loopStart)
+      streams.push({ node, i, level, nova })
+    }
+    // Keep Nova's original mix independent of Eclipse's added upper register.
+    const nova = i === 0 ? 0.67 * Math.sqrt(0.56) : i === 2 ? 0.39 * Math.sqrt(0.44) : 0
+    layer(1, levels[i], nova)
+    // Eclipse peaks at 65 Hz. A quieter 260 Hz layer carries it on phone speakers.
+    if (i === 0) layer(4, 0.25)
   }
   async function prepare() {
     button.setAttribute('aria-busy', 'true')
@@ -122,16 +135,20 @@ export function soundscape(button, status, tr, wake) {
     clearTimeout(timer)
     const active = enabled && !document.hidden
     if (!context) return
-    master.gain.setTargetAtTime(
-      active ? level / 100 : 0,
-      context.currentTime,
-      active && !adjusting ? 0.16 : 0.025,
-    )
+    for (const { bus, level } of channels) {
+      bus.gain.setTargetAtTime(
+        active ? level / 100 : 0,
+        context.currentTime,
+        active && !adjusting ? 0.16 : 0.025,
+      )
+    }
+    if (!active || !gameFX.level) {
+      for (const cue of cues) cue.stop(context.currentTime + 0.16)
+    }
     if (active) {
       resume()
       mix(weights)
     } else {
-      for (const cue of cues) cue.stop(context.currentTime + 0.16)
       timer = setTimeout(() => {
         if (!enabled || document.hidden) context.suspend().catch(() => {})
       }, 240)
@@ -142,7 +159,7 @@ export function soundscape(button, status, tr, wake) {
     try {
       if (!context) {
         context = new AudioContext()
-        master = gain(context.destination)
+        for (const ch of channels) ch.bus = gain(context.destination)
       }
       label()
       volume(adjusting)
@@ -155,25 +172,33 @@ export function soundscape(button, status, tr, wake) {
       fail()
     }
   }
-  function setLevel(value) {
-    level = value
-    enabled = level > 0
+  function save(ch, value) {
+    ch.level = value
     try {
-      localStorage.setItem(key, String(level))
+      localStorage.setItem(ch.key, String(value))
     } catch {}
-    if (enabled && !ready) start(true)
-    else {
-      label()
-      volume(true)
+  }
+  for (const ch of channels) {
+    ch.slider.oninput = () => {
+      save(ch, ch.slider.valueAsNumber)
+      enabled = audible()
+      if (enabled && !ready) start(true)
+      else {
+        label()
+        volume(true)
+      }
+    }
+    ch.slider.onchange = () => {
+      if (ch.level) ch.previous = ch.level
+    }
+    ch.slider.onpointerdown = () => {
+      dragging = true
+      show()
     }
   }
-  slider.oninput = () => setLevel(slider.valueAsNumber)
-  slider.onchange = () => {
-    if (level) previous = level
-  }
   function toggleMute() {
-    // The button only mutes this visit. A saved zero is an explicit slider choice.
-    if (!level) return setLevel(previous)
+    // Master mute is temporary. Preserve each fader, including an intentional zero.
+    if (!audible()) for (const ch of channels) save(ch, ch.previous)
     enabled = !enabled
     if (enabled) start()
     else {
@@ -224,10 +249,6 @@ export function soundscape(button, status, tr, wake) {
   group.onfocusout = (e) => {
     if (!group.contains(e.relatedTarget) && !dragging) close()
   }
-  slider.onpointerdown = () => {
-    dragging = true
-    show()
-  }
   function release() {
     if (!dragging) return
     dragging = false
@@ -270,7 +291,7 @@ export function soundscape(button, status, tr, wake) {
   else label()
   // Offset and length in seconds in the short effects reel.
   function cue(which, rate = 1) {
-    if (!enabled || !effects || document.hidden) return
+    if (!enabled || !gameFX.level || !effects || document.hidden) return
     const [offset, length, level] = {
       hit: [0.024, 0.46, 0.64],
       perfect: [0.57, 0.72, 0.54],
@@ -280,7 +301,7 @@ export function soundscape(button, status, tr, wake) {
     const source = context.createBufferSource()
     source.buffer = effects
     source.playbackRate.value = rate
-    const node = gain(master)
+    const node = gain(gameFX.bus)
     node.gain.value = level
     source.connect(node)
     source.start(0, offset, length)

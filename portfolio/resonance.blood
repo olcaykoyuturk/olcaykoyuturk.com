@@ -69,10 +69,14 @@ priv fn plus_page(en: bool) -> str {
                 <button id="sound" aria-label="${tr(en,"Sesi kapat","Mute sound")}" aria-pressed="true" aria-controls="volume-panel" aria-expanded="false">
                   <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
                 </button>
-                <div id="volume-panel" inert>
+                <div id="volume-panel" role="group" aria-label="${tr(en,"Ses ayarları","Sound settings")}" inert>
                   <button id="volume-mute" aria-label="${tr(en,"Sesi kapat","Mute sound")}"></button>
-                  <input id="volume" aria-label="${tr(en,"Ses seviyesi","Volume")}" type="range" min="0" max="100" step="1" value="64">
+                  <label for="volume">${tr(en,"Ortam","Ambience")}</label>
+                  <input id="volume" aria-label="${tr(en,"Ortam sesi","Ambience volume")}" type="range" min="0" max="100" step="1" value="64">
                   <span id="volume-value" aria-hidden="true"></span>
+                  <label for="effects-volume">${tr(en,"Efektler","Game FX")}</label>
+                  <input id="effects-volume" aria-label="${tr(en,"Oyun efektleri","Game FX volume")}" type="range" min="0" max="100" step="1" value="64">
+                  <span id="effects-volume-value" aria-hidden="true"></span>
                 </div>
               </div>
               <button id="freeze" aria-label="${tr(en,"Duraklat","Pause")}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>

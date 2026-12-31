@@ -90,10 +90,14 @@
             <button id="sound" aria-label="Mute sound" aria-pressed="true" aria-controls="volume-panel" aria-expanded="false">
               <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
             </button>
-            <div id="volume-panel" inert>
+            <div id="volume-panel" role="group" aria-label="Sound settings" inert>
               <button id="volume-mute" aria-label="Mute sound"></button>
-              <input id="volume" aria-label="Volume" type="range" min="0" max="100" step="1" value="64">
+              <label for="volume">Ambience</label>
+              <input id="volume" aria-label="Ambience volume" type="range" min="0" max="100" step="1" value="64">
               <span id="volume-value" aria-hidden="true"></span>
+              <label for="effects-volume">Game FX</label>
+              <input id="effects-volume" aria-label="Game FX volume" type="range" min="0" max="100" step="1" value="64">
+              <span id="effects-volume-value" aria-hidden="true"></span>
             </div>
           </div>
           <button id="freeze" aria-label="Pause"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
