@@ -332,9 +332,23 @@ try {
     }
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  // Navigation works on a cold connection, before the 3D module graph loads.
+  let resume
+  const holdImports = new Promise((resolve) => {
+    resume = resolve
+  })
+  await page.route(
+    '**/board.js',
+    async (route) => {
+      await holdImports
+      await route.continue()
+    },
+    { times: 1 },
+  )
   await click('.logo')
-  await page.waitForFunction(() => !!document.querySelector('#menu')?.onclick)
   await click('#menu')
+  assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'true')
+  resume()
   await click('nav a[href="#contact"]')
   await snap('mobile-end')
   await page.emulateMedia({ reducedMotion: 'no-preference' })

@@ -10,7 +10,6 @@ const txt = (turkish, english) => (en ? english : turkish)
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
 const header = $('header')
-const menu = $('#menu')
 const settings = $('#settings')
 const motion = $('#motion')
 const locationTime = $('.place time')
@@ -29,27 +28,6 @@ function updateClock() {
 updateClock()
 setInterval(updateClock, 1000)
 
-function toggleMenu(open) {
-  header.classList.toggle('open', open)
-  menu.setAttribute('aria-expanded', open)
-}
-menu.onclick = (e) => {
-  const open = !header.classList.contains('open')
-  toggleMenu(open)
-  if (open && !e.detail) $('nav a').focus()
-}
-header.addEventListener('focusout', (e) => {
-  if (e.relatedTarget && !header.contains(e.relatedTarget)) toggleMenu(false)
-})
-document.addEventListener('click', (event) => {
-  if (!menu.contains(event.target)) toggleMenu(false)
-})
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && header.classList.contains('open')) {
-    toggleMenu(false)
-    menu.focus()
-  }
-})
 const navlinks = all('nav a[href^="#"]:not(.mobile-contact)')
 const sections = navlinks.map((a) => $(a.hash))
 function updateSection() {
@@ -68,7 +46,6 @@ function updateSection() {
 updateSection()
 window.addEventListener('scroll', updateSection, { passive: true })
 window.addEventListener('resize', updateSection)
-matchMedia('(max-width:920px)').addEventListener('change', () => toggleMenu(false))
 const lang = $('.lang')
 const langHref = lang.getAttribute('href')
 function syncLang() {
