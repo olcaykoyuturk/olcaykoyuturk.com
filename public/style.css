@@ -220,6 +220,17 @@ nav a {
   padding: 12px 0;
   position: relative;
 }
+.plus-link {
+  font-family: space, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.plus-link span {
+  color: var(--accent);
+  font-size: 1.16em;
+  line-height: 0;
+  margin-left: 0.07em;
+}
 nav a[aria-current] {
   color: var(--accent);
 }

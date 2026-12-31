@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06090c">
+  <title>OK+ · Resonance — Olcay Koyutürk</title>
+  <meta name="description" content="Shape light in three interactive particle scenes. Match the rings in Resonance to test your timing.">
+  <link rel="canonical" href="https://olcaykoyuturk.com/ok/en/">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
+  <link rel="icon" href="/mark.svg">
+  <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <link rel="stylesheet" href="/resonance.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/resonance.js"></script>
+</head>
+<body class="plus">
+  <a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Olcay Koyutürk" href="/en.html"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <nav id="links" aria-label="Main menu">
+      <a href="/en.html">Home<i aria-hidden="true"></i></a>
+      <a href="/en.html#projects">Projects<i aria-hidden="true"></i></a>
+      <a href="/en.html#experience">Experience<i aria-hidden="true"></i></a>
+      <a href="/blog/en/">Blog<i aria-hidden="true"></i></a>
+      <a href="/tools-en.html">Tools<i aria-hidden="true"></i></a>
+      <a href="/ok/en/" class="plus-link" aria-current="page">OK<span>+</span><i aria-hidden="true"></i></a>
+      <a href="/en.html#contact" class="mobile-contact">Contact<i aria-hidden="true"></i></a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href="/ok/" aria-label="Türkçe" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      <button class="theme" popovertarget="settings" aria-label="Appearance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#theme"/></svg></button>
+      <div id="settings" popover>
+        <fieldset><legend>Theme</legend>
+          <button data-color="mint" aria-pressed="true">Phosphor</button>
+          <button data-color="blue" aria-pressed="false">Ice</button>
+          <button data-color="amber" aria-pressed="false">Amber</button>
+          <button data-color="aurora" aria-pressed="false" hidden>Aurora</button>
+        </fieldset>
+        <label><input type="checkbox" id="motion" checked> Animations</label>
+      </div>
+      <a class="button contact" href="/en.html#contact">Contact<svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"/></svg><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+    </div>
+  </div>
+</header>
+  <main id="main">
+    <button id="sky" aria-label="Hold to gather light, release to scatter it">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <canvas id="rings" aria-hidden="true"></canvas>
+    </button>
+    <div class="wrap console">
+      <div class="brief">
+        <div class="role"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wave"/></svg> OK+</div>
+        <h1>Resonance<span>.</span></h1>
+        <p id="instructions">Hold to gather the light. Release to watch ripples spread through the stars.</p>
+        <p id="result" role="status" hidden></p>
+        <div class="launch">
+          <button class="button solid" id="watch"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Just watch</button>
+          <button class="button" id="start" disabled><svg class="icon" aria-hidden="true"><use href="/icons.svg#play"/></svg><span>Start game</span></button>
+          <span class="best" hidden>Best <b id="best">0</b></span>
+        </div>
+      </div>
+      <div class="cockpit" hidden>
+        <div><span>Pulse</span><b id="round">01 / 08</b></div>
+        <div class="shots" aria-hidden="true"></div>
+        <div class="score"><span>Score</span><b id="score">0</b></div>
+      </div>
+      <div id="response" aria-live="polite" hidden><strong></strong><small></small></div>
+      <div class="dock">
+        <span class="hold-tip">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M8 5a8 8 0 0 0 0 14M16 5a8 8 0 0 1 0 14M12 1v4M12 19v4"/></svg>
+          Drag to steer the light
+        </span>
+        <div class="scenes" role="group" aria-label="Scene">
+          <button id="prev" aria-label="Previous scene"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></button>
+          <span id="scene-name" aria-live="polite">Eclipse</span>
+          <button id="next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></button>
+        </div>
+        <span class="hit-tip" hidden>Tap when the rings line up</span>
+        <div class="playback">
+          <button id="back" hidden aria-label="Return"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+          <button id="freeze" aria-label="Pause"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
+          <button id="quit" hidden aria-label="Exit game"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+          <button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,585 @@
+import { loadEngine } from './engine.js'
+import { createCosmos } from './cosmos.js'
+const $ = (s) => document.querySelector(s)
+const root = document.documentElement
+const body = document.body
+const tr = (a, b) => (root.lang === 'tr' ? a : b)
+const main = $('#main'),
+  sky = $('#sky'),
+  rings = $('#rings'),
+  c = rings.getContext('2d')
+const response = $('#response'),
+  freeze = $('#freeze'),
+  start = $('#start'),
+  expand = $('#expand')
+const titles = [tr('Tutulma', 'Eclipse'), tr('Sarmal', 'Spiral'), tr('Örgü', 'Weave')]
+const clamp = (v) => Math.min(1, Math.max(0, v))
+const smooth = (v) => v * v * (3 - 2 * v)
+const TAU = Math.PI * 2
+const number = (n) => String(n).padStart(2, '0')
+const hue = (hex) => hex.match(/[a-f0-9]{2}/gi).map((x) => parseInt(x, 16) / 255)
+const shade = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k)
+let engine,
+  cosmos,
+  frame = 0,
+  last = 0,
+  still = root.dataset.motion === 'off',
+  paused = still
+let w,
+  h,
+  portrait,
+  idleY,
+  spaceHeight = 300,
+  choice = 0,
+  from,
+  transition = 1,
+  focus = 0,
+  immersion = 0,
+  quietTimer,
+  record = 0
+let accent,
+  second,
+  watching = false,
+  game = null,
+  savedPause = false
+let drift = 0,
+  automatic = false,
+  blendSeconds = 1.92
+let pointer = null,
+  held = null,
+  hold = 0,
+  energy = 0,
+  release = 9,
+  wavePower = 0
+let steerX = 0,
+  steerY = 0
+const idleLabel = sky.getAttribute('aria-label')
+const state = {
+  time: 0,
+  weights: [1, 0, 0],
+  brightness: 1,
+  strength: 1,
+  stamp: 0,
+  mx: 6,
+  my: 6,
+  push: 0,
+  recoil: 0,
+  angle: 0.26,
+}
+const shots = Array.from({ length: 8 }, () => $('.shots').appendChild(document.createElement('i')))
+try {
+  record = Number(localStorage.getItem('ok.resonance')) || 0
+} catch {}
+function showRecord() {
+  $('.best').hidden = !record
+  $('#best').textContent = record
+}
+showRecord()
+function palette() {
+  accent = getComputedStyle(root).getPropertyValue('--accent').trim()
+  second = root.dataset.theme === 'amber' ? '#7ae2ff' : '#ffac72'
+}
+function resize() {
+  w = main.clientWidth
+  h = main.clientHeight
+  portrait = w <= h
+  if (!game && !watching) {
+    const top = document.fullscreenElement ? 0 : $('header').offsetHeight
+    spaceHeight = $('.brief').offsetTop - top
+    idleY = top + spaceHeight * 0.51
+  }
+  if (!idleY) idleY = h * 0.4
+  const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(1750000 / (w * h)))
+  state.dpr = dpr
+  state.w = w
+  state.h = h
+  rings.width = Math.round(w * dpr)
+  rings.height = Math.round(h * dpr)
+  cosmos?.resize(w, h, dpr)
+  paint(0)
+}
+function schedule() {
+  if (!frame && !document.hidden && cosmos) frame = requestAnimationFrame(tick)
+}
+function tick(now) {
+  frame = 0
+  if (last && !game && !paused && now - last < 12) {
+    schedule()
+    return
+  }
+  const dt = last ? Math.min(0.066, (now - last) * 0.001) : 0
+  last = now
+  if (!paused) {
+    if (!still || !game) state.time += dt * 0.65
+    if (game) advance(dt)
+  }
+  paint(dt)
+  if (!paused) schedule()
+}
+function choose(delta, drifting = false) {
+  if (game) return
+  automatic = drifting
+  drift = 0
+  blendSeconds = drifting ? 5.6 : 1.92
+  from = state.weights.slice()
+  choice = (choice + delta + titles.length) % titles.length
+  transition = paused ? 1 : 0
+  $('#scene-name').textContent = titles[choice]
+  if (!drifting) paint(0)
+}
+function watch(on) {
+  if (game) return
+  watching = on
+  automatic = on
+  drift = 0
+  body.classList.toggle('watching', on)
+  $('header').inert = on
+  $('.brief').inert = on
+  $('#back').hidden = !on
+  if (on) sky.focus({ preventScroll: true })
+  else $('#watch').focus({ preventScroll: true })
+  wake()
+  resize()
+}
+function wake() {
+  drift = 0
+  clearTimeout(quietTimer)
+  body.classList.remove('quiet')
+  if (watching)
+    quietTimer = setTimeout(() => {
+      if (!paused && !$('.dock :focus-visible')) body.classList.add('quiet')
+    }, 2300)
+}
+function playingControls() {
+  freeze.setAttribute('aria-pressed', String(paused))
+  freeze.setAttribute('aria-label', paused ? tr('Devam et', 'Resume') : tr('Duraklat', 'Pause'))
+  if (game) {
+    sky.setAttribute(
+      'aria-label',
+      paused ? tr('Devam et', 'Resume') : tr('Halkalar eşleşince dokun', 'Tap when the rings align'),
+    )
+    message(
+      paused ? tr('Duraklatıldı', 'Paused') : '',
+      paused ? tr('Devam etmek için dokun', 'Tap to resume') : '',
+    )
+  } else sky.setAttribute('aria-label', idleLabel)
+}
+function pause(value) {
+  paused = value
+  last = 0
+  releaseHold()
+  playingControls()
+  wake()
+  paint(0)
+  schedule()
+}
+async function fullscreen() {
+  if (document.fullscreenElement) await document.exitFullscreen()
+  else {
+    if (!game && !watching) watch(true)
+    try {
+      await main.requestFullscreen()
+    } catch {
+      expand.hidden = true
+    }
+  }
+}
+expand.hidden = !document.fullscreenEnabled
+document.addEventListener('fullscreenchange', () => {
+  expand.setAttribute('aria-pressed', String(!!document.fullscreenElement))
+  expand.setAttribute(
+    'aria-label',
+    document.fullscreenElement ? tr('Tam ekrandan çık', 'Exit full screen') : tr('Tam ekran', 'Full screen'),
+  )
+  if (!document.fullscreenElement && watching) watch(false)
+  resize()
+})
+
+// Advance only on rendered frames. A background tab or a slow device cannot
+// consume a turn between two displayed rings.
+function message(title, detail) {
+  response.hidden = !title
+  response.querySelector('strong').textContent = title
+  response.querySelector('small').textContent = detail
+}
+function turn() {
+  game.elapsed = 0
+  game.delay = 0.38
+  game.target = 1.58 - game.index * 0.074 + (game.index % 3) * 0.07
+  game.rest = 0
+  $('#round').textContent = number(game.index + 1) + ' / 08'
+  shots[game.index].className = 'on'
+  message('', '')
+}
+function play() {
+  if (game || !engine) return
+  releaseHold()
+  savedPause = paused
+  paused = false
+  held = null
+  energy = hold = state.stamp = 0
+  release = 9
+  pointer = null
+  game = { index: 0, total: 0, perfect: 0 }
+  body.classList.add('playing')
+  $('.cockpit').hidden = $('.hit-tip').hidden = $('#quit').hidden = false
+  $('#score').textContent = '0'
+  for (const s of shots) s.className = ''
+  playingControls()
+  turn()
+  sky.focus({ preventScroll: true })
+  last = 0
+  resize()
+  schedule()
+}
+function finish(done) {
+  const round = game
+  game = null
+  body.classList.remove('playing')
+  $('.cockpit').hidden = $('.hit-tip').hidden = $('#quit').hidden = response.hidden = true
+  if (done) {
+    const best = round.total > record
+    record = Math.max(record, round.total)
+    try {
+      localStorage.setItem('ok.resonance', String(record))
+    } catch {}
+    showRecord()
+    $('#instructions').hidden = true
+    $('#result').hidden = false
+    $('#result').textContent =
+      (best ? tr('Yeni rekor! ', 'New best! ') : '') +
+      round.total +
+      tr(' puan · ', ' points · ') +
+      round.perfect +
+      tr(' tam isabet', ' perfect')
+    start.querySelector('span').textContent = tr('Tekrar oyna', 'Play again')
+    burst(0.52)
+  } else {
+    $('#instructions').hidden = false
+    $('#result').hidden = true
+    start.querySelector('span').textContent = tr('Oyuna başla', 'Start game')
+  }
+  pause(savedPause)
+  start.focus({ preventScroll: true })
+  resize()
+}
+function advance(dt) {
+  if (game.rest > 0) {
+    game.rest -= dt
+    if (game.rest <= 0) {
+      if (++game.index === 8) finish(true)
+      else turn()
+    }
+    return
+  }
+  if (game.delay > 0) {
+    game.delay -= dt
+    return
+  }
+  game.elapsed += dt
+  if (game.elapsed > game.target + 0.31) strike(true)
+}
+function strike(missed = false) {
+  if (paused) {
+    pause(false)
+    return
+  }
+  if (!game || game.rest > 0 || game.delay > 0) return
+  const error = Math.round(1000 * (game.elapsed - game.target))
+  const points = missed ? 0 : engine.pulse_score(error, game.index)
+  if (points === 1000) game.perfect++
+  game.total += points
+  shots[game.index].className = points ? 'hit' : 'miss'
+  $('#score').textContent = game.total
+  const result = missed
+    ? tr('Kaçtı', 'Missed')
+    : points === 1000
+      ? tr('Tam isabet', 'Perfect')
+      : points
+        ? '+' + points
+        : error < 0
+          ? tr('Erken', 'Early')
+          : tr('Geç', 'Late')
+  const delta =
+    error === 0 ? '0 ms' : Math.abs(error) + ' ms ' + (error < 0 ? tr('erken', 'early') : tr('geç', 'late'))
+  message(result, missed ? '' : points === 1000 ? '+1000' : delta)
+  if (points) burst(0.16 + points * 0.00025)
+  game.rest = 0.85
+}
+function burst(amount) {
+  wavePower = amount
+  release = 0
+}
+function releaseHold() {
+  if (held !== null && !paused && !game) burst(0.14 + energy * 0.6)
+  held = null
+  hold = 0
+}
+const trail = []
+function traceLight() {
+  const now = performance.now()
+  while (trail.length && now - trail[0].time > 860) trail.shift()
+  if (trail.length < 2 || game || paused) return
+  c.save()
+  c.globalCompositeOperation = 'lighter'
+  c.lineCap = 'round'
+  for (const side of [-1, 0, 1]) {
+    let a = trail[0]
+    const colors = [second, '#ddfbff', accent]
+    c.strokeStyle = c.shadowColor = colors[side + 1]
+    c.shadowBlur = side === 0 ? 9 : 4
+    for (let i = 1; i < trail.length; i++) {
+      const p = trail[i]
+      const age = (now - p.time) / 860
+      const offset = Math.sin(age * Math.PI) * side * 12
+      const b = { x: p.x + offset * Math.sin(9 * age), y: p.y + offset * Math.cos(9 * age) }
+      c.globalAlpha = (1 - age) ** 2 * (side === 0 ? 0.76 : 0.46)
+      c.lineWidth = (1 - age) * (side === 0 ? 1.9 : 1.1)
+      c.beginPath()
+      c.moveTo(a.x, a.y)
+      c.lineTo(b.x, b.y)
+      c.stroke()
+      a = b
+    }
+  }
+  c.restore()
+}
+function locate(e) {
+  const bounds = sky.getBoundingClientRect()
+  pointer = { x: e.clientX - bounds.left, y: e.clientY - bounds.top }
+  const now = performance.now()
+  if (!game && !paused && (!trail.length || now - trail.at(-1).time >= 12)) {
+    if (trail.length && now - trail.at(-1).time > 110) trail.length = 0
+    trail.push({ ...pointer, time: now })
+  }
+  wake()
+}
+sky.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return
+  locate(e)
+  if (game) {
+    strike()
+    return
+  }
+  if (paused) return
+  held = e.pointerId
+  sky.setPointerCapture(held)
+}
+sky.onpointermove = (e) => {
+  if (e.isPrimary) locate(e)
+}
+sky.onpointerup =
+  sky.onpointercancel =
+  sky.onlostpointercapture =
+    (e) => {
+      if (held === e.pointerId) releaseHold()
+      if (e.pointerType !== 'mouse') pointer = null
+    }
+sky.onpointerleave = () => {
+  if (held === null) pointer = null
+}
+sky.oncontextmenu = (e) => e.preventDefault()
+sky.onclick = (e) => {
+  if (e.detail) return
+  if (game) strike()
+  else if (!paused) burst(0.3)
+}
+window.addEventListener('keydown', (e) => {
+  if (
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    $('#settings').matches(':popover-open') ||
+    $('header').classList.contains('open')
+  )
+    return
+  wake()
+  if (e.key === 'Escape') {
+    if (game) finish(false)
+    else if (watching) watch(false)
+    return
+  }
+  if (e.target !== sky && e.target !== body && e.target !== main) return
+  if (e.code === 'Space' || e.key === 'Enter') {
+    e.preventDefault()
+    if (e.repeat) return
+    if (game) strike()
+    else if (!paused) held = 'keyboard'
+  } else if (e.key === 'ArrowLeft') choose(-1)
+  else if (e.key === 'ArrowRight') choose(1)
+  else if (e.code === 'KeyP' && !e.repeat) pause(!paused)
+})
+window.addEventListener('keyup', (e) => {
+  if (held === 'keyboard' && (e.code === 'Space' || e.key === 'Enter')) releaseHold()
+})
+$('#watch').onclick = () => watch(true)
+$('#back').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : watch(false))
+$('#prev').onclick = () => choose(-1)
+$('#next').onclick = () => choose(1)
+freeze.onclick = () => {
+  pause(!paused)
+  if (game) sky.focus({ preventScroll: true })
+}
+$('#quit').onclick = () => finish(false)
+expand.onclick = fullscreen
+start.onclick = play
+$('.dock').addEventListener('pointermove', wake)
+$('.dock').addEventListener('focusin', wake)
+function interrupt() {
+  pointer = null
+  releaseHold()
+  if (game) pause(true)
+}
+window.addEventListener('blur', interrupt)
+$('#settings').addEventListener('beforetoggle', (e) => {
+  if (e.newState === 'open') interrupt()
+})
+$('#menu').addEventListener('click', interrupt)
+document.addEventListener('visibilitychange', () => {
+  last = 0
+  if (document.hidden) interrupt()
+  else schedule()
+})
+window.addEventListener('settings', () => {
+  const reduced = root.dataset.motion === 'off'
+  palette()
+  if (reduced !== still) {
+    still = reduced
+    savedPause = still
+    if (still) release = 9
+    pause(still || !!game)
+  }
+  paint(0)
+})
+function circle(radius, color, width = 1, opacity = 1) {
+  c.beginPath()
+  c.arc(0, 0, radius, 0, TAU)
+  c.lineWidth = width
+  c.globalAlpha = opacity
+  c.strokeStyle = color
+  c.stroke()
+}
+function gameRings(r) {
+  // A fixed dashed ring and a moving solid one remain legible without colour.
+  const f = clamp(game.elapsed / game.target)
+  const aim = r * 0.72
+  const track = 0.28 - 0.011 * game.index
+  const gradient = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.13)
+  gradient.addColorStop(0, 'rgba(2,7,11,.91)')
+  gradient.addColorStop(0.63, 'rgba(2,7,11,.76)')
+  gradient.addColorStop(1, 'rgba(2,7,11,0)')
+  c.fillStyle = gradient
+  c.fillRect(-r * 1.14, -r * 1.14, 2.28 * r, 2.28 * r)
+  if (game.rest > 0) return
+  const radius = Math.max(1, aim * (0.22 + (0.78 * game.elapsed) / game.target))
+  const match = clamp(1 - Math.abs(game.elapsed - game.target) / track)
+  circle(aim, accent, (aim * 1.56 * track) / game.target, 0.083)
+  c.setLineDash([aim * 0.093, aim * 0.047])
+  circle(aim, accent, 2, 0.96)
+  c.setLineDash([])
+  c.shadowColor = accent
+  c.shadowBlur = 12
+  circle(radius, '#f5ffff', 2.3 + match * 1.6, 0.95)
+  c.shadowBlur = 0
+  if (!paused) {
+    c.fillStyle = '#e0ffff'
+    c.globalAlpha = 0.6 + 0.4 * f
+    c.beginPath()
+    c.arc(0, 0, 2.3 + match * 1.5, 0, TAU)
+    c.fill()
+  }
+}
+function paint(dt) {
+  if (!cosmos || !w || !h) return
+  const s = state
+  const ease = (v, target, speed) =>
+    paused || (game && still) ? target : v + (target - v) * (1 - Math.exp(-dt * speed))
+  focus = ease(focus, Number(!!game), 7)
+  immersion = ease(immersion, Number(!!game || watching), 5)
+  if (held !== null) hold += dt
+  energy = ease(energy, Number(held !== null), 2.5)
+  s.stamp = ease(s.stamp, held !== null ? smooth(clamp((hold - 1.25) / 1.4)) : 0, held !== null ? 4.2 : 2.8)
+  if (!paused) release += dt
+  if (still && game) release = 9
+  s.recoil = wavePower * Math.sin(Math.min(1, release / 2.2) * Math.PI) * Math.exp(-release * 0.93)
+  if (!paused) transition = Math.min(1, transition + dt / blendSeconds)
+  if (watching && automatic && held === null && !paused && transition === 1 && !still) {
+    drift += dt
+    if (drift >= 28) choose(1, true)
+  }
+  if (from) s.weights = from.map((start, i) => start + (Number(i === choice) - start) * smooth(transition))
+  const [a, b, d] = s.weights
+  const mobileY = idleY
+  const cx = portrait ? w * 0.5 : w * 0.686,
+    cy = portrait ? mobileY : h * 0.502
+  const idleScale = portrait
+    ? Math.min(w * 0.315, Math.max(120, spaceHeight * 0.39))
+    : Math.min(w * 0.189, h * 0.304)
+  const scale = watching ? Math.min(w * 0.37, h * 0.336) : Math.min(w * 0.326, h * 0.31)
+  const baseX = cx + (w * 0.5 - cx) * immersion,
+    baseY = cy + (h * 0.5 - cy) * immersion
+  const offset = pointer && !game && !paused && !body.classList.contains('quiet')
+  steerX = ease(steerX, offset ? clamp(pointer.x / w) * 2 - 1 : 0, 2.6)
+  steerY = ease(steerY, offset ? clamp(pointer.y / h) * 2 - 1 : 0, 2.6)
+  s.x = baseX + w * 0.023 * steerX
+  s.y = baseY + h * 0.022 * steerY
+  s.scale =
+    (idleScale + (scale - idleScale) * immersion) *
+    (1 - 0.16 * energy + 0.025 * Math.sin(s.time * 0.55) + s.recoil * 0.22)
+  s.angle = 0.275 + 0.051 * Math.sin(s.time * 0.31) - steerY * 0.09 + steerX * 0.039
+  if (offset) {
+    s.mx = (pointer.x - s.x) / s.scale
+    s.my = (s.y - pointer.y) / s.scale
+  }
+  s.push = ease(s.push, offset ? 0.9 - energy * 2.12 : 0, 6)
+  s.strength = (1 - 0.83 * s.stamp) * (1 - 0.54 * focus) * (1 + 0.12 * energy + s.recoil * 0.4)
+  s.brightness =
+    (1 + 0.37 * s.stamp) *
+    (1 - 0.43 * focus) *
+    (1 + 0.18 * energy) *
+    Math.min(1.55, Math.max(0.65, s.scale / 215))
+  s.cold = shade(hue(accent), [0.32, 0.6, 1], b * 0.59)
+  s.warm = shade(shade(hue(second), [0.84, 0.47, 1], b), [0.47, 0.58, 1], d)
+  c.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
+  c.clearRect(0, 0, w, h)
+  cosmos.draw(s, c)
+  traceLight()
+  c.save()
+  c.translate(s.x, s.y)
+  if (release < 2.2 && !still) {
+    const f = release / 2.2
+    const r = s.scale * (0.29 + 2.62 * (1 - (1 - f) ** 2))
+    c.shadowColor = accent
+    c.shadowBlur = 15
+    circle(r, accent, 1 + 2 * f, (1 - f) ** 2 * wavePower * 0.66)
+    circle(r * 0.85, accent, 1, (1 - f) ** 2 * wavePower * 0.35)
+    c.shadowBlur = 0
+    c.globalAlpha = 1
+  }
+  if (game) {
+    response.style.top = s.y + 'px'
+    gameRings(s.scale)
+  }
+  c.restore()
+}
+palette()
+playingControls()
+new ResizeObserver(resize).observe(main)
+new ResizeObserver(resize).observe($('.brief'))
+resize()
+loadEngine()
+  .then((lab) => {
+    engine = lab
+    cosmos = createCosmos($('#space'), engine)
+    resize()
+    start.disabled = false
+    schedule()
+  })
+  .catch(() => {
+    $('#instructions').textContent = tr(
+      'Sahne yüklenemedi. Sayfayı yenileyin.',
+      'Could not load the scene. Please reload.',
+    )
+    $('#watch').hidden = start.hidden = true
+    $('.dock').hidden = true
+  })

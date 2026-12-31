@@ -50,8 +50,9 @@ try {
 }
 const parts = readFileSync('output/pages.html', 'utf8').split('\n<!--PAGE-->\n')
 const posts = ['kol', 'uart', 'adc', 'kavsak', 'bcd', 'fft']
-const pagesPerLanguage = 4 + posts.length
+const pagesPerLanguage = 5 + posts.length
 assert.equal(parts.length, 2 * pagesPerLanguage + 1)
+mkdirSync('dist/ok/en', { recursive: true })
 mkdirSync('dist/blog/en', { recursive: true })
 cpSync('public', target, { recursive: true })
 await build({
@@ -86,6 +87,7 @@ try {
     const file = 'dist/' + (i ? 'en' : 'index') + '.html'
     writeFileSync(file, html)
     writeFileSync('dist/tools' + (i ? '-en' : '') + '.html', parts[pagesPerLanguage * i + 2])
+    writeFileSync(i ? 'dist/ok/en/index.html' : 'dist/ok/index.html', parts[pagesPerLanguage * (i + 1) - 1])
     const blogIndex = parts[pagesPerLanguage * i + 3]
     assert.equal((blogIndex.match(/data-post=/g) || []).length, posts.length)
     writeFileSync(i ? 'dist/blog/en/index.html' : 'dist/blog/index.html', blogIndex)

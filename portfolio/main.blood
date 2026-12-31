@@ -22,6 +22,7 @@ priv fn header(en: bool, page_id: str, translation: str) -> str {
     let current_home = if page_id == "home" { " aria-current=\"location\"" } else { "" }
     let current_blog = if page_id == "blog" { " aria-current=\"page\"" } else if page_id == "article" { " aria-current=\"location\"" } else { "" }
     let current_lab = if page_id == "tools" { " aria-current=\"page\"" } else { "" }
+    let current_plus = if page_id == "plus" { " aria-current=\"page\"" } else { "" }
     let progress = if page_id == "article" { "<div id=\"progress\"></div>" } else { "" }
     """
     <a class="skip" href="#main">${tr(en,"İçeriğe geç","Skip to content")}</a>
@@ -34,6 +35,7 @@ priv fn header(en: bool, page_id: str, translation: str) -> str {
           <a href="${home}#experience">${tr(en,"Deneyim","Experience")}<i aria-hidden="true"></i></a>
           <a href="${blog_url(en)}"$current_blog>Blog<i aria-hidden="true"></i></a>
           <a href="${lab_url(en)}"$current_lab>${tr(en,"Araçlar","Tools")}<i aria-hidden="true"></i></a>
+          <a href="${plus_url(en)}" class="plus-link"$current_plus>OK<span>+</span><i aria-hidden="true"></i></a>
           <a href="${home}#contact" class="mobile-contact">${tr(en,"İletişim","Contact")}<i aria-hidden="true"></i></a>
         </nav>
         <div class="actions">
@@ -48,7 +50,7 @@ priv fn header(en: bool, page_id: str, translation: str) -> str {
             </fieldset>
             <label><input type="checkbox" id="motion" checked> ${tr(en,"Animasyonlar","Animations")}</label>
           </div>
-          <a class="button contact" href="#contact">${tr(en,"İletişim","Contact")}${icon("out")}</a>
+          <a class="button contact" href="${home}#contact">${tr(en,"İletişim","Contact")}${icon("out")}</a>
           <button id="menu" aria-label="${tr(en,"Menü","Menu")}" aria-expanded="false" aria-controls="links">${icon("menu")}${icon("close")}</button>
         </div>
       </div>$progress
@@ -170,6 +172,8 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         std.sys.Stdio.write_out(reading(en,bcd_note(en),fft_note(en)))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(reading(en,fft_note(en),arm_note(en)))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(plus_page(en))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
     }
 }

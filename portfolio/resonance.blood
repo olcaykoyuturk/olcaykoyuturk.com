@@ -1,0 +1,180 @@
+namespace portfolio
+
+priv fn plus_url(en: bool) -> str {
+    tr(en,"/ok/","/ok/en/")
+}
+
+priv fn plus_page(en: bool) -> str {
+    """
+    <!doctype html>
+    <html lang="${tr(en,"tr","en")}">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta name="theme-color" content="#06090c">
+      <title>OK+ · ${tr(en,"Rezonans","Resonance")} — Olcay Koyutürk</title>
+      <meta name="description" content="${tr(en,"Üç parçacık sahnesinde ışığı şekillendir. Rezonans’ta halkaları eşleştir ve zamanlamanı ölç.","Shape light in three interactive particle scenes. Match the rings in Resonance to test your timing.")}">
+      <link rel="canonical" href="https://olcaykoyuturk.com${plus_url(en)}">
+      <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/ok/">
+      <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/ok/en/">
+      <link rel="icon" href="/mark.svg">
+      <link rel="preload" href="/fonts/space-latin.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="stylesheet" href="/style.css">
+      <link rel="stylesheet" href="/fleet.css">
+      <link rel="stylesheet" href="/resonance.css">
+      <script src="/prefs.js"></script>
+      <script type="module" src="/resonance.js"></script>
+    </head>
+    <body class="plus">
+      ${header(en,"plus",plus_url(!en))}
+      <main id="main">
+        <button id="sky" aria-label="${tr(en,"Işığı toplamak için basılı tut, dağıtmak için bırak","Hold to gather light, release to scatter it")}">
+          <canvas id="space" aria-hidden="true"></canvas>
+          <canvas id="rings" aria-hidden="true"></canvas>
+        </button>
+        <div class="wrap console">
+          <div class="brief">
+            <div class="role">${icon("wave")} OK+</div>
+            <h1>${tr(en,"Rezonans","Resonance")}<span>.</span></h1>
+            <p id="instructions">${tr(en,"Basılı tutarak ışığı topla. Bıraktığında parçacıkların dalga dalga yayılışını izle.","Hold to gather the light. Release to watch ripples spread through the stars.")}</p>
+            <p id="result" role="status" hidden></p>
+            <div class="launch">
+              <button class="button solid" id="watch"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>${tr(en,"Sadece izle","Just watch")}</button>
+              <button class="button" id="start" disabled>${icon("play")}<span>${tr(en,"Oyuna başla","Start game")}</span></button>
+              <span class="best" hidden>${tr(en,"Rekor","Best")} <b id="best">0</b></span>
+            </div>
+          </div>
+          <div class="cockpit" hidden>
+            <div><span>${tr(en,"Atış","Pulse")}</span><b id="round">01 / 08</b></div>
+            <div class="shots" aria-hidden="true"></div>
+            <div class="score"><span>${tr(en,"Puan","Score")}</span><b id="score">0</b></div>
+          </div>
+          <div id="response" aria-live="polite" hidden><strong></strong><small></small></div>
+          <div class="dock">
+            <span class="hold-tip">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M8 5a8 8 0 0 0 0 14M16 5a8 8 0 0 1 0 14M12 1v4M12 19v4"/></svg>
+              ${tr(en,"Işığa yön vermek için sürükle","Drag to steer the light")}
+            </span>
+            <div class="scenes" role="group" aria-label="${tr(en,"Sahne","Scene")}">
+              <button id="prev" aria-label="${tr(en,"Önceki sahne","Previous scene")}">${icon("right")}</button>
+              <span id="scene-name" aria-live="polite">${tr(en,"Tutulma","Eclipse")}</span>
+              <button id="next" aria-label="${tr(en,"Sonraki sahne","Next scene")}">${icon("right")}</button>
+            </div>
+            <span class="hit-tip" hidden>${tr(en,"Halkalar üst üste geldiğinde dokun","Tap when the rings line up")}</span>
+            <div class="playback">
+              <button id="back" hidden aria-label="${tr(en,"Geri dön","Return")}">${icon("close")}</button>
+              <button id="freeze" aria-label="${tr(en,"Duraklat","Pause")}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
+              <button id="quit" hidden aria-label="${tr(en,"Oyundan çık","Exit game")}">${icon("close")}</button>
+              <button id="expand" aria-label="${tr(en,"Tam ekran","Full screen")}"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </body>
+    </html>
+    """
+}
+
+// Within 30 ms of the centre a hit is worth a full pulse. The tolerance narrows as
+// successive waves run faster. Missing a wave does not end the session.
+@export("pulse_score")
+pub fn pulse_score(error_ms: i32, round: i32) -> i32 {
+    let limit = 280 - 11 * round
+    if error_ms < -limit || error_ms > limit { return 0 }
+    let diff = if error_ms < 0 { -error_ms } else { error_ms }
+    if diff <= 30 { return 1000 }
+    1000 - (diff - 30) * 900 / (limit - 30)
+}
+
+test "pulses score symmetrically and get more precise" {
+    assert pulse_score(0,0) == 1000
+    assert pulse_score(30,7) == 1000
+    assert pulse_score(-140,2) == pulse_score(140,2)
+    assert pulse_score(280,0) == 100
+    assert pulse_score(210,7) == 0
+}
+
+// Four output floats, four seeds and two logo coordinates per point.
+// World units are independent of screen size and pixel density.
+@export("resonance")
+pub fn resonance(mut points: [f32], time: f32, disk: f32, spiral: f32, knot: f32, stamp: f32,
+                 px: f32, py: f32, push: f32, recoil: f32, tilt: f32) {
+    let sn = wave(tilt)
+    let cs = wave(tilt + 0.25)
+    for i in 0..(points.len() / 10) {
+        let j = i * 10
+        let u = points[j + 4]
+        let v = points[j + 5]
+        let k = points[j + 6]
+        let z = points[j + 7]
+        let t = time * 0.031
+        let dust = (k - 0.5) * v * v
+        let a = (u - 0.39) / 0.61 + t * (1.31 - v * 0.95)
+        let x = 0.0f32
+        let y = 0.0f32
+        let gain = 0.0f32
+        let color = 0.0f32
+        if disk > 0.0 {
+            let ca = wave(a + 0.25)
+            let sa = wave(a)
+            let curl = wave(a * 3.0 + t + 2.0 * v)
+            let r = 0.73 + 1.63 * v * v
+            let axis = ca * r
+            let height = sa * r * 0.195 + 0.021 * curl + 0.14 * dust + (z - 0.5) * 0.018
+            let light = (1.0 - 0.82 * v) * (0.64 + 0.36 * curl)
+            if sa > 0.0 {
+                light = light * saturate((axis * axis + height * height - 0.56) * 7.0)
+            }
+            let hue = saturate(0.45 - axis * 0.55 + k * 0.19)
+            if u < 0.39 {
+                let b = u / 0.39 + t * (1.5 - v)
+                let f = wave(5.0 * b + 3.0 * v - t)
+                let d = 0.73 + 0.042 * k + 0.43 * v * v + f * 0.056 * v + dust * 0.32
+                axis = d * wave(b + 0.25)
+                height = d * wave(b)
+                light = (1.0 - 0.86 * v) * (0.5 + 0.35 * f)
+                hue = saturate(0.51 - axis * 0.55 - height * 0.24)
+            }
+            x = x + axis * disk
+            y = y + height * disk
+            gain = gain + light * disk
+            color = color + hue * disk
+        }
+        if spiral > 0.0 {
+            let arm = (u * 3.0).to_i32().to_f32() / 3.0
+            let r = 0.09 + 1.53 * v + dust * 0.51
+            let orbit = arm - 0.45 * v + t * 0.68 + (k - 0.5) * (0.04 + 0.21 * v) + (z - 0.5) * 0.052
+            x = x + spiral * (wave(orbit + 0.25) * r)
+            y = y + spiral * (wave(orbit) * r * 0.81 + dust * 0.35)
+            gain = gain + spiral * (0.85 - 0.52 * v)
+            color = color + spiral * saturate(v * 0.9 + (k - 0.5) * 0.62)
+        }
+        if knot > 0.0 {
+            let b = u + t * 0.48
+            let arc = 3.0 * b - t * 1.18
+            let braid = 9.0 * b - t * 2.1 + k
+            let width = 0.09 + 0.3 * v * v * v
+            let r = 0.86 + 0.39 * wave(arc) + width * wave(braid)
+            x = x + knot * (r * wave(2.0 * b + 0.25))
+            y = y + knot * (r * wave(2.0 * b) + wave(braid + 0.25) * width)
+            let depth = 0.52 + 0.45 * wave(arc + 0.25)
+            gain = gain + knot * (0.4 + 0.49 * depth) * (1.0 - 0.86 * v)
+            color = color + knot * depth
+        }
+        let dx = x * cs - y * sn
+        let dy = x * sn + y * cs
+        let off_x = dx - px
+        let off_y = dy - py
+        let field = saturate(1.0 - (off_x * off_x + off_y * off_y) * 2.8)
+        let force = field * field * push
+        let blast = recoil * (0.3 + 1.24 * z * z)
+        x = dx * (1.0 + blast) + force * (off_x + off_y * 0.7)
+        y = dy * (1.0 + blast) + force * (off_y - off_x * 0.7)
+        let mix = saturate(stamp * 1.3 - v * 0.3)
+        points[j] = x + mix * (points[j + 8] - x)
+        points[j + 1] = y + mix * (points[j + 9] - y)
+        let hot = z * z * z * z
+        points[j + 2] = (gain * (0.44 + 0.69 * hot) + field * 0.39 + mix * 0.16) * (1.0 + recoil)
+        points[j + 3] = color + mix * (u - color)
+    }
+}
