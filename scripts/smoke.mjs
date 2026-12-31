@@ -331,6 +331,11 @@ try {
   await click('.plus-link')
   await page.waitForSelector('#start:enabled')
   await checkHeader('OK+', desktopBar)
+  await page.waitForSelector('#sound:not([aria-busy])')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+  assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sesi kapat')
+  assert.equal(await text('#sound-status'), '')
+  await click('#sound')
   assert.equal(await page.getAttribute('#freeze', 'aria-pressed'), 'true')
   await click('#next')
   assert.equal(await text('#scene-name'), 'Sarmal')
@@ -339,12 +344,7 @@ try {
     assert.equal(await text('#scene-name'), name)
   }
   assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
-  assert.equal(
-    await page.evaluate(
-      () => performance.getEntriesByType('resource').filter((r) => r.name.includes('/sound/')).length,
-    ),
-    0,
-  )
+  assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Sesi aç')
   await click('#sound')
   await page.waitForSelector('#sound:not([aria-busy])')
   assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
@@ -361,6 +361,8 @@ try {
   await click('#quit')
   await click('.lang')
   await page.waitForSelector('.plus:lang(en) #start:enabled')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+  assert.equal(await page.getAttribute('#sound', 'aria-label'), 'Mute sound')
   assert.equal(await page.getAttribute('header .contact', 'href'), '/en.html#contact')
   await click('.lang')
   await page.waitForSelector('.plus:lang(tr) #start:enabled')
