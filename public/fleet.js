@@ -8,7 +8,7 @@ const ease = (t, a, b) => {
 // Both trajectories are evaluated against the same clock. In the return
 // journey the cubes stay on their new docks and the robots turn around.
 export function dispatch(time, priority = 0) {
-  const reverse = time >= duration
+  const reverse = time % (duration * 2) >= duration
   const t = time % duration
   const vehicles = [0, 1].map((axis) => {
     const first = axis === priority
@@ -16,7 +16,7 @@ export function dispatch(time, priority = 0) {
     const arrive = first ? 6.05 : 8.5
     const distance = first
       ? 3.1 * ease(t, depart, arrive)
-      : 0.59 * ease(t, depart, 3.13) + 2.51 * ease(t, 5.08, arrive)
+      : 0.44 * ease(t, depart, 3.13) + 2.66 * ease(t, 5.08, arrive)
     const start = reverse ? 4 : 0,
       end = 4 - start,
       sign = reverse ? -1 : 1
@@ -26,6 +26,9 @@ export function dispatch(time, priority = 0) {
     const drop = arrive + 1.16
     const turn = ease(t, 1.13, 1.83)
     const extend = ease(t, arrive, arrive + 0.53)
+    // The magnet approaches from above, then retracts after the cube lands.
+    // End each leg in the exact starting pose of the next one.
+    const clearance = 1 - ease(t, 0.06, 0.5) + ease(t, drop + 0.08, drop + 0.64)
     const attach = t >= 0.5 && t <= drop
     const facing = (axis * Math.PI) / 2 + (reverse ? Math.PI : 0)
     return {
@@ -35,8 +38,8 @@ export function dispatch(time, priority = 0) {
       v: axis ? pos : 2,
       pos,
       angle: facing + (1 - turn) * Math.PI,
-      reach: 0.66 - 0.43 * (turn - extend),
-      lift: 1 + 36 * (raise - lower),
+      reach: 0.66 - 0.31 * (turn - extend),
+      lift: 1 + 36 * (raise - lower) + 13 * clearance,
       cargo: attach,
       dock: t < 0.5 ? start - sign * 0.21 : end + sign * 0.21,
       scan: t < 0.5 ? 1 - ease(t, 0.18, 0.5) : t >= drop ? 1 - ease(t, drop, drop + 0.5) : 0,
@@ -45,7 +48,8 @@ export function dispatch(time, priority = 0) {
       moving: t >= depart && t < arrive,
     }
   })
-  return { vehicles, t }
+  const owner = t >= 2.7 && t < 7.65 ? (t < 5.08 ? priority : 1 - priority) : null
+  return { vehicles, t, reverse, owner }
 }
 
 export function drawFleet(frame, txt) {
@@ -56,16 +60,41 @@ export function drawFleet(frame, txt) {
       <span><i></i><b></b></span>
       <button type="button" class="priority" title="${txt('Geçiş önceliğini değiştir', 'Swap crossing priority')}">${txt('Öncelik', 'Priority')} <strong>A</strong> ⇄</button>
     </div>
-    <button class="fleet-map" aria-label="${txt('CubeFleet Mini oyununu aç','Play CubeFleet Mini')}" aria-haspopup="dialog">
+    <button class="fleet-map" aria-label="${txt('CubeFleet Mini oyununu aç', 'Play CubeFleet Mini')}" aria-haspopup="dialog">
       <canvas class="sim" aria-hidden="true"></canvas>
-      <span class="mini-cue"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>${txt('Oyna','Play')}</span></span>
+      <span class="mini-cue"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>${txt('Oyna', 'Play')}</span></span>
     </button>
     <div class="transport">
       <button class="run" type="button"></button>
       <input type="range" aria-label="${txt('Simülasyon zamanı', 'Simulation time')}" min="0" max="2159" value="0">
       <span></span>
     </div>`
-  const yard = createYard(frame.querySelector('canvas'))
+  const flatCanvas = frame.querySelector('canvas')
+  const yard = createYard(flatCanvas)
+  let viewport = null,
+    requested = false
+  async function initialiseScene() {
+    if (requested) return
+    requested = true
+    const canvas = flatCanvas.cloneNode(false)
+    try {
+      const { createFleetScene } = await import('./quadruped.js')
+      viewport = createFleetScene(canvas)
+      if (!viewport) return
+      canvas.addEventListener('webglcontextlost', () => {
+        viewport = null
+        canvas.replaceWith(flatCanvas)
+        render()
+      })
+      flatCanvas.replaceWith(canvas)
+      render()
+    } catch (error) {
+      console.warn('CubeFleet 3D unavailable', error)
+      viewport = null
+      canvas.replaceWith(flatCanvas)
+      render()
+    }
+  }
   const desc = frame.querySelector('.telemetry b'),
     lamp = frame.querySelector('.telemetry i')
   const button = frame.querySelector('.run'),
@@ -77,22 +106,26 @@ export function drawFleet(frame, txt) {
     running = !reduced(),
     time = reduced() ? 3.93 : 0,
     priority = 0,
+    requestedOrder = 0,
     raf,
     previous
   let colors
   function palette() {
     const primary = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
     colors = [primary, document.documentElement.dataset.theme === 'amber' ? '#6cdaff' : '#ffab5f']
+    frame.style.setProperty('--unit-b', colors[1])
   }
   function render() {
-    const { vehicles, t } = dispatch(time, priority)
+    const state = dispatch(time, priority)
+    const { vehicles, t, owner } = state
     const first = vehicles[priority],
       second = vehicles[1 - priority]
-    const reserved = t > 2.7 && t < 7.55
-    const owner = t < 5.08 ? priority : 1 - priority
+    const reserved = owner !== null
     const label =
       t < 1.85
-        ? txt('Küpler alınıyor', 'Picking up')
+        ? t < 0.5
+          ? txt('Kollar yaklaşıyor', 'Approaching cubes')
+          : txt('Küpler alınıyor', 'Picking up')
         : second.waiting
           ? txt(
               first.id + ' geçiyor · ' + second.id + ' bekliyor',
@@ -101,10 +134,31 @@ export function drawFleet(frame, txt) {
           : second.done
             ? txt('Teslim edildi', 'Delivered')
             : !second.moving && first.done
-              ? txt('Küp bırakılıyor', 'Unloading')
-              : txt('Taşınıyor', 'In transit')
-    if (desc.textContent !== label) desc.textContent = label
+              ? txt(second.id + ' küpü bırakıyor', second.id + ' unloading')
+              : reserved && owner === second.axis
+                ? txt(second.id + ' geçiyor', second.id + ' crossing')
+                : txt('Taşınıyor', 'In transit')
+    if (desc.textContent !== label) {
+      desc.replaceChildren(
+        ...label.split(/(\b[AB]\b)/).map((word) => {
+          if (word !== 'A' && word !== 'B') return word
+          const mark = document.createElement('strong')
+          mark.className = 'unit-' + word
+          mark.textContent = word
+          return mark
+        }),
+      )
+    }
     lamp.style.background = colors[reserved ? owner : priority]
+    if (viewport) viewport(state, colors)
+    else drawFlat(vehicles, t, owner)
+    slider.value = Math.min(+slider.max, Math.round(time * 100))
+    slider.style.setProperty('--fraction', (time / (duration * 2)) * 100 + '%')
+    const value = '00:' + String(Math.floor(time)).padStart(2, '0')
+    if (clock.textContent !== value) clock.textContent = value
+    slider.setAttribute('aria-valuetext', value)
+  }
+  function drawFlat(vehicles, t, owner) {
     yard.start()
     for (const r of vehicles) {
       const color = colors[r.axis]
@@ -121,7 +175,7 @@ export function drawFleet(frame, txt) {
       yard.route(time < duration ? path : path.reverse(), color, time)
       if (!r.cargo) yard.crate(r.axis ? 2 : r.dock, r.axis ? r.dock : 2, 1, color)
     }
-    if (reserved) {
+    if (owner !== null) {
       yard.pad(12, colors[owner], '', 0.435)
       yard.ping(12, colors[owner], (t * 1.3) % 1)
     }
@@ -130,17 +184,26 @@ export function drawFleet(frame, txt) {
         yard.ping(time < duration ? (r.axis ? 7 : 11) : r.axis ? 17 : 13, colors[r.axis], (t * 1.8) % 1)
       yard.robot({ ...r, col: colors[r.axis] })
     }
-    slider.value = Math.round(time * 100)
-    slider.style.setProperty('--fraction', (time / (duration * 2)) * 100 + '%')
-    const value = '00:' + String(Math.floor(time)).padStart(2, '0')
-    if (clock.textContent !== value) clock.textContent = value
-    slider.setAttribute('aria-valuetext', value)
+  }
+  function orderDisplay() {
+    const next = requestedOrder !== priority
+    order.firstChild.textContent = next ? txt('Sıradaki ', 'Next ') : txt('Öncelik ', 'Priority ')
+    const symbol = order.querySelector('strong')
+    symbol.textContent = requestedOrder ? 'B' : 'A'
+    symbol.className = 'unit-' + symbol.textContent
+    order.title = next
+      ? txt('Sonraki geçiş için seçildi', 'Selected for the next crossing')
+      : txt('Geçiş önceliğini değiştir', 'Swap crossing priority')
   }
   function frameTick(now) {
     if (!active || !running || document.hidden || document.querySelector('dialog[open]')) return
     if (previous === undefined) previous = now
     if (now - previous >= 1000 / 40) {
       time = (time + Math.min(0.09, (now - previous) / 1000)) % (duration * 2)
+      if (time % duration < 1.85 && priority !== requestedOrder) {
+        priority = requestedOrder
+        orderDisplay()
+      }
       previous = now
       render()
     }
@@ -160,21 +223,37 @@ export function drawFleet(frame, txt) {
     sync()
   }
   order.onclick = () => {
-    priority = 1 - priority
-    order.querySelector('strong').textContent = priority ? 'B' : 'A'
-    time = running ? 1.65 : 3.94
+    requestedOrder = 1 - requestedOrder
+    // Never teleport a moving vehicle on a priority change.
+    if (!running || time % duration < 1.85) priority = requestedOrder
+    orderDisplay()
     sync()
   }
   slider.oninput = () => {
     running = false
     time = Number(slider.value) / 100
+    priority = requestedOrder
+    orderDisplay()
     sync()
   }
   palette()
+  orderDisplay()
   sync()
   new IntersectionObserver(([entry]) => {
     active = entry.isIntersecting
     sync()
+  }).observe(frame)
+  const preload = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      preload.disconnect()
+      initialiseScene()
+    },
+    { rootMargin: '80px' },
+  )
+  preload.observe(frame)
+  new ResizeObserver(() => {
+    if (!running && active) render()
   }).observe(frame)
   document.addEventListener('visibilitychange', sync)
   document.addEventListener('close', sync, true)

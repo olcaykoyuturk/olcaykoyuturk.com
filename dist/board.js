@@ -38,7 +38,7 @@ export function startBoard(engine) {
   const scopeButton = home.querySelector('#scope')
   const fx = current.getContext('2d')
   const still = () => root.dataset.motion === 'off'
-  let w, h, x, y, scale, dpr, rgb, field, robot, seed, frameId
+  let w, h, x, y, scale, dpr, rgb, field, robot, frameId
   let scope = false,
     elapsed = 0,
     charge = -8,
@@ -47,7 +47,6 @@ export function startBoard(engine) {
   let cursor = [-2000, -2000],
     hx = 0,
     hy = 0
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const controls = gestures(
     button,
     (dir) => choose(null, dir),
@@ -119,8 +118,7 @@ export function startBoard(engine) {
       w <= 740
         ? 'linear-gradient(transparent 5%,#000 19%,#000 78%,transparent 94%)'
         : 'linear-gradient(transparent 1%,#000 15%,#000 85%,transparent 99%)'
-    seed = 1808
-    field = particleField(fx, { w, h, x, y, scale, rgb, random })
+    field = particleField(fx, { width: button.clientWidth, dpr, rgb })
     if (still()) {
       cycle.reset()
       indicators()
@@ -138,7 +136,6 @@ export function startBoard(engine) {
         phase = model.phase
       cycle.tick(dt, response.busy)
       if (prev !== model.index || phase !== model.phase) {
-        if (phase === 'enter' && model.phase === 'show') charge = elapsed
         indicators()
       }
     }
@@ -147,68 +144,13 @@ export function startBoard(engine) {
     fx.setTransform(dpr, 0, 0, dpr, 0, 0)
     fx.clearRect(0, 0, w, h)
     fx.translate(x, y)
-    fx.scale(scale, scale)
+    field(elapsed, scope, dt, still())
     const burst = still() ? 10 : elapsed - charge
     const ease = 1 - Math.exp(-dt * 6)
     const tracking = cursor[0] > -1500
     hx += ((tracking ? Math.tanh(cursor[0] / 250) : 0) - hx) * ease
     hy += ((tracking ? Math.tanh(cursor[1] / 145) : 0) - hy) * ease
-    fx.globalCompositeOperation = 'lighter'
     const a = button.clientWidth / scale
-    const z = a * 0.235
-    const grad = fx.createRadialGradient(0, z, 0, 0, z, a * 0.54)
-    grad.addColorStop(0, 'rgba(' + rgb + ',.21)')
-    grad.addColorStop(0.58, 'rgba(' + rgb + ',.046)')
-    grad.addColorStop(1, 'rgba(' + rgb + ',0)')
-    fx.fillStyle = grad
-    fx.fillRect(-a, -a, a * 2, a * 2)
-    // Project a scanning range sensor onto the ground, below the feet.
-    fx.save()
-    fx.translate(0, z)
-    fx.scale(a, a * 0.255)
-    for (let i = 1; i <= 8; i++) {
-      const radius = 0.16 + i * 0.044
-      fx.beginPath()
-      fx.arc(0, 0, radius, 0, Math.PI * 2)
-      fx.lineWidth = 0.0014
-      fx.strokeStyle = 'rgba(' + rgb + ',' + (i === 6 ? 0.34 : 0.13) + ')'
-      fx.stroke()
-    }
-    for (let i = 0; i < 100; i++) {
-      const angle = (2 * Math.PI * i) / 100
-      const radius = i % 5 ? 0.46 : 0.474
-      fx.beginPath()
-      fx.moveTo(0.45 * Math.cos(angle), 0.45 * Math.sin(angle))
-      fx.lineTo(radius * Math.cos(angle), radius * Math.sin(angle))
-      fx.strokeStyle = 'rgba(' + rgb + ',' + (i % 5 ? 0.24 : 0.7) + ')'
-      fx.stroke()
-    }
-    for (let i = 0; i < 2; i++) {
-      const angle = elapsed * 0.85 + i * Math.PI
-      fx.beginPath()
-      fx.arc(0, 0, 0.424, angle, angle + 0.63)
-      fx.lineWidth = 0.003
-      fx.strokeStyle = 'rgba(' + rgb + ',.87)'
-      fx.stroke()
-    }
-    fx.restore()
-    field(elapsed, still() ? [-2000, -2000] : cursor, burst, scope, still() ? 0.2 : dt)
-    fx.globalCompositeOperation = 'source-over'
-    if (response && (response.hold > 0.01 || response.combo > 0)) {
-      fx.save()
-      fx.translate(0, z)
-      fx.scale(a, a * 0.255)
-      for (let i = 0; i < 3; i++) {
-        const p = (elapsed * 0.84 + i / 3) % 1
-        fx.beginPath()
-        fx.arc(0, 0, 0.19 + 0.28 * (response.combo ? p : 1 - p), 0, Math.PI * 2)
-        fx.strokeStyle =
-          'rgba(' + rgb + ',' + Math.sin(p * Math.PI) * 0.82 * Math.max(response.hold, response.combo) + ')'
-        fx.lineWidth = 0.004
-        fx.stroke()
-      }
-      fx.restore()
-    }
     if (robot)
       robot.render(
         elapsed,

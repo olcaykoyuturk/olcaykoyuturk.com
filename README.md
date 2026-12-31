@@ -31,7 +31,7 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
 | `public/particles.js`, `ripple.js` | Giriş ekranının arka planı ve deneyim bölümünün etkileşimli dalgası |
 | `public/site.js`, `tools.js` | Tarayıcı olayları, temalar ve araç ekranları |
-| `public/fleet.js`, `yard.js` | CubeFleet taşıma döngüsü ve izometrik çizim |
+| `public/fleet.js`, `model/fleet.js`, `public/yard.js` | CubeFleet taşıma döngüsü, eklemli 3B araçlar ve WebGL bulunmadığında izometrik çizim |
 | `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
 | `public/style.css`, `fleet.css`, `cv.css` | Ekran temaları, simülasyon ve A4 baskı düzeni |
 | `scripts/` | Derleme, önizleme ve Chrome testleri |
@@ -50,7 +50,7 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - Robotlar tıklamaya, basılı tutup bırakmaya ve art arda üç tıklamaya farklı tepkiler verir. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Sekme veya sahne görünmez olduğunda sahne saati durur.
 - Deneyim başlığının üstündeki dalgayı fareyle şekillendir. Basılı tutunca parçacıklar OK simgesini oluşturur.
 - CubeFleet haritasına tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
-- Her iki yönde yük taşıyan CubeFleet gösteriminde geçiş önceliği değiştirilebilir. Zaman çubuğu simülasyonu durdurup seçilen ana götürür.
+- CubeFleet’te öncelik düğmesi kavşaktan ilk geçecek aracı belirler. Araçlar hareket halindeyse seçim sonraki yöne uygulanır. Zaman çubuğuyla durdurup aynı anda iki farklı önceliği karşılaştırabilirsin.
 - `model/contact.js` ayağın yere değdiği anda halka, tekerin aldığı yola göre lastik izi ve pervane ekseninden hava akımı üretir.
 - Yazılar aynı sekmede açılır. Yayındaki adresler `/blog/kol`, `/blog/uart`, `/blog/adc`, `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. Yazıdaki çizimi zaman çubuğuyla ileri geri sarabilirsin.
 - `/tools` sayfasında `#arm`, `#uart`, `#adc`, `#bits` bağlantılarıyla bir araç seçebilirsin. 3B modeli sürükleyerek ya da ok tuşlarıyla döndür. İngilizce sürümlerin sonuna `-en` gelir. Eski bağlantılar geçerlidir. `#bcd-42` bit editöründeki örneği açar.

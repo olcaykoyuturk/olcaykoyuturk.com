@@ -1,7 +1,7 @@
 // Ground traces live in scene space, so the last footprints and wheel marks
 // stay where they were made while the next robot walks in.
 export function contactEffects(T, scene, renderer, tint, haze) {
-  const capacity = 8800
+  const capacity = 4400
   const vertices = new Float32Array(capacity * 3)
   const rgb = new Float32Array(capacity * 3)
   const geo = new T.BufferGeometry()
@@ -16,6 +16,7 @@ export function contactEffects(T, scene, renderer, tint, haze) {
     vertexColors: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
+    opacity: 0.56,
     toneMapped: false,
     sizeAttenuation: false,
   })
@@ -50,7 +51,7 @@ export function contactEffects(T, scene, renderer, tint, haze) {
       axis.set(0, 1, 0).transformDirection(node.parent.matrixWorld)
       if (axis.y < 0.18) return
       const drop = Math.max(0.1, y - 0.022)
-      for (let i = 0; i < 440; i++) {
+      for (let i = 0; i < 100; i++) {
         const seed = (i * 0.61803399) % 1
         const jitter = ((i * 157) % 97) / 97
         const age = (i * 0.34786 + t * (0.51 + 0.26 * seed)) % 1
@@ -113,14 +114,14 @@ export function contactEffects(T, scene, renderer, tint, haze) {
   return (sources, t, still) => {
     tick++
     n = 0
-    ink.size = Math.max(4, renderer.domElement.clientWidth * 0.012)
+    ink.size = Math.max(3.3, renderer.domElement.clientWidth * 0.0098)
     if (still) stamps.length = 0
     for (const { node, type, dir } of sources) if (!still || type === 'fan') touch(node, type, dir, tick, t)
-    while (stamps.length > 260 || (stamps.length && t - stamps[0].t > 2.8)) stamps.shift()
+    while (stamps.length > 260 || (stamps.length && t - stamps[0].t > 1.52)) stamps.shift()
     for (const p of stamps) {
       const age = t - p.t
       if (p.type === 'wheel') {
-        const glow = 0.82 * (1 - age / 2.8) ** 2
+        const glow = 0.62 * (1 - age / 1.52) ** 2
         for (let k = -5; k <= 5; k++) {
           const d = k * 0.026,
             h = Math.abs(d) * 0.44
@@ -132,7 +133,7 @@ export function contactEffects(T, scene, renderer, tint, haze) {
           )
         }
         if (age < 0.64)
-          for (let i = 0; i < 7; i++) {
+          for (let i = 0; i < 3; i++) {
             const a = i * 2.4 + 17 * p.x
             dot(
               p.x + Math.cos(a) * age * 0.43,
@@ -141,23 +142,15 @@ export function contactEffects(T, scene, renderer, tint, haze) {
               (1 - age / 0.64) * 0.77,
             )
           }
-      } else if (age < 1.14) {
-        const f = age / 1.14
-        for (let ring = 0; ring < 2; ring++) {
-          const a = f - 0.138 * ring
-          if (a < 0) continue
-          const radius = 0.088 + (p.type === 'paw' ? 1.04 : 0.89) * (1 - (1 - a) ** 2)
-          for (let j = 0; j < 146; j++) {
-            const theta = (tau * j) / 146
-            dot(
-              p.x + radius * Math.cos(theta),
-              0.021,
-              p.z + radius * Math.sin(theta),
-              (1 - f) ** 1.65 * (ring ? 0.59 : 1.48),
-            )
-          }
+      } else if (age < 0.77) {
+        const f = age / 0.77
+        const radius = 0.105 + (p.type === 'paw' ? 0.61 : 0.57) * (1 - (1 - f) ** 2)
+        const strength = Math.min(1, f * 9) * (1 - f) ** 1.38
+        for (let j = 0; j < 105; j++) {
+          const theta = (tau * j) / 105
+          dot(p.x + radius * Math.cos(theta), 0.021, p.z + radius * Math.sin(theta), strength)
         }
-        for (let j = 0; j < 32; j++) {
+        for (let j = 0; j < 10; j++) {
           const d = 0.12 + 0.52 * f,
             angle = j * 2.4
           dot(

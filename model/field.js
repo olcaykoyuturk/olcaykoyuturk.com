@@ -1,7 +1,7 @@
 // The simulation writes into the same interleaved span we upload to WebGL.
 // No per-particle objects, per-point WASM calls or texture downloads.
 export function createField(T, scene, renderer, accent, lab) {
-  const count = matchMedia('(max-width: 740px)').matches ? 6600 : 12800
+  const count = matchMedia('(max-width: 740px)').matches ? 1200 : 2304
   const length = count * 12,
     bytes = length * 4
   const ptr = lab.blood_alloc(bytes, 16) >>> 0
@@ -14,9 +14,10 @@ export function createField(T, scene, renderer, accent, lab) {
   const geometry = new T.BufferGeometry()
   const buffer = new T.InterleavedBuffer(data, 12).setUsage(T.DynamicDrawUsage)
   geometry.setAttribute('position', new T.InterleavedBufferAttribute(buffer, 4, 0))
-  const size = { value: 1 }
+  const size = { value: 1 },
+    reveal = { value: 0 }
   const shader = new T.RawShaderMaterial({
-    uniforms: { size, tint: { value: accent } },
+    uniforms: { size, reveal, tint: { value: accent } },
     depthTest: true,
     depthWrite: false,
     transparent: true,
@@ -26,7 +27,7 @@ export function createField(T, scene, renderer, accent, lab) {
     vertexShader: `
       precision highp float;
       attribute vec4 position;
-      uniform float size;
+      uniform float size, reveal;
       varying float energy;
       varying float hot;
       void main(){
@@ -34,7 +35,9 @@ export function createField(T, scene, renderer, accent, lab) {
         gl_Position=vec4(pos,.996,1.);
         gl_PointSize=position.z*size;
         float edge=1.-smoothstep(.80,1.,max(abs(pos.x),abs(pos.y)));
-        energy=position.w*edge;
+        // Keep a faint layer at foot level. The orbit only appears on input.
+        float floorFade = smoothstep(.08,.22,position.y);
+        energy=position.w*edge*(.31*floorFade+.72*reveal);
         hot=smoothstep(1.75,2.98,position.z);
       }`,
     fragmentShader: `
@@ -82,7 +85,9 @@ export function createField(T, scene, renderer, accent, lab) {
         data = new Float32Array(lab.memory.buffer, ptr, length)
         buffer.array = data
       }
-      size.value = Math.max(3.15, renderer.domElement.width / 186)
+      const target = Math.max(r.hold, r.combo * r.beat, shock * 0.45)
+      reveal.value += (target - reveal.value) * (dt > 0 ? 1 - Math.exp(-dt * 8) : 1)
+      size.value = Math.max(2.25, renderer.domElement.width / 237)
       buffer.needsUpdate = true
     },
     dispose() {

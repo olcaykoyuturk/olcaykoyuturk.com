@@ -155,10 +155,10 @@
   aspect-ratio: auto;
   background-color: #091016;
   background-image:
-    radial-gradient(#939ebe22 0.8px, transparent 1px),
-    radial-gradient(ellipse at center, rgba(var(--rgb), 0.08), transparent 70%);
+    radial-gradient(#939ebe14 0.8px, transparent 1px),
+    radial-gradient(ellipse at center, rgba(var(--rgb), 0.055), transparent 70%);
   background-size:
-    17px 17px,
+    21px 21px,
     100% 100%;
   padding: 8px 18px;
   box-shadow: inset 0 0 48px #03060966;
@@ -245,10 +245,32 @@
 }
 .priority {
   white-space: nowrap;
-  padding: 9px 0 9px 6px;
-}
-.priority strong {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #101820;
   color: var(--text);
+  font: inherit;
+}
+.priority:hover {
+  border-color: #41515d;
+}
+.telemetry strong {
+  font-weight: 600;
+}
+.telemetry .unit-A {
+  color: var(--accent);
+}
+.telemetry .unit-B {
+  color: var(--unit-b);
+}
+@media (max-width: 420px) {
+  .priority {
+    padding: 7px 5px;
+  }
+  .telemetry span i {
+    display: none;
+  }
 }
 .transport .run {
   height: 42px;

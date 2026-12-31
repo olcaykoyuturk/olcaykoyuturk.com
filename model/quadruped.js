@@ -1,3 +1,4 @@
+export { createFleetScene } from './fleet.js'
 export { inspector } from './inspector.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'

@@ -232,7 +232,9 @@ export function createYard(canvas) {
     joint(mid, col)
     circle(hand, 8, '#112530', 0.55)
     circle([hand[0], hand[1] - 2], 6, col, 0.5)
-    const tag = [origin[0] - 28, origin[1] - (compact ? 49 : 58)]
+    // Only the puzzle needs a name on each piece. The simulation has a status line.
+    if (!compact) return
+    const tag = [origin[0] - 28, origin[1] - 49]
     circle(tag, 12, '#061218')
     c.strokeStyle = col
     c.lineWidth = 1.6
@@ -242,13 +244,10 @@ export function createYard(canvas) {
   function route(points, col, time) {
     const path = points.map((p) => project(...p))
     c.save()
-    c.shadowColor = col
-    c.shadowBlur = 10
-    stroke(path, col + '78', 4.5)
-    c.shadowBlur = 0
-    c.setLineDash([8, 11])
+    stroke(path, col + '78', 2)
+    c.setLineDash([7, 21])
     c.lineDashOffset = -time * 32
-    stroke(path, col, 2.6)
+    stroke(path, col, 2)
     c.restore()
   }
   function start() {

@@ -73,7 +73,28 @@ for (const order of [0, 1]) {
   for (let tick = 0; tick < 2160; tick++) {
     const {
       vehicles: [a, b],
+      owner,
     } = dispatch(tick / 100, order)
+    for (const r of [a, b]) {
+      if (Math.abs(r.pos - 2) <= 0.92) assert.equal(owner, r.axis, 'Unreserved crossing')
+      if (r.waiting) assert.notEqual(owner, r.axis)
+      // Magnet remains within the combined reach of the two arm segments.
+      assert.ok(Math.hypot(r.reach, 0.052 + (r.lift - 1) / 67) <= 0.986)
+      if (tick > 0) {
+        const prev = dispatch((tick - 1) / 100, order).vehicles[r.axis]
+        const load = (car) =>
+          car.cargo
+            ? [
+                car.pos + car.reach * Math.cos(car.angle - (car.axis * Math.PI) / 2),
+                car.reach * Math.sin(car.angle - (car.axis * Math.PI) / 2),
+                (car.lift - 1) / 67,
+              ]
+            : [car.dock, 0, 0]
+        const before = load(prev)
+        const distance = Math.hypot(...load(r).map((x, i) => x - before[i]))
+        assert.ok(distance < 0.06, 'Cargo jumps on pickup, release or return')
+      }
+    }
     assert.ok(Math.hypot(a.u - b.u, a.v - b.v) > 0.92, 'Both vehicles in the intersection')
     assert.ok(a.cargo === b.cargo || a.done || b.done)
   }
@@ -219,8 +240,17 @@ try {
   await click('.solid')
   await click('.priority')
   assert.match(await text('.telemetry b'), /B geçiyor/)
+  const timeline = page.locator('.transport input')
   await click('.run')
+  await click('.priority')
+  assert.match(await text('.priority'), /Sıradaki A/)
+  assert.match(await text('.telemetry b'), /B geçiyor/)
   await click('.run')
+  await timeline.fill('1030')
+  assert.match(await text('.telemetry b'), /Teslim edildi/)
+  await timeline.fill('1473')
+  assert.match(await text('.telemetry b'), /A geçiyor · B bekliyor/)
+  await snap('return-trip')
   assert.equal(await page.locator('.run').getAttribute('data-playing'), 'false')
   for (const key of ['cubefleet', 'mbus', 'audio']) {
     await click('a[href="#' + key + '"]')
