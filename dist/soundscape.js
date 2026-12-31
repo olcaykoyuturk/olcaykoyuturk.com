@@ -1,17 +1,46 @@
 // All six loops share a clock, so reversing a scene change preserves their tails.
-export function soundscape(button, status, tr) {
+export function soundscape(button, status, tr, wake) {
+  const group = button.parentElement
+  const panel = group.querySelector('#volume-panel')
+  const slider = group.querySelector('#volume')
+  const readout = group.querySelector('#volume-value')
+  const mute = group.querySelector('#volume-mute')
+  mute.append(button.querySelector('svg').cloneNode(true))
+  const key = 'ok.volume'
+  const fallback = Number(slider.defaultValue)
+  let level = fallback
+  try {
+    const stored = localStorage.getItem(key)
+    if (stored !== null && /^\d{1,3}$/.test(stored) && Number(stored) <= 100) level = Number(stored)
+  } catch {}
+  let previous = level || fallback
+  let touch = matchMedia('(pointer: coarse)').matches
   const names = ['eclipse', 'spiral', 'weave', 'aurora', 'tide', 'lotus']
   const levels = [0.67, 0.32, 0.39, 0.24, 0.57, 0.25]
   const streams = []
   const cues = new Set()
   let context, master, effects, ready, timer, alertTimer
-  let enabled = true,
+  let enabled = level > 0,
     weights = [1, 0, 0, 0, 0, 0, 0]
-  function label() {
+  function buttonLabel() {
     const text = enabled ? tr('Sesi kapat', 'Mute sound') : tr('Sesi aç', 'Enable sound')
-    button.setAttribute('aria-label', text)
+    const touchLabel = panel.inert
+      ? slider.getAttribute('aria-label')
+      : tr('Ses ayarını kapat', 'Close volume control')
+    button.setAttribute('aria-label', touch ? touchLabel : text)
     button.setAttribute('aria-pressed', String(enabled))
-    button.title = text
+    mute.setAttribute('aria-label', text)
+  }
+  function label() {
+    buttonLabel()
+    const value = enabled ? level : 0
+    const percent = tr('%' + value, value + '%')
+    slider.valueAsNumber = value
+    slider.setAttribute('aria-valuetext', percent)
+    slider.style.setProperty('--level', value + '%')
+    readout.textContent = percent
+    group.classList.toggle('touch', touch)
+    group.classList.toggle('muted', !enabled)
   }
   function fail() {
     enabled = false
@@ -89,11 +118,15 @@ export function soundscape(button, status, tr) {
       if (enabled && !document.hidden && error.name !== 'NotAllowedError') fail()
     })
   }
-  function volume() {
+  function volume(adjusting = false) {
     clearTimeout(timer)
     const active = enabled && !document.hidden
     if (!context) return
-    master.gain.setTargetAtTime(active ? 0.64 : 0, context.currentTime, active ? 0.16 : 0.025)
+    master.gain.setTargetAtTime(
+      active ? level / 100 : 0,
+      context.currentTime,
+      active && !adjusting ? 0.16 : 0.025,
+    )
     if (active) {
       resume()
       mix(weights)
@@ -104,7 +137,7 @@ export function soundscape(button, status, tr) {
       }, 240)
     }
   }
-  function start() {
+  function start(adjusting = false) {
     status.textContent = ''
     try {
       if (!context) {
@@ -112,7 +145,7 @@ export function soundscape(button, status, tr) {
         master = gain(context.destination)
       }
       label()
-      volume()
+      volume(adjusting)
       if (!ready)
         ready = prepare().catch(() => {
           ready = null
@@ -122,7 +155,25 @@ export function soundscape(button, status, tr) {
       fail()
     }
   }
-  button.onclick = () => {
+  function setLevel(value) {
+    level = value
+    enabled = level > 0
+    try {
+      localStorage.setItem(key, String(level))
+    } catch {}
+    if (enabled && !ready) start(true)
+    else {
+      label()
+      volume(true)
+    }
+  }
+  slider.oninput = () => setLevel(slider.valueAsNumber)
+  slider.onchange = () => {
+    if (level) previous = level
+  }
+  function toggleMute() {
+    // The button only mutes this visit. A saved zero is an explicit slider choice.
+    if (!level) return setLevel(previous)
     enabled = !enabled
     if (enabled) start()
     else {
@@ -130,17 +181,93 @@ export function soundscape(button, status, tr) {
       volume()
     }
   }
+  mute.onclick = toggleMute
+  let closeTimer,
+    dragging = false
+  function close() {
+    clearTimeout(closeTimer)
+    if (panel.inert) return false
+    panel.inert = true
+    button.setAttribute('aria-expanded', 'false')
+    buttonLabel()
+    if (document.activeElement === button && !button.matches(':focus-visible')) button.blur()
+    wake()
+    return true
+  }
+  function show() {
+    clearTimeout(closeTimer)
+    panel.inert = false
+    button.setAttribute('aria-expanded', 'true')
+    buttonLabel()
+    wake()
+  }
+  function mode(e) {
+    const tapped = e.pointerType === 'touch' || e.pointerType === 'pen'
+    if (touch !== tapped) {
+      touch = tapped
+      label()
+    }
+  }
+  group.onpointerenter = (e) => {
+    mode(e)
+    if (!touch) show()
+  }
+  group.onpointerleave = () => {
+    if (!touch && !dragging && !group.querySelector(':focus-visible')) closeTimer = setTimeout(close, 160)
+  }
+  group.onfocusin = (e) => {
+    if (e.target.matches(':focus-visible')) show()
+  }
+  button.onkeydown = (e) => {
+    if (e.key === 'Tab' && !e.shiftKey) show()
+  }
+  group.onfocusout = (e) => {
+    if (!group.contains(e.relatedTarget) && !dragging) close()
+  }
+  slider.onpointerdown = () => {
+    dragging = true
+    show()
+  }
+  function release() {
+    if (!dragging) return
+    dragging = false
+    if (!touch && !group.matches(':hover')) close()
+  }
+  document.addEventListener('pointerup', release)
+  document.addEventListener('pointercancel', release)
+  button.onclick = () => {
+    if (!touch) toggleMute()
+    else if (panel.inert) show()
+    else close()
+  }
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (group.contains(e.target) || !close()) return
+      // Dismissing the touch panel must not spend a shot on the playfield.
+      if (touch && e.target.closest('#sky')) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },
+    true,
+  )
+  window.addEventListener('blur', () => {
+    dragging = false
+    close()
+  })
   function onGesture(event) {
-    if (!button.contains(event.target)) resume()
+    if (touch || !button.contains(event.target)) resume()
   }
   for (const type of ['pointerdown', 'pointerup', 'keydown', 'click'])
     document.addEventListener(type, onGesture, true)
-  document.addEventListener('visibilitychange', volume)
+  document.addEventListener('visibilitychange', () => volume())
   window.addEventListener('pagehide', () => {
     if (context) context.suspend().catch(() => {})
   })
-  window.addEventListener('pageshow', volume)
-  start()
+  window.addEventListener('pageshow', () => volume())
+  if (enabled) start()
+  else label()
   // Offset and length in seconds in the short effects reel.
   function cue(which, rate = 1) {
     if (!enabled || !effects || document.hidden) return
@@ -163,5 +290,12 @@ export function soundscape(button, status, tr) {
       node.disconnect()
     }
   }
-  return { mix, cue }
+  return {
+    mix,
+    cue,
+    close,
+    get open() {
+      return !panel.inert
+    },
+  }
 }

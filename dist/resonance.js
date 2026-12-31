@@ -13,7 +13,7 @@ const response = $('#response'),
   freeze = $('#freeze'),
   start = $('#start'),
   expand = $('#expand')
-const sound = soundscape($('#sound'), $('#sound-status'), tr)
+const sound = soundscape($('#sound'), $('#sound-status'), tr, wake)
 const titles = [
   tr('Tutulma', 'Eclipse'),
   tr('Sarmal', 'Spiral'),
@@ -166,7 +166,7 @@ function wake() {
   body.classList.remove('quiet')
   if (watching)
     quietTimer = setTimeout(() => {
-      if (!paused && !$('.dock :focus-visible')) body.classList.add('quiet')
+      if (!paused && !sound.open && !$('.dock :focus-visible')) body.classList.add('quiet')
     }, 2300)
 }
 function playingControls() {
@@ -502,6 +502,11 @@ window.addEventListener('keydown', (e) => {
     return
   wake()
   if (e.key === 'Escape') {
+    if (sound.close()) {
+      e.preventDefault()
+      sky.focus({ preventScroll: true })
+      return
+    }
     if (game) finish(false)
     else if (watching) watch(false)
     return
@@ -529,7 +534,7 @@ freeze.onclick = () => {
 }
 $('#sound').addEventListener('click', () => {
   wake()
-  if (game) sky.focus({ preventScroll: true })
+  if (game && !sound.open) sky.focus({ preventScroll: true })
 })
 $('#quit').onclick = () => finish(false)
 expand.onclick = fullscreen

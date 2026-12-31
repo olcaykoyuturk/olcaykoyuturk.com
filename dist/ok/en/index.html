@@ -86,9 +86,16 @@
         <span class="hit-tip" hidden>Tap when the rings line up</span>
         <div class="playback">
           <button id="back" hidden aria-label="Return"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
-          <button id="sound" aria-label="Mute sound" aria-pressed="true">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
-          </button>
+          <div class="sound-control">
+            <button id="sound" aria-label="Mute sound" aria-pressed="true" aria-controls="volume-panel" aria-expanded="false">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+            </button>
+            <div id="volume-panel" inert>
+              <button id="volume-mute" aria-label="Mute sound"></button>
+              <input id="volume" aria-label="Volume" type="range" min="0" max="100" step="1" value="64">
+              <span id="volume-value" aria-hidden="true"></span>
+            </div>
+          </div>
           <button id="freeze" aria-label="Pause"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="m6 5 12 7-12 7Z"/></svg></button>
           <button id="quit" hidden aria-label="Exit game"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
           <button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
