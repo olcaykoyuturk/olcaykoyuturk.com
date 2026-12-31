@@ -8,6 +8,11 @@ export async function startLab(txt, copy) {
   let lab
   let mission = false
   const goal = document.createElement('p')
+  const surprise = document.createElement('div')
+  surprise.className = 'secret-word'
+  surprise.hidden = true
+  surprise.innerHTML = '<span></span><i aria-hidden="true"></i>'
+  $('#bits').append(surprise)
   goal.className = 'target-byte'
   goal.hidden = true
   $('#bits').append(goal)
@@ -78,6 +83,14 @@ export async function startLab(txt, copy) {
     $('#bcd-value').value = 'BCD · ' + (decimal < 0 ? txt('Geçersiz basamak', 'Invalid digit') : decimal)
     $('#hex').value = '0x' + value.toString(16).toUpperCase().padStart(4, '0')
     const match = value === 0x4f4b
+    surprise.hidden = ![0xcafe, 0xface].includes(value)
+    if (!surprise.hidden) {
+      const coffee = value === 0xcafe
+      surprise.dataset.art = coffee ? 'coffee' : 'face'
+      surprise.firstElementChild.textContent = coffee
+        ? txt('0xCAFE · Kahve molası', '0xCAFE · Coffee break')
+        : txt('0xFACE · Seni gördüm', '0xFACE · I see you')
+    }
     if (match) window.dispatchEvent(new Event('aurora'))
     goal.hidden = !mission && !match
     if (match) {
@@ -110,6 +123,7 @@ export async function startLab(txt, copy) {
     $('[data-copy-bit]').disabled = !!invalid
     if (!lab) return
     if (invalid) {
+      surprise.hidden = true
       const name = invalid.parentNode.firstChild.textContent
       error.textContent =
         name +

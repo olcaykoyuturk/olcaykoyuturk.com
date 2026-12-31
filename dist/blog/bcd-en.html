@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why can 0x42 mean either 66 or 42? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/bcd-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/bcd">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/bcd-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/bcd.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>M-Bus</span>Olcay Koyutürk</div>
+      <h1>Why can 0x42 mean either 66 or 42?</h1>
+      <p>One of the formats I encountered in the meter readings at Teksan was BCD. As an unsigned integer, the byte 0x42 has a value of 66. As two packed decimal digits, it reads 42.</p>
+<h3>Read the field type first</h3>
+<p>The low four bits of the M-Bus DIF describe the data format. 0001 denotes an eight-bit integer, while 1001 denotes two BCD digits. The byte count alone cannot distinguish them.</p>
+<pre><code>def bcd_pair(byte):
+    hi, lo = byte &gt;&gt; 4, byte &amp; 15
+    if not (0 &lt;= hi &lt;= 9 and lo &lt;= 9):
+        raise ValueError(hex(byte))
+    return 10 * hi + lo</code></pre>
+<h3>An invalid value is different from zero</h3>
+<p>This example accepts just two unsigned decimal digits. A value such as 0xFA needs separate handling for special codes or errors. Saving it as a zero would create a false drop on a consumption chart.</p>
+<a class="read" href="/en.html#bcd-42">Try 0x42 in the bit editor<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/fft-en.html">
+      <span>Next post</span>
+      <strong>A spectrogram that refreshes every 50 ms</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

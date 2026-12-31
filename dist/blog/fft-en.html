@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A spectrogram that refreshes every 50 ms — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/fft-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/fft">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/fft-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/fft.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>FFT</span>Olcay Koyutürk</div>
+      <h1>A spectrogram that refreshes every 50 ms</h1>
+      <p>At Netax I refreshed the analyser plots every 50 ms. At 44.1 kHz the microphone produces 2,205 new samples in that interval. What if we only analyse those samples on each refresh?</p>
+<h3>Window duration</h3>
+<p>For a 2,205-sample FFT, the centres of adjacent frequency bins are 20 Hz apart. Taking the last 4,410 samples from a rolling buffer gives a 100 ms window and 10 Hz spacing. The display can still refresh every 50 ms.</p>
+<pre><code>n = 4410
+frame = samples[-n:] * np.hanning(n)
+spectrum = np.abs(np.fft.rfft(frame))
+hz = np.fft.rfftfreq(n, d=1/44100)</code></pre>
+<p>Consecutive windows here share half their samples. A Hann window reduces the weight of samples near the edges. Bin spacing and the ability to distinguish two neighbouring tones are different quantities. The window shape matters too.</p>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/kavsak-en.html">
+      <span>Next post</span>
+      <strong>When two robots reach the same junction</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

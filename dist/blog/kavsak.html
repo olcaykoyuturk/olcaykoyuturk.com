@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İki robot aynı kavşağa gelirse — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/kavsak">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/kavsak">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/kavsak-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/kavsak-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>Robotik</span>Olcay Koyutürk</div>
+      <h1>İki robot aynı kavşağa gelirse</h1>
+      <p>CubeFleet’te A* ile iki robotun da hedefine giden bir yol bulabiliyorum. Peki iki rota aynı kavşaktan geçiyorsa önce hangi araç ilerlemeli?</p>
+<h3>Haritada üç düğüm</h3>
+<pre>A → X → B
+    ↑
+    C</pre>
+<p>A’dan gelen araç B’ye gidecek. C’den gelen araç da X’e dönmek istiyor. İkisi de aynı anda X’in boş olduğunu okuyabilir. Bu yüzden kontrol paneli, izin vermeden önce kavşağı tek bir araca ayırmalı.</p>
+<h3>İzin ne zaman geri alınır?</h3>
+<p>Önce A’ya izin verdiğimizi varsayalım. A’nın X’teki RFID kartını okuması, kavşağa ulaştığını söyler. Arka tekerlerin de kavşağı geçtiğini söylemez. Rezervasyonu bu anda kaldırırsak C’yi çok erken serbest bırakabiliriz.</p>
+<p>Basit bir testte A’yı tam X üzerinde durdurun. C beklemeye devam etmeli. Sonra A’nın çıkışını doğrulayıp C’ye izin verin. Çıkış bilgisi kaybolursa zaman aşımını kavşak boşaldı diye yorumlamak tehlikeli olur.</p>
+<p>CubeFleet’te bekleme, yol verme ve yeniden rota hesaplama seçeneklerini birlikte kullandım. İki araç karşılıklı olarak birbirinin bulunduğu düğümü istiyorsa, bekleme tek başına çözüm sağlamıyor.</p>
+<a class="read" href="https://github.com/olcaykoyuturk/CubeFleet">CubeFleet / GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/bcd.html">
+      <span>Sıradaki yazı</span>
+      <strong>0x42 neden bazen 66, bazen 42?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

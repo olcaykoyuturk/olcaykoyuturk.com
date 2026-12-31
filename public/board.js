@@ -1,7 +1,8 @@
 import { particleField } from './particles.js'
 import { carousel } from './carousel.js'
 
-export function startBoard(onUnlock) {
+import { gestures } from './gestures.js'
+export function startBoard(engine) {
   const root = document.documentElement
   const home = document.querySelector('#home')
   const stage = home.querySelector('.stage')
@@ -15,28 +16,46 @@ export function startBoard(onUnlock) {
   const en = root.lang === 'en'
   const cycle = carousel()
   const model = cycle.state
-  let press = null,
-    dragged = false
-  let signal = -10
+  const posters = ['robot', 'humanoid', 'rover', 'drone'].map((name) => {
+    const layer = document.createElement('span')
+    layer.className = 'poster'
+    layer.style.backgroundImage = 'url(' + name + '.webp)'
+    layer.hidden = true
+    button.prepend(layer)
+    return layer
+  })
+  function showPosters() {
+    posters.forEach((layer, i) => {
+      const active = i === model.index
+      layer.hidden = !active && i !== model.departing?.index
+      if (layer.hidden) return
+      const path = active ? model.motion : model.departing.motion
+      layer.style.transform =
+        'translate(' + ((path?.travel ?? 0) / 4.48) * 100 + '%, ' + -18 * (path?.lift ?? 0) + '%)'
+    })
+    button.classList.add('illustrated')
+  }
   const scopeButton = home.querySelector('#scope')
   const fx = current.getContext('2d')
   const still = () => root.dataset.motion === 'off'
-  let w, h, x, y, scale, dpr, rgb, field, robot, seed, frameId, wait
+  let w, h, x, y, scale, dpr, rgb, field, robot, seed, frameId
   let scope = false,
     elapsed = 0,
     charge = -8,
     live = false,
-    last = 0,
-    taps = 0
+    last = 0
   let cursor = [-2000, -2000],
     hx = 0,
     hy = 0
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  function resetTaps() {
-    clearTimeout(wait)
-    taps = 0
-    delete button.dataset.taps
-  }
+  const controls = gestures(
+    button,
+    (dir) => choose(null, dir),
+    () => {
+      charge = elapsed
+      model.progress = model.age = 0
+    },
+  )
   function indicators() {
     units.forEach((unit, i) => {
       unit.setAttribute('aria-pressed', i === model.index)
@@ -57,7 +76,7 @@ export function startBoard(onUnlock) {
     for (const b of picker.querySelectorAll('button')) b.title = b.getAttribute('aria-label')
   }
   function choose(unit, direction) {
-    resetTaps()
+    controls.clearLights()
     if (direction) cycle.step(direction)
     else if (model.index === unit && model.phase === 'show' && model.destination === unit) {
       cycle.react()
@@ -80,28 +99,8 @@ export function startBoard(onUnlock) {
     e.preventDefault()
     if (!e.repeat) choose(null, e.key === 'ArrowRight' ? 1 : -1)
   })
-  button.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0) return
-    dragged = false
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY }
-    button.setPointerCapture(e.pointerId)
-  })
-  button.addEventListener('pointerup', (e) => {
-    if (e.pointerId !== press?.id) return
-    const dx = e.clientX - press.x,
-      dy = e.clientY - press.y
-    press = null
-    dragged = Math.hypot(dx, dy) > 12
-    if (Math.abs(dx) > 39 && Math.abs(dx) > 1.25 * Math.abs(dy)) choose(null, dx < 0 ? 1 : -1)
-  })
-  button.addEventListener('lostpointercapture', () => {
-    press = null
-  })
   button.addEventListener('pointermove', () => cycle.delay(0.65))
   picker.addEventListener('pointerdown', () => cycle.delay(0.7))
-  window.addEventListener('blur', () => {
-    press = null
-  })
   indicators()
   function compose() {
     const box = current.getBoundingClientRect()
@@ -133,17 +132,17 @@ export function startBoard(onUnlock) {
   }
   function paint(dt) {
     if (!field) return
+    const response = still() ? null : controls.sample(dt, model.phase === 'show')
     if (!still()) {
       const prev = model.index,
         phase = model.phase
-      cycle.tick(dt, !!press)
+      cycle.tick(dt, response.busy)
       if (prev !== model.index || phase !== model.phase) {
-        if (model.phase === 'enter') charge = elapsed
+        if (phase === 'enter' && model.phase === 'show') charge = elapsed
         indicators()
       }
     }
     if (stage.dataset.phase !== model.phase) stage.dataset.phase = model.phase
-    if (button.style.opacity !== String(model.opacity)) button.style.opacity = model.opacity
     meter.style.strokeDashoffset = 1 - model.progress
     fx.setTransform(dpr, 0, 0, dpr, 0, 0)
     fx.clearRect(0, 0, w, h)
@@ -195,26 +194,48 @@ export function startBoard(onUnlock) {
     fx.restore()
     field(elapsed, still() ? [-2000, -2000] : cursor, burst, scope, still() ? 0.2 : dt)
     fx.globalCompositeOperation = 'source-over'
-    // A quick sensor nod acknowledges taps even during an existing movement.
-    const nod = Math.sin(Math.min(1, (elapsed - signal) / 0.7) * Math.PI) ** 2
+    if (response && (response.hold > 0.01 || response.combo > 0)) {
+      fx.save()
+      fx.translate(0, z)
+      fx.scale(a, a * 0.255)
+      for (let i = 0; i < 3; i++) {
+        const p = (elapsed * 0.84 + i / 3) % 1
+        fx.beginPath()
+        fx.arc(0, 0, 0.19 + 0.28 * (response.combo ? p : 1 - p), 0, Math.PI * 2)
+        fx.strokeStyle =
+          'rgba(' + rgb + ',' + Math.sin(p * Math.PI) * 0.82 * Math.max(response.hold, response.combo) + ')'
+        fx.lineWidth = 0.004
+        fx.stroke()
+      }
+      fx.restore()
+    }
     if (robot)
       robot.render(
         elapsed,
         still() ? 0 : hx,
-        still() ? 0 : hy + 0.77 * nod,
+        still() ? 0 : hy,
         model.action,
         still(),
         model.index,
-        model.travel,
-        model.exit,
+        model.motion,
+        model.departing,
+        model.arrived,
+        response,
+        {
+          dt,
+          px: still() ? -5 : cursor[0] / a,
+          py: still() ? -5 : cursor[1] / a,
+          shock: Math.max(0, 1 - burst / 0.88),
+        },
       )
-    else button.style.translate = model.travel * 20 + '% 0'
+    else showPosters()
   }
   function play() {
     cancelAnimationFrame(frameId)
     if (!live || document.hidden || still() || document.querySelector('dialog[open]')) return
     frameId = requestAnimationFrame((now) => {
-      if (now - last >= 1000 / 38) {
+      const fps = model.phase === 'show' ? 38 : 65
+      if (now - last >= 1000 / fps) {
         const dt = Math.min(0.065, (now - last) / 1000)
         elapsed += dt
         last = now
@@ -234,21 +255,6 @@ export function startBoard(onUnlock) {
     cursor = [(e.clientX - box.left - x) / scale, (e.clientY - box.top - y) / scale]
   })
   home.addEventListener('pointerleave', () => (cursor = [-2000, -2000]))
-  button.onclick = (event) => {
-    if (event.detail && dragged) return
-    cycle.react()
-    signal = elapsed
-    charge = elapsed
-    clearTimeout(wait)
-    button.dataset.taps = ++taps
-    button.querySelectorAll('i').forEach((el, i) => el.classList.toggle('lit', i < taps))
-    if (taps === 3) {
-      resetTaps()
-      onUnlock()
-      return
-    }
-    wait = setTimeout(resetTaps, 1650)
-  }
   new ResizeObserver(compose).observe(stage)
   new IntersectionObserver(([entry]) => {
     live = entry.isIntersecting
@@ -258,8 +264,10 @@ export function startBoard(onUnlock) {
   document.addEventListener('close', play, true)
   window.addEventListener('settings', compose)
   function fallback() {
+    robot?.disposeField()
     robot = null
     button.classList.remove('ready')
+    showPosters()
     for (const name of ['robot', 'humanoid', 'rover', 'drone']) new Image().src = name + '.webp'
   }
   canvas.addEventListener('webglcontextlost', (e) => {
@@ -271,9 +279,17 @@ export function startBoard(onUnlock) {
       .then(({ buildRobot }) => {
         robot = buildRobot(canvas, getComputedStyle(root).getPropertyValue('--accent').trim())
         if (robot) {
-          button.style.translate = ''
           compose()
           button.classList.add('ready')
+          posters.forEach((el) => (el.hidden = true))
+          const ready = robot
+          engine
+            .then((lab) => {
+              if (!lab || robot !== ready) return
+              robot.connectField(lab)
+              paint(0)
+            })
+            .catch((err) => console.warn('Particle layer unavailable', err))
         } else fallback()
       })
       .catch((e) => {

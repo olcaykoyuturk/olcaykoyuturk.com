@@ -49,7 +49,8 @@ try {
   closeSync(output)
 }
 const parts = readFileSync('output/pages.html', 'utf8').split('\n<!--PAGE-->\n')
-assert.equal(parts.length, 5)
+assert.equal(parts.length, 11)
+mkdirSync('dist/blog', { recursive: true })
 cpSync('public', target, { recursive: true })
 await build({
   entryPoints: ['model/quadruped.js'],
@@ -79,10 +80,16 @@ const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || '
 try {
   const page = await browser.newPage()
   for (const [i, locale] of ['TR', 'EN'].entries()) {
-    const html = parts[2 * i]
+    const html = parts[5 * i]
     const file = 'dist/' + (i ? 'en' : 'index') + '.html'
     writeFileSync(file, html)
-    writeFileSync('output/cv.html', parts[2 * i + 1].replace('href="cv.css"', 'href="../dist/cv.css"'))
+    for (const [p, slug] of ['kavsak', 'bcd', 'fft'].entries()) {
+      const post = parts[5 * i + 2 + p]
+      const filename = slug + (i ? '-en' : '')
+      assert.ok(post.includes('rel="canonical" href="https://olcaykoyuturk.com/blog/' + filename + '"'))
+      writeFileSync('dist/blog/' + filename + '.html', post)
+    }
+    writeFileSync('output/cv.html', parts[5 * i + 1].replace('href="cv.css"', 'href="../dist/cv.css"'))
     await page.goto(pathToFileURL(resolve('output/cv.html')).href)
     await page.evaluate(() => document.fonts.ready)
     const pdf = await page.pdf({

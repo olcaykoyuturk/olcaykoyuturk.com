@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { humanoid, rover, drone, pulse } from './vehicles.js'
+import { createField } from './field.js'
 
 const pi = Math.PI
 const V = (...coords) => new T.Vector3(...coords)
@@ -222,7 +223,7 @@ export function buildRobot(canvas, accent) {
   painter.fill(new Path2D(document.querySelector('.mark path').getAttribute('d')), 'evenodd')
   const badge = new T.CanvasTexture(mark)
   badge.anisotropy = 4
-  part(
+  const emblem = part(
     frame,
     new T.PlaneGeometry(0.397, 0.209),
     new T.MeshBasicMaterial({ map: badge, alphaTest: 0.45, color: 0xe6f1f5 }),
@@ -230,6 +231,10 @@ export function buildRobot(canvas, accent) {
     0.01,
     0.526,
   )
+  const reverse = emblem.clone()
+  reverse.position.z = -0.526
+  reverse.rotation.y = pi
+  frame.add(reverse)
   for (let i = 0; i < 3; i++)
     box(frame, i === 0 ? light : ti, -0.463 - i * 0.032, 0, 0.524, 0.013, 0.083, 0.008)
   // Low-profile rotating range finder.
@@ -374,32 +379,47 @@ export function buildRobot(canvas, accent) {
     group.position.copy(a)
     group.quaternion.setFromUnitVectors(down, b.clone().sub(a).normalize())
   }
-  function trot(t, hx, hy, tap, exit) {
-    const bow = pulse(tap, 1.62, 3.58)
-    const walk = Math.max(pulse(tap, 0, 1.65, 0.25), exit)
+  function trot(t, hx, hy, tap, path, arrived, r) {
+    const mix = path?.mix ?? 0
+    const bow = pulse(tap, 1.62, 3.58) * (1 - mix)
+    const walk = pulse(tap, 0, 1.65, 0.25) * (1 - mix)
     const gait = tap * 8.6
     const sway = Math.sin(t * 0.94)
+    const bob = path ? mix * Math.sin(path.phase) ** 2 : 0
+    const jump = 0.26 * r.jump + 0.215 * r.hop
     body.position.set(
       -0.035 * bow + 0.024 * sway + 0.045 * walk * Math.sin(gait),
-      1.565 + 0.029 * Math.sin(2.43 * t) - 0.16 * bow - 0.055 * walk * Math.cos(gait * 2),
-      0.022 * Math.sin(t * 1.17),
+      1.565 + 0.029 * Math.sin(2.43 * t) - 0.16 * bow - 0.055 * walk * Math.cos(gait * 2) - 0.095 * bob,
+      0.022 * Math.sin(t * 1.17) + 0.037 * (path?.weight ?? 0),
     )
     body.rotation.set(0.019 * sway, -hx * 0.061, 0.025 * Math.cos(t * 1.55) + 0.085 * bow - 0.025 * hy)
+    body.rotation.z += mix * 0.052 + 0.027 * (path?.swing ?? 0)
+    body.position.y += jump - 0.315 * r.hold - 0.078 * r.tap - 0.093 * r.combo
+    body.rotation.z += 0.115 * r.tap + 0.16 * r.hold - 0.13 * r.hop
+    body.rotation.x += 0.08 * r.combo * r.beat
     head.rotation.order = 'YXZ'
-    head.rotation.y = 0.18 + 0.091 * Math.sin(t * 1.32) + hx * 0.154
+    head.rotation.y =
+      (0.18 + 0.091 * Math.sin(t * 1.32) + hx * 0.154) * (1 - mix) + 0.062 * (path?.weight ?? 0)
     head.rotation.z = 0.02 + 0.038 * Math.sin(t * 1.56) + hy * 0.14 + 0.12 * bow
     head.rotation.x = -0.035 * sway - 0.24 * bow
+    head.rotation.x += 0.387 * r.tap * r.side + 0.25 * r.combo * r.beat
+    head.rotation.y += 0.227 * r.tap * r.side
+    head.rotation.z -= 0.32 * r.hold
     tower.rotation.y = t * 2.7
-    body.updateMatrixWorld()
+    // Work entirely in the chassis rig's coordinates. The scene transform
+    // applies the turn and translation once to the whole articulated robot.
+    body.updateMatrix()
     for (const leg of legs) {
-      const hip = body.localToWorld(V(leg.hipX, 0, leg.hipZ))
+      const hip = V(leg.hipX, 0, leg.hipZ).applyMatrix4(body.matrix)
       const wave = leg.front && leg.s === 1 ? bow : 0
       const side = leg.front ? leg.s : -leg.s
       const step = walk * Math.max(0, side * Math.sin(gait))
+      const contact = path?.plant(side, leg.footX, leg.footZ)
+      const lift = contact?.lift ?? 0
       const toe = V(
-        leg.footX - 0.31 * wave + 0.22 * walk * side * Math.cos(gait),
-        0.134 + 0.38 * wave + 0.18 * step,
-        leg.footZ,
+        (contact?.x ?? leg.footX) - 0.31 * wave + 0.22 * walk * side * Math.cos(gait),
+        0.134 + 0.38 * wave + 0.18 * step + 0.238 * lift + jump * 1.52,
+        contact?.z ?? leg.footZ,
       )
       const d = toe.clone().sub(hip),
         len = d.length()
@@ -415,9 +435,11 @@ export function buildRobot(canvas, accent) {
       link(leg.upper, hip, knee)
       link(leg.lower, knee, toe)
       leg.ankle.position.copy(toe)
-      leg.ankle.rotation.z = -0.42 * wave + step * 0.2
+      leg.ankle.rotation.y = contact?.twist ?? 0
+      leg.ankle.rotation.z = -0.42 * wave + step * 0.2 + 0.44 * (contact?.roll ?? 0)
       leg.shadow.position.x = toe.x
-      leg.shadow.material.opacity = 1 - wave * 0.78 - step * 0.65
+      leg.shadow.position.z = toe.z
+      leg.shadow.material.opacity = Math.max(0.12, 1 - wave * 0.78 - step * 0.65 - lift * 0.77 - jump * 3.2)
     }
   }
   const kit = {
@@ -446,28 +468,69 @@ export function buildRobot(canvas, accent) {
     white,
     red,
   }
-  const models = [{ root: dog, move: trot }]
+  function rig(root, move, pivot) {
+    const base = group(scene)
+    base.add(root)
+    root.position.x = -pivot
+    return { base, move, pivot }
+  }
+  const models = [rig(dog, trot, 0)]
   const builders = [null, humanoid, rover, drone]
-  const origin = camera.position.clone()
   const right = V(1, 0, 0).applyQuaternion(camera.quaternion)
-  function render(time, hx, hy, tap, still, index = 0, travel = 0, exit = 0) {
+  const neutral = { tap: 0, side: 1, hold: 0, jump: 0, combo: 0, spin: 0, beat: 0, hop: 0 }
+  function pose(index, t, hx, hy, tap, path, arrived, r = neutral) {
     if (!models[index]) {
-      const root = group(scene)
-      models[index] = { root, move: builders[index](kit, root) }
+      const carrier = group(scene)
+      const root = group(carrier)
+      models[index] = rig(carrier, builders[index](kit, root), 0.18)
       templates.clear()
     }
-    models.forEach((model, i) => (model.root.visible = i === index))
-    // Keep the nearest paws and rotor tips inside the frame during the pan.
-    const zoom = 1 / (1 + 0.31 * Math.abs(travel))
-    if (camera.zoom !== zoom) {
-      camera.zoom = zoom
-      camera.updateProjectionMatrix()
-    }
-    const stride = index === 0 && !still ? 0.23 * pulse(tap, 0, 1.67) : 0
-    camera.position.copy(origin).addScaledVector(right, -travel + stride)
-    models[index].move(still ? 0 : time, hx, hy, still ? 10 : tap, exit, travel)
+    const { base, pivot, move } = models[index]
+    const attention = 1 - (path?.mix ?? 0)
+    const stride = index === 0 ? 0.23 * pulse(tap, 0, 1.67) * attention : 0
+    base.visible = true
+    base.position.set(pivot, 0, 0).addScaledVector(right, (path?.travel ?? 0) - stride)
+    base.rotation.y = (path?.yaw ?? 0) + (index === 2 ? 2 * pi * r.spin : 0)
+    move(t, hx * attention, hy * attention, tap, path, arrived, r)
+  }
+  let cloud = null
+  function connectField(lab) {
+    cloud = createField(T, scene, renderer, light.color, lab)
+  }
+  function disposeField() {
+    cloud?.dispose()
+    cloud = null
+  }
+  function render(
+    time,
+    hx,
+    hy,
+    tap,
+    still,
+    index = 0,
+    path = null,
+    departing = null,
+    arrived = false,
+    response = null,
+    frame = null,
+  ) {
+    models.forEach((model) => (model.base.visible = false))
+    if (departing) pose(departing.index, time, 0, 0, 10, departing.motion, true)
+    pose(index, still ? 0 : time, hx, hy, still ? 10 : tap, path, arrived, response ?? neutral)
+    if (frame)
+      cloud?.draw(
+        time,
+        frame.dt,
+        index,
+        path,
+        departing,
+        response ?? neutral,
+        frame.px,
+        frame.py,
+        frame.shock,
+      )
     renderer.render(scene, camera)
   }
   resize()
-  return { render, resize, color }
+  return { render, resize, color, connectField, disposeField }
 }

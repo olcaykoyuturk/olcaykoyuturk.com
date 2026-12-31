@@ -56,7 +56,10 @@ export function drawFleet(frame, txt) {
       <span><i></i><b></b></span>
       <button type="button" class="priority" title="${txt('Geçiş önceliğini değiştir', 'Swap crossing priority')}">${txt('Öncelik', 'Priority')} <strong>A</strong> ⇄</button>
     </div>
-    <canvas class="sim" role="img" aria-label="${txt('İki robot sırayla kavşağı geçerek küpleri karşı istasyona taşıyor.', 'Two robots take turns at the junction and transfer cubes to the opposite dock.')}"></canvas>
+    <button class="fleet-map" aria-label="${txt('CubeFleet Mini oyununu aç','Play CubeFleet Mini')}" aria-haspopup="dialog">
+      <canvas class="sim" aria-hidden="true"></canvas>
+      <span class="mini-cue"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>${txt('Oyna','Play')}</span></span>
+    </button>
     <div class="transport">
       <button class="run" type="button"></button>
       <input type="range" aria-label="${txt('Simülasyon zamanı', 'Simulation time')}" min="0" max="2159" value="0">

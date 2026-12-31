@@ -158,32 +158,74 @@ export function humanoid(kit, root) {
     root.add(shadow)
     return { s, shoulder, elbow, hand, thigh, knee, foot, shadow }
   })
-  return (t, x, y, a, exit) => {
-    const wave = pulse(a, 1.32, 3.98, 0.62)
-    const stride = Math.max(exit, pulse(a, 0, 1.37, 0.29))
+  const floor = new kit.T.Quaternion(),
+    axis = new kit.T.Vector3(0, 1, 0)
+  const acos = (v) => Math.acos(Math.max(-1, Math.min(1, v)))
+  return (t, x, y, a, path, arrived, r) => {
+    const mix = path?.mix ?? 0
+    const wave = pulse(a, 1.32, 3.98, 0.62) * (1 - mix)
+    const stride = pulse(a, 0, 1.37, 0.29) * (1 - mix)
     const phase = a * 6.6
     const tilt = Math.sin(t * 1.63)
-    hips.position.y = 1.246 + 0.012 * tilt - 0.047 * stride * Math.cos(phase * 2)
-    torso.rotation.y = 0.065 * tilt + wave * 0.25 + 0.12 * stride * Math.sin(phase)
-    torso.rotation.z = wave * 0.049 + 0.044 * stride * Math.cos(phase)
-    head.rotation.set(0.16 * y - 0.069 * wave, 0.26 + 0.32 * x + 0.088 * tilt - wave * 0.18, 0.116 * wave)
+    const weight = path?.weight ?? 0,
+      swing = path?.swing ?? 0
+    hips.position.x = -0.058 * weight
+    hips.position.y = 1.243 + 0.009 * tilt - 0.048 * stride - 0.022 * mix - 0.058 * swing * swing
+    torso.rotation.x = 0.083 * mix
+    torso.rotation.y = 0.065 * tilt + wave * 0.25 + 0.12 * stride * Math.sin(phase) + 0.164 * swing
+    torso.rotation.z = wave * 0.049 + 0.044 * stride * Math.cos(phase) + 0.048 * weight
+    head.rotation.set(
+      0.16 * y - 0.069 * wave - 0.074 * mix,
+      (0.26 + 0.32 * x + 0.088 * tilt - wave * 0.18) * (1 - mix) - 0.092 * swing,
+      0.116 * wave,
+    )
+    const dance = r.beat * r.combo
+    const jump = 0.11 * r.jump
+    hips.position.x += 0.092 * dance
+    hips.position.y += jump - 0.307 * r.hold - 0.093 * r.combo * (1 + r.beat ** 2)
+    torso.rotation.x += 0.25 * r.hold + 0.115 * r.tap
+    torso.rotation.z += 0.195 * dance
+    torso.rotation.y += 0.236 * dance
+    head.rotation.x += 0.34 * r.tap - 0.21 * r.hold
+    head.rotation.z -= 0.18 * dance
     for (const { s, shoulder, elbow, hand, thigh, knee, foot, shadow } of limbs) {
-      const step = s * Math.sin(phase) * stride,
-        lift = Math.max(0, s * Math.cos(phase)) * stride
+      const contact = path?.plant(s, s * 0.326, 0.012)
+      const lift = (contact?.lift ?? 0) + Math.max(0, s * Math.cos(phase)) * stride
+      const fx = contact?.x ?? s * 0.326
+      const fz = (contact?.z ?? 0.012) + s * Math.sin(phase) * stride * 0.318
+      const step = (fz - 0.012) / 0.34
       const salute = s === 1 ? wave : 0
-      thigh.rotation.x = -0.179 - 0.314 * step - 0.36 * lift
-      thigh.rotation.z = s * 0.103
-      knee.rotation.x = 0.34 + 0.56 * lift
-      foot.rotation.x = -thigh.rotation.x - knee.rotation.x
-      foot.rotation.z = -s * 0.103
-      shadow.position.z = 0.36 * step
-      shadow.material.opacity = 0.9 - lift * 0.68
+      // Solve hip roll, hip pitch and knee against the fixed ankle. Cancel
+      // both joint rotations at the sole so the support foot stays flat.
+      const dx = fx - hips.position.x - s * 0.214,
+        drop = hips.position.y - 0.159 - 0.167 * lift - jump * 1.69
+      const sagittal = Math.hypot(dx, drop),
+        len = Math.hypot(sagittal, fz)
+      const upper = 0.561,
+        lower = 0.553
+      const hip = -Math.atan2(fz, sagittal) - acos((upper ** 2 + len ** 2 - lower ** 2) / (2 * upper * len))
+      thigh.rotation.set(hip, 0, Math.atan2(dx, drop), 'ZXY')
+      knee.rotation.x = acos((len ** 2 - upper ** 2 - lower ** 2) / (2 * upper * lower))
+      floor.setFromAxisAngle(axis, contact?.twist ?? 0)
+      foot.quaternion.copy(thigh.quaternion).multiply(knee.quaternion).invert().multiply(floor)
+      foot.rotateX(0.39 * (contact?.roll ?? 0))
+      shadow.position.x = fx
+      shadow.position.z = fz
+      shadow.material.opacity = 0.9 - lift * 0.68 - jump * 4
       shoulder.rotation.z = s * (0.148 + 0.032 * tilt + salute * 0.79)
-      shoulder.rotation.x = 0.129 + 0.38 * step - salute * 0.36
+      shoulder.rotation.x = 0.129 + 0.49 * step - salute * 0.36
       elbow.rotation.x = -0.348 - 0.19 * lift
       elbow.rotation.z = salute * (1.97 + 0.244 * Math.sin(a * 9))
       hand.rotation.z = salute * (0.24 * Math.sin(a * 9 - 0.5) - 0.094)
       hand.rotation.y = s * (1 - salute) * 0.93
+      const greet = s === -1 ? r.tap : 0
+      shoulder.rotation.z +=
+        s *
+        (0.47 * r.hold + 0.77 * r.jump + r.combo * (0.78 + s * 0.53 * r.beat) + 0.66 * greet) *
+        (1 - salute)
+      shoulder.rotation.x += r.hold * 0.49 - 0.57 * greet
+      elbow.rotation.x -= 1.76 * greet + 0.54 * r.hold + 0.81 * r.combo
+      elbow.rotation.z += s * (greet * 0.58 + 0.83 * r.combo) * (1 - salute)
     }
   }
 }
@@ -310,18 +352,27 @@ export function rover(kit, root) {
       wheels.push(wheel)
     }
   }
-  return (t, x, y, a, exit, travel) => {
-    const brake = pulse(a, 0.89, 1.64)
-    const scan = pulse(a, 1.18, 3.85, 0.53)
-    const turn = Math.max(0, 1 - a / 1.26) ** 2
-    hull.rotation.z = 0.066 * brake - 0.03 * exit
-    hull.position.y = 0.867 - 0.036 * brake + 0.013 * turn * Math.sin(a * 21)
-    const advance = 0.38 * pulse(a, 0, 2.48)
+  return (t, x, y, a, path, arrived, r) => {
+    const mix = path?.mix ?? 0
+    const brake = arrived ? 0 : pulse(a, 0.89, 1.64) * (1 - mix)
+    const scan = pulse(a, 1.18, 3.85, 0.53) * (1 - mix)
+    const turn = Math.abs(path?.pitch ?? 0)
+    hull.rotation.z = 0.066 * brake + 0.053 * (path?.pitch ?? 0)
+    hull.position.y = 0.867 - 0.036 * brake + 0.011 * turn * Math.sin(t * 21)
+    const advance = arrived ? 0 : 0.38 * pulse(a, 0, 2.48) * (1 - mix)
     root.position.x = 0.18 - advance
-    for (const tire of wheels) tire.rotation.z = (advance - travel) / 0.437
+    // Differential steering gives the inner and outer wheels different arcs.
+    for (const tire of wheels)
+      tire.rotation.z =
+        (advance + (path?.roll ?? 0) - tire.position.z * (path?.yaw ?? 0)) / tire.position.y -
+        Math.sign(tire.position.z) * 4 * pi * r.spin
     turret.rotation.y =
-      0.315 + 0.37 * x + 0.126 * Math.sin(t * 1.49) + scan * Math.sin((a - 1.26) * 3.13) * 0.942
+      (0.315 + 0.37 * x + 0.126 * Math.sin(t * 1.49)) * (1 - mix) + scan * Math.sin((a - 1.26) * 3.13) * 0.942
     scanner.rotation.z = y * 0.236 + 0.05 * Math.sin(t * 2.16) + 0.134 * brake
+    turret.rotation.y += 0.87 * r.tap * r.side + 1.38 * r.hold * Math.sin(t * 4) - 0.61 * r.combo
+    scanner.rotation.z += 0.24 * r.tap - 0.38 * r.hold + 0.31 * r.jump
+    hull.position.y -= 0.067 * r.hold - 0.043 * r.jump
+    hull.rotation.z += 0.052 * r.jump
   }
 }
 
@@ -413,20 +464,28 @@ export function drone(kit, root) {
   optics(kit, group(pivot, -0.206, 0, 0), 0.165)
   const shade = ground(0, 0.54, 0, 0, 3.46, 2.53, 0.011)
   root.add(shade)
-  return (t, x, y, a, exit) => {
-    const rise = pulse(a, 0, 2.16, 0.72)
-    const bank = pulse(a, 0.75, 3.74, 0.54) * Math.sin((a - 0.78) * 2.6)
+  return (t, x, y, a, path, arrived, r) => {
+    const flight = path?.lift ?? 0,
+      lean = path?.bank ?? 0
+    const rise = pulse(a, 0, 2.16, 0.72) * (1 - (path?.mix ?? 0))
+    const bank = pulse(a, 0.75, 3.74, 0.54) * Math.sin((a - 0.78) * 2.6) * (1 - (path?.mix ?? 0))
     const hover = Math.sin(t * 2.49)
-    air.position.y = 1.243 + 0.095 * hover + rise * 0.307 + 0.28 * exit
-    air.position.z = 0.321 * bank
+    air.position.y = 1.243 + 0.095 * hover + rise * 0.307 + 0.69 * flight
+    air.position.z = 0.321 * bank - 0.25 * flight
     air.rotation.set(
-      0.047 * hover + 0.197 * bank,
-      0.103 * Math.sin(t * 1.53) + 0.09 * x + 0.17 * bank,
-      0.06 * y + 0.031 * hover + 0.14 * exit - 0.076 * rise,
+      0.047 * hover + 0.197 * bank - 0.167 * lean,
+      0.103 * Math.sin(t * 1.53) + 0.09 * x + 0.17 * bank - 0.235 * flight,
+      0.06 * y + 0.031 * hover + 0.254 * lean - 0.076 * rise,
     )
     pivot.rotation.y = 0.477 + 0.5 * x - 0.492 * bank
-    pivot.rotation.z = 0.09 + 0.26 * y + 0.11 * rise
-    shade.material.opacity = 0.52 - 0.171 * rise
-    for (const { rotor, dir } of rotors) rotor.rotation.y = dir * (t * 24 + rise * 2.5) + dir * 0.42
+    pivot.rotation.z = 0.09 + 0.26 * y + 0.11 * rise - 0.224 * lean
+    air.position.y += 0.18 * r.tap - 0.53 * r.hold + 0.43 * r.jump + 0.075 * r.combo
+    air.rotation.x += r.side * 0.235 * r.tap + pi * 2 * r.spin
+    air.rotation.y += 0.35 * r.tap * r.side - 0.23 * r.jump
+    pivot.rotation.y -= 0.57 * r.tap * r.side
+    pivot.rotation.z -= 0.19 * r.hold
+    shade.material.opacity = 0.52 - 0.171 * rise - 0.26 * flight
+    for (const { rotor, dir } of rotors)
+      rotor.rotation.y = dir * (t * 24 + rise * 2.5 + r.hold * 9) + dir * 0.42
   }
 }

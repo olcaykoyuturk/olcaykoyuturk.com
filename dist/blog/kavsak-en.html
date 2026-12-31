@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When two robots reach the same junction — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/kavsak-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/kavsak">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/kavsak-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/kavsak.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>Robotics</span>Olcay Koyutürk</div>
+      <h1>When two robots reach the same junction</h1>
+      <p>In CubeFleet, A* finds a path to each robot’s destination. When both paths pass through the same junction, which vehicle should enter first?</p>
+<h3>Three nodes on the map</h3>
+<pre>A → X → B
+    ↑
+    C</pre>
+<p>The robot at A is heading to B. The robot at C also wants to enter X. Both can observe an empty X at the same instant. The controller needs to reserve the junction for a single vehicle before granting access.</p>
+<h3>When should the reservation end?</h3>
+<p>Suppose A gets permission first. Reading the RFID tag at X tells us that A has reached the junction. The rear wheels might still be inside. Releasing the reservation here could let C enter too early.</p>
+<p>For a simple test, stop A directly over X. C should keep waiting. Confirm that A has cleared the junction before admitting C. A missing exit message should leave the junction’s state unknown.</p>
+<p>In CubeFleet I combined waiting, yielding and replanning. Waiting alone cannot resolve a situation in which each robot needs the node occupied by the other.</p>
+<a class="read" href="https://github.com/olcaykoyuturk/CubeFleet">CubeFleet / GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/bcd-en.html">
+      <span>Next post</span>
+      <strong>Why can 0x42 mean either 66 or 42?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

@@ -22,12 +22,14 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | --- | --- |
 | `portfolio/main.blood` | Sayfa, başlık, menü, profil, iletişim ve dil seçimi |
 | `portfolio/work.blood` | CubeFleet, stajlar, eğitim ve iki PDF için ortak metinler |
-| `portfolio/notes.blood` | Teknik yazılar. Yeni bir yazı için bir yazı fonksiyonunu örnek al, benzersiz bir `Article.id` ver ve `blog` listesine ekle. |
+| `portfolio/notes.blood` | Teknik yazılar, blog listesi ve ayrı yazı sayfaları. Çıktı sırası `main.blood` ve `scripts/build.mjs` dosyalarında tanımlı. |
+| `portfolio/particles.blood`, `model/field.js` | Parçacık konumlarını, hızını, ışık şiddetini ve hareketlere tepkisini hesaplayan WebAssembly işlevi ve WebGL çizimi |
 | `portfolio/tools.blood` | Araçların form alanları |
 | `portfolio/lab.blood` | UART 8N1, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
 | `portfolio/fleet.blood` | CubeFleet Mini hareket, geçit, çarpışma ve teslimat kuralları |
 | `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
-| `public/board.js`, `carousel.js`, `particles.js` | Robot seçimi, hareket sırası, tarama düzlemi ve parçacıklar |
+| `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
+| `public/particles.js`, `ripple.js` | Giriş ekranının arka planı ve deneyim bölümünün etkileşimli dalgası |
 | `public/site.js`, `tools.js` | Tarayıcı olayları, temalar ve araç ekranları |
 | `public/fleet.js`, `yard.js` | CubeFleet taşıma döngüsü ve izometrik çizim |
 | `public/missions.js`, `game.js` | Görevler, en kısa yol araması ve oyun denetimleri |
@@ -45,10 +47,11 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - Tema ve animasyon tercihi tarayıcıda saklanır. Sistem hareket azaltma ayarı açılışta önceliklidir.
 - Üç boyutlu modeller esbuild ile paketlenir. WebGL 2 kullanılamadığında her robotun WebP görseli gösterilir.
 - Ana sayfada dört robot sırayla sahneye çıkar. Her robot sahnede sekiz saniye kalır. Simgeler, yatay kaydırma veya robot alanına odaklandıktan sonra yön tuşlarıyla seçim yapabilirsin. Halka düğmesi otomatik geçişi duraklatır. Hareket azaltma açıkken seçim elle yapılır.
-- Tek tıklama robotun hareketini tetikler. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Başka bir sekmeye geçildiğinde, sayfa aşağı kaydırıldığında veya bir pencere açıldığında sahne saati durur.
-- Robotu üç kez tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
+- Robotlar tıklamaya, basılı tutup bırakmaya ve art arda üç tıklamaya farklı tepkiler verir. Hareket sürerken yapılan seçimler arasından sonuncusu sıraya alınır. Sekme veya sahne görünmez olduğunda sahne saati durur.
+- Deneyim başlığının üstündeki dalgayı fareyle şekillendir. Basılı tutunca parçacıklar OK simgesini oluşturur.
+- CubeFleet haritasına tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
 - Her iki yönde yük taşıyan CubeFleet gösteriminde geçiş önceliği değiştirilebilir. Zaman çubuğu simülasyonu durdurup seçilen ana götürür.
-- Yazılar doğrudan `#kavsak`, `#bcd` ve `#fft` bağlantılarıyla paylaşılabilir. `#bcd-42` bit editöründeki örneği açar.
+- Yazılar yeni sekmede açılır. Yayındaki adresler `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. İngilizce sürümlerin sonuna `-en` gelir. Eski bağlantılar geçerlidir. `#bcd-42` bit editöründeki örneği açar.
 
 ## Yayın
 

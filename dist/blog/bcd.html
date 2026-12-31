@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0x42 neden bazen 66, bazen 42? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/bcd">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/bcd">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/bcd-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/bcd-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>M-Bus</span>Olcay Koyutürk</div>
+      <h1>0x42 neden bazen 66, bazen 42?</h1>
+      <p>Teksan’da sayaç okumalarını işlerken karşılaştığım veri tiplerinden biri BCD’ydi. Örneğin 0x42 baytını işaretsiz tam sayı olarak okursanız 66 elde edersiniz. İki basamaklı BCD olarak okursanız sonuç 42 olur.</p>
+<h3>Önce alanın tipini oku</h3>
+<p>M-Bus veri kaydındaki DIF alanının alt dört biti veri biçimini belirtir. 0001 bir baytlık tam sayı, 1001 ise iki basamaklı BCD anlamına gelir. İkisi de aynı uzunlukta olduğundan yalnızca bayt sayısına bakmak yanıltıcıdır.</p>
+<pre><code>def bcd_pair(byte):
+    hi, lo = byte &gt;&gt; 4, byte &amp; 15
+    if not (0 &lt;= hi &lt;= 9 and lo &lt;= 9):
+        raise ValueError(hex(byte))
+    return 10 * hi + lo</code></pre>
+<h3>Geçersiz değer sıfır değildir</h3>
+<p>Bu örnek yalnızca iki işaretsiz ondalık basamağı kabul eder. 0xFA gelirse özel kodları ve hata durumlarını ayrıca ele almak gerekir. Böyle bir okumayı sıfır olarak kaydetmek tüketim grafiğinde sahte bir düşüş oluşturur.</p>
+<a class="read" href="/#bcd-42">0x42’yi bit editöründe dene<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/fft.html">
+      <span>Sıradaki yazı</span>
+      <strong>50 ms’de bir yenilenen spektrogram</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

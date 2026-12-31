@@ -2,12 +2,57 @@ namespace portfolio
 
 priv fn note(en: bool, post: Article) -> str {
     """
-    <a class="note" href="#${post.id}"><span>${post.tag}</span><h3>${post.title}</h3>${icon("out")}</a>
-    ${details(en,post)}
+    <a class="note" href="/blog/${post.id}${tr(en,"","-en")}.html" data-post="${post.id}" target="_blank" rel="noopener" title="${tr(en,"Yeni sekmede aç","Open in a new tab")}"><span>${post.tag}</span><h3>${post.title}</h3>${icon("out")}</a>
     """
 }
 
-priv fn crossing_note(en: bool) -> str {
+priv fn reading(en: bool, post: Article, following: Article) -> str {
+    let home = tr(en,"/","/en.html")
+    let suffix = tr(en,"","-en")
+    """
+    <!doctype html>
+    <html lang="${tr(en,"tr","en")}">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>${post.title} — Olcay Koyutürk</title>
+      <link rel="canonical" href="https://olcaykoyuturk.com/blog/${post.id}${suffix}">
+      <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/${post.id}">
+      <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/${post.id}-en">
+      <link rel="icon" href="/mark.svg">
+      <link rel="stylesheet" href="/style.css">
+      <link rel="stylesheet" href="/fleet.css">
+      <script src="/prefs.js"></script>
+      <script type="module" src="/reading.js"></script>
+    </head>
+    <body class="reading">
+      <header class="stuck">
+        <div class="wrap bar">
+          <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
+          <div class="actions">
+            <a href="${home}#blog" class="all-posts">${icon("right")}Blog</a>
+            <a class="lang" href="/blog/${post.id}${tr(en,"-en","")}.html" hreflang="${tr(en,"en","tr")}">${icon("globe")}${tr(en,"EN","TR")}</a>
+          </div>
+        </div>
+        <div id="progress"></div>
+      </header>
+      <main>
+        <article>
+          <div class="byline"><span>${post.tag}</span>Olcay Koyutürk</div>
+          <h1>${post.title}</h1>
+          ${post.body}
+        </article>
+        <a class="next-post" href="/blog/${following.id}${suffix}.html">
+          <span>${tr(en,"Sıradaki yazı","Next post")}</span>
+          <strong>${following.title}</strong>${icon("right")}
+        </a>
+      </main>
+    </body>
+    </html>
+    """
+}
+
+priv fn crossing_note(en: bool) -> Article {
     let body = """
     <p>${tr(en,"CubeFleet’te A* ile iki robotun da hedefine giden bir yol bulabiliyorum. Peki iki rota aynı kavşaktan geçiyorsa önce hangi araç ilerlemeli?","In CubeFleet, A* finds a path to each robot’s destination. When both paths pass through the same junction, which vehicle should enter first?")}</p>
     <h3>${tr(en,"Haritada üç düğüm","Three nodes on the map")}</h3>
@@ -21,10 +66,10 @@ priv fn crossing_note(en: bool) -> str {
     <p>${tr(en,"CubeFleet’te bekleme, yol verme ve yeniden rota hesaplama seçeneklerini birlikte kullandım. İki araç karşılıklı olarak birbirinin bulunduğu düğümü istiyorsa, bekleme tek başına çözüm sağlamıyor.","In CubeFleet I combined waiting, yielding and replanning. Waiting alone cannot resolve a situation in which each robot needs the node occupied by the other.")}</p>
     <a class="read" href="https://github.com/olcaykoyuturk/CubeFleet">CubeFleet / GitHub ${icon("out")}</a>
     """
-    note(en, Article { id: "kavsak", tag: tr(en,"Robotik","Robotics"), title: tr(en,"İki robot aynı kavşağa gelirse","When two robots reach the same junction"), body: body })
+    Article { id: "kavsak", tag: tr(en,"Robotik","Robotics"), title: tr(en,"İki robot aynı kavşağa gelirse","When two robots reach the same junction"), body: body }
 }
 
-priv fn bcd_note(en: bool) -> str {
+priv fn bcd_note(en: bool) -> Article {
     let body = """
     <p>${tr(en,"Teksan’da sayaç okumalarını işlerken karşılaştığım veri tiplerinden biri BCD’ydi. Örneğin 0x42 baytını işaretsiz tam sayı olarak okursanız 66 elde edersiniz. İki basamaklı BCD olarak okursanız sonuç 42 olur.","One of the formats I encountered in the meter readings at Teksan was BCD. As an unsigned integer, the byte 0x42 has a value of 66. As two packed decimal digits, it reads 42.")}</p>
     <h3>${tr(en,"Önce alanın tipini oku","Read the field type first")}</h3>
@@ -36,13 +81,13 @@ priv fn bcd_note(en: bool) -> str {
         return 10 * hi + lo</code></pre>
     <h3>${tr(en,"Geçersiz değer sıfır değildir","An invalid value is different from zero")}</h3>
     <p>${tr(en,"Bu örnek yalnızca iki işaretsiz ondalık basamağı kabul eder. 0xFA gelirse özel kodları ve hata durumlarını ayrıca ele almak gerekir. Böyle bir okumayı sıfır olarak kaydetmek tüketim grafiğinde sahte bir düşüş oluşturur.","This example accepts just two unsigned decimal digits. A value such as 0xFA needs separate handling for special codes or errors. Saving it as a zero would create a false drop on a consumption chart.")}</p>
-    <a class="read" href="#bcd-42">${tr(en,"0x42’yi bit editöründe dene","Try 0x42 in the bit editor")}${icon("right")}</a>
+    <a class="read" href="${tr(en,"/","/en.html")}#bcd-42">${tr(en,"0x42’yi bit editöründe dene","Try 0x42 in the bit editor")}${icon("right")}</a>
     <a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer ${icon("out")}</a>
     """
-    note(en, Article { id: "bcd", tag: "M-Bus", title: tr(en,"0x42 neden bazen 66, bazen 42?","Why can 0x42 mean either 66 or 42?"), body: body })
+    Article { id: "bcd", tag: "M-Bus", title: tr(en,"0x42 neden bazen 66, bazen 42?","Why can 0x42 mean either 66 or 42?"), body: body }
 }
 
-priv fn fft_note(en: bool) -> str {
+priv fn fft_note(en: bool) -> Article {
     let body = """
     <p>${tr(en,"Netax’ta ses analizörünün grafiklerini 50 ms aralıklarla güncelledim. Bu aralıkta 44,1 kHz mikrofon akışından 2.205 yeni örnek geliyor. Peki her güncellemede sadece bu örneklere bakarsak ne olur?","At Netax I refreshed the analyser plots every 50 ms. At 44.1 kHz the microphone produces 2,205 new samples in that interval. What if we only analyse those samples on each refresh?")}</p>
     <h3>${tr(en,"Bir pencerenin süresi","Window duration")}</h3>
@@ -55,13 +100,13 @@ priv fn fft_note(en: bool) -> str {
     <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq ${icon("out")}</a>
     <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann ${icon("out")}</a>
     """
-    note(en, Article { id: "fft", tag: "FFT", title: tr(en,"50 ms’de bir yenilenen spektrogram","A spectrogram that refreshes every 50 ms"), body: body })
+    Article { id: "fft", tag: "FFT", title: tr(en,"50 ms’de bir yenilenen spektrogram","A spectrogram that refreshes every 50 ms"), body: body }
 }
 
 priv fn blog(en: bool) -> str {
     """
     <section id="blog" class="block"><div class="wrap">
-      <h2>Blog</h2>${crossing_note(en)}${bcd_note(en)}${fft_note(en)}
+      <h2>Blog</h2>${note(en,crossing_note(en))}${note(en,bcd_note(en))}${note(en,fft_note(en))}
     </div></section>
     """
 }

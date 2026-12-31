@@ -51,6 +51,90 @@
   color: var(--accent);
   font-size: 15px;
 }
+.secret-word {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--accent);
+  font:
+    14px/1.6 mono,
+    monospace;
+  margin-top: 20px;
+}
+.secret-word i {
+  display: block;
+  position: relative;
+  width: 23px;
+  height: 17px;
+  border: 2px solid;
+  border-radius: 4px;
+}
+.secret-word i::after,
+.secret-word i::before {
+  content: '';
+  position: absolute;
+}
+[data-art='coffee'] i {
+  border-radius: 1px 1px 6px 6px;
+}
+[data-art='coffee'] i::after {
+  width: 6px;
+  height: 7px;
+  border: 2px solid;
+  right: -8px;
+  border-radius: 0 5px 5px 0;
+}
+[data-art='coffee'] i::before {
+  height: 6px;
+  width: 2px;
+  background: currentColor;
+  box-shadow:
+    6px -1px,
+    -6px 1px;
+  left: 9px;
+  top: -10px;
+  animation: steam 1.5s infinite;
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+[data-art='face'] i::after {
+  width: 3px;
+  height: 6px;
+  top: 3px;
+  left: 4px;
+  background: currentColor;
+  box-shadow: 9px 0;
+  animation: blinkeyes 2s infinite;
+}
+[data-art='face'] i::before {
+  border: 2px solid;
+  border-top: none;
+  top: -7px;
+  left: 7px;
+  width: 3px;
+  height: 6px;
+}
+@keyframes blinkeyes {
+  0%,
+  82%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  88% {
+    transform: scaleY(0.1);
+  }
+}
 .switches button:nth-child(8) {
   position: relative;
 }
@@ -78,6 +162,44 @@
     100% 100%;
   padding: 8px 18px;
   box-shadow: inset 0 0 48px #03060966;
+}
+.fleet-map {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  touch-action: manipulation;
+}
+.fleet-map .mini-cue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  bottom: 4%;
+  right: 0;
+  color: var(--accent);
+  font:
+    13px mono,
+    monospace;
+}
+.mini-cue .icon {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.36s var(--ease-out);
+}
+.mini-cue span {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.fleet-map:is(:hover, :focus-visible) .mini-cue span {
+  opacity: 1;
+}
+.fleet-map:is(:hover, :focus-visible) .icon {
+  transform: rotate(60deg);
+}
+@media (hover: none) {
+  .mini-cue span {
+    opacity: 1;
+  }
 }
 .sim,
 .mapcanvas {

@@ -2,6 +2,7 @@ import { startBoard } from './board.js'
 import { startLab } from './tools.js'
 import { drawFleet } from './fleet.js'
 import { bootGame } from './game.js'
+import { ripple } from './ripple.js'
 
 const root = document.documentElement
 const en = root.lang === 'en'
@@ -151,6 +152,11 @@ $('[data-copy]').onclick = (e) => copy(e.currentTarget.dataset.copy)
 
 // Hash links are shareable, and Back returns to the exact list position.
 function syncDialog() {
+  const article = all('.note').find((link) => location.hash === '#' + link.dataset.post)
+  if (article) {
+    location.replace(article.href)
+    return
+  }
   const next = document.getElementById(location.hash.slice(1))
   const open = $('dialog[open]')
   if (open && next !== open) open.close()
@@ -207,8 +213,10 @@ window.addEventListener('aurora', () => {
   appearance()
   status(txt('OK · Aurora teması açıldı', 'OK · Aurora theme unlocked'))
 })
-startBoard(async () => {
+startBoard(engine)
+ripple($('#ripple'))
+$('.fleet-map').onclick = async () => {
   const lab = await engine
   if (lab) bootGame(txt, lab)
   else status(txt('Oyun yüklenemedi.', 'Game unavailable.'))
-})
+}

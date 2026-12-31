@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { dispatch } from '../public/fleet.js'
 import { puzzle } from '../public/missions.js'
 import { carousel } from '../public/carousel.js'
+import { route, overlap } from '../public/transit.js'
 import { readFileSync } from 'node:fs'
 
 // Simulate regular, slow and high refresh rates with no wall-clock timers.
@@ -27,27 +28,44 @@ for (const fps of [16, 30, 60, 120]) {
   assert.equal(state.phase, 'leave')
   tour.select(3)
   tour.react()
-  play(0.5)
+  play(0.92)
   assert.equal(state.index, 3)
   assert.equal(state.phase, 'enter')
   tour.step(-1)
   play(2)
   assert.equal(state.index, 3)
-  play(3.6)
+  play(4)
   assert.equal(state.index, 2)
   state.paused = true
   play(60)
   assert.equal(state.index, 2)
   state.paused = false
   for (const next of [3, 0, 1, 2]) {
-    for (let i = 0; i < fps * 11 && state.index !== next; i++) tour.tick(1 / fps)
+    for (let i = 0; i < fps * 14 && state.index !== next; i++) tour.tick(1 / fps)
     assert.equal(state.index, next)
   }
   tour.select(0)
   tour.reset()
-  assert.equal(state.opacity, 1)
-  assert.equal(state.travel, 0)
+  assert.equal(state.departing, null)
+  assert.equal(state.motion, null)
   assert.equal(state.phase, 'show')
+}
+
+for (const direction of [-1, 1]) {
+  for (let a = 0; a < 4; a++)
+    for (let b = 0; b < 4; b++) {
+      const out = route(a, direction, false),
+        enter = route(b, direction, true)
+      const shared = overlap(out, enter)
+      assert.ok(Math.abs(out.sample(out.duration).travel) > 3.2)
+      assert.ok(Math.abs(enter.sample(enter.duration).travel) < 1e-6)
+      for (let i = 0; i <= 100; i++) {
+        const dt = (shared * i) / 100
+        const x = out.sample(out.duration - shared + dt).travel
+        const y = enter.sample(dt).travel
+        assert.ok((y - x) * direction > out.radius + enter.radius, 'Crossing robots overlap')
+      }
+    }
 }
 
 // Test both crossing priorities, including the loaded return leg.
@@ -62,6 +80,18 @@ for (const order of [0, 1]) {
 }
 const { instance } = await WebAssembly.instantiate(readFileSync('dist/lab.wasm'))
 instance.exports.__wasm_call_ctors?.()
+const wasm = instance.exports,
+  count = 12800 * 12
+const ptr = wasm.blood_alloc(count * 4, 16)
+assert.ok(ptr)
+const points = new Float32Array(wasm.memory.buffer, ptr, count)
+points.fill(0)
+for (let i = 8; i < count; i += 12) points[i] = (i % 133) / 133
+for (let f = 0; f < 48; f++)
+  wasm.plasma(ptr, count, f / 30, 1 / 30, 0.1, 0, f % 4, 0, 3, 1, 0.85, 0.5, 0.2, 0.5)
+assert.ok(points.every(Number.isFinite))
+assert.notEqual(points[0], 0)
+wasm.blood_free(ptr, count * 4)
 const plans = [1, 2, 3].map((n) => {
   const rules = puzzle(n, instance.exports)
   return rules.plan(rules.initial)
@@ -145,6 +175,8 @@ try {
   await click('#scope')
   assert.equal(await page.locator('#scope').getAttribute('aria-pressed'), 'true')
   await robot.click({ clickCount: 3 })
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  await click('.fleet-map')
   await page.waitForSelector('dialog.game[open]')
   await snap('mini')
   for (const move of 'DDRDDLRUU RUURRDDDD'.replaceAll(' ', '')) {
@@ -172,7 +204,7 @@ try {
   assert.equal(await text('#hex'), '0x4F4B')
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'aurora')
   await click('nav a[href="#home"]')
-  await robot.click({ clickCount: 3 })
+  await click('.fleet-map')
   await page.waitForSelector('.game[open]')
   assert.equal(await text('#game-title'), 'Nöbet değişimi')
   await page.keyboard.press('Escape')
@@ -189,17 +221,28 @@ try {
   await click('.run')
   await click('.run')
   assert.equal(await page.locator('.run').getAttribute('data-playing'), 'false')
-  for (const key of ['cubefleet', 'mbus', 'audio', 'kavsak', 'bcd', 'fft']) {
+  for (const key of ['cubefleet', 'mbus', 'audio']) {
     await click('a[href="#' + key + '"]')
     await page.waitForSelector('#' + key + '[open]')
-    if (key === 'bcd') await snap('post')
     if (key === 'mbus') await page.goBack()
-    else if (key === 'kavsak') await page.keyboard.press('Escape')
+    else if (key === 'audio') await page.keyboard.press('Escape')
     else await click('dialog[open] [data-close]')
     await page.waitForSelector('dialog[open]', { state: 'detached' })
   }
-  await click('a[href="#bcd"]')
-  await click('a[href="#bcd-42"]')
+  for (const key of ['kavsak', 'bcd', 'fft']) {
+    const [post] = await Promise.all([page.waitForEvent('popup'), click('[data-post="' + key + '"]')])
+    await post.waitForSelector('article h1')
+    assert.equal(post.url(), url + 'blog/' + key + '.html')
+    assert.equal(await post.locator('article h1').textContent(), await text('[data-post="' + key + '"] h3'))
+    if (key === 'bcd') await post.screenshot({ path: 'output/post.png' })
+    await post.locator('.lang').click()
+    await post.waitForSelector('html[lang=en]')
+    await post.setViewportSize({ width: 320, height: 720 })
+    assert.equal(await post.evaluate(() => document.documentElement.scrollWidth), 320)
+    await post.close()
+  }
+  await page.goto(url + 'blog/bcd.html')
+  await click('a[href$="#bcd-42"]')
   await page.waitForSelector('#bcd-value:visible')
   assert.equal(await text('#hex'), '0x0042')
   assert.equal(await text('#bcd-value'), 'BCD · 42')
@@ -233,8 +276,8 @@ try {
   assert.equal(pdf.suggestedFilename(), 'Olcay-Koyuturk-EN.pdf')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url + '#fft')
-  await page.waitForSelector('#fft[open]')
-  await page.keyboard.press('Escape')
+  await page.waitForURL('**/blog/fft.html')
+  await click('.all-posts')
   await click('#menu')
   await click('nav a[href="#tools"]')
   await page.waitForURL('**/#tools')
@@ -244,6 +287,20 @@ try {
   await snap('mobile-end')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(url)
+  await click('.autoplay')
+  await robot.hover()
+  await page.mouse.down()
+  await page.waitForSelector('#quadruped[data-reaction=hold]')
+  await page.mouse.up()
+  await page.waitForSelector('#quadruped[data-reaction=release]')
+  assert.equal(await robot.getAttribute('data-taps'), null)
+  await robot.click({ clickCount: 3 })
+  await page.waitForSelector('#quadruped[data-reaction=combo]')
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  await click('.machines [data-unit="1"]')
+  await click('.machines [data-unit="2"]')
+  assert.equal(await robot.getAttribute('data-unit'), '0')
+  await page.waitForSelector('.stage[data-phase="show"] #quadruped[data-unit="2"]', { timeout: 12000 })
   await click('.theme')
   await click('[data-color="blue"]')
   await page.waitForSelector('html[data-theme="blue"]:not(.change-color)')

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>50 ms’de bir yenilenen spektrogram — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/fft">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/fft">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/fft-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/fft-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>FFT</span>Olcay Koyutürk</div>
+      <h1>50 ms’de bir yenilenen spektrogram</h1>
+      <p>Netax’ta ses analizörünün grafiklerini 50 ms aralıklarla güncelledim. Bu aralıkta 44,1 kHz mikrofon akışından 2.205 yeni örnek geliyor. Peki her güncellemede sadece bu örneklere bakarsak ne olur?</p>
+<h3>Bir pencerenin süresi</h3>
+<p>2.205 örneklik bir FFT’de komşu frekans kutularının merkezleri arasında 20 Hz var. Kayan tamponun son 4.410 örneğini kullanırsak 100 ms’lik bir pencereye bakıyor ve aralığı 10 Hz’e indiriyoruz. Ekranı hâlâ 50 ms’de bir yenileyebiliriz.</p>
+<pre><code>n = 4410
+frame = samples[-n:] * np.hanning(n)
+spectrum = np.abs(np.fft.rfft(frame))
+hz = np.fft.rfftfreq(n, d=1/44100)</code></pre>
+<p>Bu örnekte birbirini izleyen pencerelerin yarısı ortak. Hann penceresi kenarlardaki örneklerin ağırlığını azaltır. Frekans kutularının aralığı ile yan yana iki tonu ayırt edebilme sınırını ayrı düşünmek gerekir. Pencere biçimi de o sınırı etkiler.</p>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+<a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/kavsak.html">
+      <span>Sıradaki yazı</span>
+      <strong>İki robot aynı kavşağa gelirse</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

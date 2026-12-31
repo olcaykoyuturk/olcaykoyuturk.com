@@ -115,7 +115,9 @@ priv fn job(item: Position) -> str {
 priv fn experience(en: bool) -> str {
     let intern = tr(en,"Yazılım mühendisliği stajyeri","Software engineering intern")
     """
-    <section id="experience" class="block"><div class="wrap split">
+    <section id="experience" class="block">
+      <button id="ripple" aria-label="${tr(en,"Parçacıklara dokun veya basılı tut","Tap or hold the particles")}"><canvas aria-hidden="true"></canvas></button>
+      <div class="wrap split">
       <div><h2>${tr(en,"Deneyim","Experience")}</h2><a class="read" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a></div>
       <div>
         ${job(Position { name: "Teksan", period: tr(en,"Haz – Ağu 2025","Jun – Aug 2025"), role: intern.clone(), desc: meters(en) })}

@@ -1,0 +1,107 @@
+namespace portfolio
+
+// Angles in turns. Periodic parabolic sine with a correction for the shoulders.
+priv fn wave(turns: f32) -> f32 {
+    let p = turns - turns.to_i32().to_f32()
+    if p < 0.0 { p = p + 1.0 }
+    let x = if p < 0.5 { p } else { 1.0 - p }
+    let y = 16.0 * x * (0.5 - x)
+    let corrected = y * (0.775 + 0.225 * y)
+    if p < 0.5 { corrected } else { -corrected }
+}
+
+priv fn saturate(x: f32) -> f32 {
+    if x <= 0.0 { return 0.0 }
+    if x >= 1.0 { return 1.0 }
+    x
+}
+
+// The host lends one persistent array. Each point has four display values,
+// four spring coordinates and four immutable seeds. Units are stage widths.
+@export("plasma")
+pub fn plasma(mut data: [f32], t: f32, dt: f32, mx: f32, my: f32, unit: u32, center: f32, tail: f32,
+              wind: f32, strike: f32, charge: f32, shock: f32, storm: f32) {
+    let n = data.len() / 12
+    let damping = 1.0 / (1.0 + 8.5 * dt + 38.0 * dt * dt)
+    let drone = if unit == 3 { 1.0f32 } else { 0.0f32 }
+    for i in 0..n {
+        let j = i * 12
+        let u = data[j + 8]
+        let v = data[j + 9]
+        let k = data[j + 10]
+        let z = data[j + 11]
+        let a = u + t * (0.043 + k * 0.012) + 0.047 * charge
+        let c = wave(a + 0.25)
+        let s = wave(a)
+        let filament = wave(3.0 * a - t * 0.14 + v * 0.29)
+        let width = (z - 0.5) * (0.013 + 0.044 * k * k)
+        let r = 0.426 + width + 0.038 * filament
+        let x = r * c
+        let y = -0.063 + s * (0.267 + width) - 0.097 * c + filament * 0.046 + width
+        let flash = saturate(0.5 + 0.5 * wave(2.0 * a - t * 0.254 + v * 0.07))
+        let energy = 0.24 + 1.05 * flash * flash * flash + 0.27 * v
+        let diameter = 0.86 + 0.97 * k + 1.4 * z * z * z * z
+        if i < n / 6 {
+            // Two fine, counter-rotating lines weave in and out of the broader ribbon.
+            let lane = if v < 0.5 { 1.0f32 } else { -1.0f32 }
+            let braid = wave(a * 3.0 - t * 0.112) * lane
+            x = (0.413 + 0.045 * braid + width * 0.15) * c
+            y = -0.051 + 0.251 * s - 0.106 * c + 0.059 * braid + width * 0.14
+            let front = saturate(wave(a * 2.0 + t * lane * 0.23))
+            energy = 0.34 + 1.1 * front * front
+            diameter = 1.1 + 0.74 * z + 1.09 * front * k
+        }
+        if i >= n / 2 {
+            diameter = diameter * 0.82
+            // A recirculating layer of dust above the range scanner.
+            let turn = u + t * (0.054 + 0.034 * z)
+            let lift = t * (0.27 + 0.18 * v) + k
+            let f = lift - lift.to_i32().to_f32()
+            let radius = 0.128 + 0.335 * v + 0.026 * wave(turn * 4.0 + t * 0.34)
+            x = wave(turn + 0.25) * radius
+            y = 0.236 + wave(turn) * radius * 0.245
+            energy = (1.0 - f) * (0.19 + 0.86 * z)
+            y = y - f * f * (0.024 + 0.23 * z * z)
+            let footprint = if unit == 1 { 0.083f32 } else { 0.274f32 }
+            let near = x - center - footprint * (if k < 0.5 { 1.0f32 } else { -1.0f32 })
+            let pressure = saturate(1.0 - near * near * 57.0)
+            y = y - pressure * strike * 0.088 * f
+            x = x + pressure * strike * near * 0.59
+            energy = energy + pressure * strike * 0.65
+            if drone > 0.0 {
+                x = x + (x - center) * (1.0 - f) * 0.26
+                y = y + f * (0.065 - 0.22 * v * v)
+            }
+        }
+        // Deflect the stream around the cursor, ripple out from the moving
+        // platform, then settle the particles back onto their own paths.
+        let dx = x - mx
+        let dy = y - my
+        let bubble = saturate(1.0 - (dx * dx + dy * dy) * 33.0)
+        let q = 1.65 * bubble * bubble
+        let lead = x - center
+        let back = x - tail
+        let wake = saturate(1.0 - lead * lead * 6.0) + saturate(1.0 - back * back * 6.0)
+        let gust = wind * wake
+        let pulse = shock * (0.11 + 0.19 * k) - 0.39 * charge
+        let ax = (dx + dy * 0.44) * q + 0.184 * gust + x * pulse - storm * y * 0.42
+        let ay = (dy - dx * 0.44) * q - 0.078 * gust * gust * z + y * pulse + storm * x * 0.42
+        let vx = (data[j + 6] + (ax - data[j + 4]) * 86.0 * dt) * damping
+        let vy = (data[j + 7] + (ay - data[j + 5]) * 86.0 * dt) * damping
+        data[j + 6] = vx
+        data[j + 7] = vy
+        data[j + 4] = data[j + 4] + vx * dt
+        data[j + 5] = data[j + 5] + vy * dt
+        data[j] = x + data[j + 4]
+        data[j + 1] = y + data[j + 5]
+        data[j + 2] = diameter + bubble * 1.4
+        data[j + 3] = energy + bubble * 0.55 + gust * gust * 0.33 + shock * 0.29 + charge * 0.3 + storm * 0.44
+    }
+}
+
+test "particle oscillator wraps cleanly" {
+    assert wave(0.0) == 0.0
+    assert wave(1.25) == 1.0
+    assert wave(-0.25) == -1.0
+    assert saturate(-2.0) == 0.0
+}
