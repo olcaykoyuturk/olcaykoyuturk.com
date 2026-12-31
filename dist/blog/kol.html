@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot kolu bir hedefe nasıl uzanır? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/kol">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/kol">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/kol-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/kol-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>Robotik</span>Olcay Koyutürk</div>
+      <h1>Robot kolu bir hedefe nasıl uzanır?</h1>
+      <figure class="lesson" data-kind="kol">
+        <canvas aria-label="Robot kolu bir hedefe nasıl uzanır?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Duraklat"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animasyon süresi">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>Bir küpün merkezini kamerayla buldun. Robotun omzuna göre hedef 140 mm ileride, 80 mm yukarıda. Servo sürücüsü ise iki açı bekliyor. Bu noktadan açılara nasıl geçersin?</p>
+<h3>Önce erişim sınırı</h3>
+<p>Düzlemde dönen, 120 ve 90 mm uzunluğunda iki bağlantı düşün. Kol düzken erişim 210 mm. Tam katlandığında uç, omuzdan hâlâ 30 mm uzakta. Hedefin uzaklığı yaklaşık 161,2 mm olduğundan bu iki sınırın içinde kalıyor.</p>
+<pre><code>r = hypot(x, y)
+|L₁ − L₂| ≤ r ≤ L₁ + L₂
+c = (r² − L₁² − L₂²) / (2 L₁ L₂)
+q₂ = ±acos(c)
+q₁ = atan2(y, x) − atan2(L₂ sin(q₂),
+                       L₁ + L₂ cos(q₂))</code></pre>
+<h3>Aynı noktaya iki yol</h3>
+<p>Dirsek açısının işaretini değiştirince uç aynı noktada kalıyor, dirsek omuzla hedefi birleştiren doğrunun diğer tarafına geçiyor. Bir çözüm masaya çarpabilir. Diğeri bir önceki konumdan gereksiz yere uzun bir hareket isteyebilir.</p>
+<p>Robot kolu aracında dirsek yönünü değiştir. Sonra X’i 210 mm yapıp Y’yi 0’a indir. Kol düzleştiğinde iki çözüm birleşir. Bu noktaya yakınken küçük bir konum değişimi büyük bir açı farkı yaratabilir. Model, mekanik eklem sınırlarını ve çarpışmaları hesaba katmıyor.</p>
+<a class="read" href="/tools.html#arm">3B kolda dene<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://motion.cs.illinois.edu/RoboticSystems/InverseKinematics.html">Robotic Systems · IK <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/uart.html">
+      <span>Sıradaki yazı</span>
+      <strong>64 bayt, 5 milisaniyeye sığar mı?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

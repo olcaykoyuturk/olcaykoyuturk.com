@@ -80,6 +80,22 @@ export function humanoid(kit, root) {
   barrel(armor, ti, 0, 0.49, 0, 0.203, 0.078, 'y')
   barrel(armor, dark, 0, 0.565, 0, 0.132, 0.168, 'y')
   barrel(armor, light, 0, 0.573, 0, 0.133, 0.02, 'y')
+  for (const s of sides) {
+    for (let i = 0; i < 3; i++)
+      box(
+        armor,
+        ti,
+        s * (0.211 + 0.032 * i),
+        0.109 + i * 0.013,
+        0.275,
+        0.018,
+        0.054,
+        0.01,
+        0.004,
+      ).rotation.z = -s * 0.31
+    box(armor, carbon, s * 0.287, 0.387, 0.295, 0.143, 0.025, 0.021, 0.009).rotation.z = 0.18 * s
+    barrel(armor, rim, s * 0.318, 0.284, 0.294, 0.014, 0.013, 'z', 0.015, 6)
+  }
   weld(armor)
   const head = group(torso, 0, 0.79, 0.026)
   box(head, pearl, 0, 0.021, 0, 0.511, 0.522, 0.469, 0.157)
@@ -96,6 +112,13 @@ export function humanoid(kit, root) {
     barrel(head, dark, s * 0.305, -0.027, -0.021, 0.055, 0.01, 'x')
     for (let j = 0; j < 3; j++) box(head, ti, s * (0.032 + 0.033 * j), -0.183, 0.252, 0.014, 0.031, 0.011)
   }
+  box(head, carbon, 0, 0.267, -0.008, 0.137, 0.046, 0.296, 0.022)
+  box(head, light, 0, 0.291, 0.038, 0.033, 0.009, 0.133, 0.004)
+  for (const s of sides) {
+    box(head, ti, s * 0.181, 0.214, 0.149, 0.058, 0.076, 0.091, 0.025).rotation.z = -s * 0.48
+    for (let i = 0; i < 4; i++) box(head, carbon, s * (0.033 + i * 0.026), -0.179, 0.253, 0.011, 0.038, 0.01)
+    box(head, light, s * 0.246, 0.027, 0.203, 0.021, 0.035, 0.046, 0.009)
+  }
   weld(head)
   for (const s of sides) flare(head, s * 0.103, 0.026, 0.323, 0.29)
   function joint(parent, s, r) {
@@ -111,6 +134,13 @@ export function humanoid(kit, root) {
     box(shoulder, pearl, 0, -0.258, 0, 0.228, 0.221, 0.232, 0.066)
     box(shoulder, carbon, 0, -0.26, 0.112, 0.098, 0.131, 0.024, 0.011)
     box(shoulder, light, 0, -0.257, 0.126, 0.021, 0.093, 0.008)
+    barrel(shoulder, ti, s * 0.136, -0.018, 0.005, 0.097, 0.061, 'x')
+    barrel(shoulder, dark, s * 0.168, -0.018, 0.005, 0.081, 0.019, 'x')
+    barrel(shoulder, light, s * 0.179, -0.018, 0.005, 0.062, 0.009, 'x')
+    barrel(shoulder, carbon, s * 0.184, -0.018, 0.005, 0.047, 0.011, 'x')
+    box(shoulder, dark, 0, -0.048, 0.171, 0.152, 0.047, 0.022, 0.011)
+    for (let j = 0; j < 3; j++)
+      box(shoulder, j === 0 ? light : rim, s * (0.041 - j * 0.041), -0.048, 0.184, 0.024, 0.022, 0.01)
     weld(shoulder)
     const elbow = group(shoulder, 0, -0.446, 0)
     joint(elbow, s, 0.117)
@@ -118,6 +148,9 @@ export function humanoid(kit, root) {
     box(elbow, shell, 0, -0.228, 0.011, 0.214, 0.27, 0.212, 0.078)
     barrel(elbow, ti, 0, -0.387, 0, 0.092, 0.049, 'y')
     barrel(elbow, light, 0, -0.411, 0, 0.085, 0.014, 'y')
+    box(elbow, carbon, 0, -0.219, 0.111, 0.106, 0.165, 0.027, 0.012)
+    for (let j = 0; j < 3; j++)
+      box(elbow, j === 0 ? light : ti, 0, -0.178 - 0.041 * j, 0.127, 0.062, 0.016, 0.011)
     weld(elbow)
     const hand = group(elbow, 0, -0.444, 0)
     box(hand, carbon, 0, -0.065, 0, 0.178, 0.168, 0.113, 0.039)
@@ -146,6 +179,9 @@ export function humanoid(kit, root) {
     box(knee, ti, 0, -0.255, 0.157, 0.072, 0.204, 0.03, 0.013)
     box(knee, pearl, 0, 0, 0.106, 0.211, 0.178, 0.115, 0.045)
     barrel(knee, rim, 0, -0.454, 0, 0.085, 0.17, 'y')
+    box(knee, dark, 0, 0.006, 0.163, 0.109, 0.031, 0.019, 0.008)
+    box(knee, light, 0, -0.251, 0.174, 0.023, 0.13, 0.013, 0.006)
+    for (let i = 0; i < 3; i++) barrel(knee, rubber, 0, -0.426 - i * 0.031, 0, 0.095, 0.017, 'y')
     weld(knee)
     const foot = group(knee, 0, -0.553, 0)
     joint(foot, s, 0.094)
@@ -189,6 +225,7 @@ export function humanoid(kit, root) {
     head.rotation.x += 0.34 * r.tap - 0.21 * r.hold
     head.rotation.z -= 0.18 * dance
     for (const { s, shoulder, elbow, hand, thigh, knee, foot, shadow } of limbs) {
+      kit.emit(foot, 'boot')
       const contact = path?.plant(s, s * 0.326, 0.012)
       const lift = (contact?.lift ?? 0) + Math.max(0, s * Math.cos(phase)) * stride
       const fx = contact?.x ?? s * 0.326
@@ -310,6 +347,20 @@ export function rover(kit, root) {
     [0.83, 0.221, 0.105, dark],
   ])
     barrel(chassis, m, -0.439, y, 0, r, h, 'y')
+  for (const s of sides) {
+    const z = s * 0.47
+    // Shock-mounted crash bars and independent auxiliary lamps.
+    box(chassis, ti, -1.491, -0.18, z, 0.204, 0.134, 0.109, 0.026)
+    barrel(chassis, carbon, -1.594, -0.18, z, 0.048, 0.022, 'x')
+    barrel(chassis, kit.rim, -1.613, -0.18, z, 0.028, 0.02, 'x', 0.028, 6)
+    box(chassis, carbon, -0.998, 0.344, s * 0.416, 0.434, 0.089, 0.213, 0.034)
+    for (let i = 0; i < 5; i++)
+      box(chassis, ti, -1.148 + i * 0.07, 0.388, s * 0.416, 0.031, 0.019, 0.17, 0.006)
+    for (let i = 0; i < 3; i++) {
+      box(chassis, carbon, -1.017 + i * 1.017, 0.124, s * 0.862, 0.438, 0.094, 0.047, 0.019)
+      box(chassis, i === 2 ? red : light, -1.017 + i * 1.017, 0.124, s * 0.887, 0.238, 0.025, 0.011)
+    }
+  }
   weld(chassis)
   for (const s of sides) flare(hull, -1.552, 0.115, s * 0.477, 0.583)
   const turret = group(hull, -0.439, 0.881, 0),
@@ -362,6 +413,7 @@ export function rover(kit, root) {
     const advance = arrived ? 0 : 0.38 * pulse(a, 0, 2.48) * (1 - mix)
     root.position.x = 0.18 - advance
     // Differential steering gives the inner and outer wheels different arcs.
+    for (const tire of wheels) kit.emit(tire, 'wheel')
     for (const tire of wheels)
       tire.rotation.z =
         (advance + (path?.roll ?? 0) - tire.position.z * (path?.yaw ?? 0)) / tire.position.y -
@@ -454,6 +506,44 @@ export function drone(kit, root) {
       rotors.push({ rotor, dir: k * s })
     }
   }
+  box(chassis, carbon, -0.184, 0.311, 0, 0.686, 0.042, 0.424, 0.021)
+  box(chassis, ti, -0.184, 0.334, 0, 0.587, 0.019, 0.339, 0.009)
+  box(chassis, dark, -0.184, 0.347, 0, 0.518, 0.021, 0.273, 0.009)
+  logo(kit, chassis, -0.174, 0.361, 0, 0.283).rotation.x = -pi / 2
+  for (const s of sides) {
+    for (let j = 0; j < 5; j++)
+      box(chassis, ti, 0.116 + 0.056 * j, -0.054, s * 0.39, 0.031, 0.113, 0.024, 0.006).rotation.z = -0.26
+    box(chassis, carbon, -0.186, 0.283, s * 0.27, 0.774, 0.077, 0.048, 0.021)
+    kit.cable(
+      chassis,
+      carbon,
+      [
+        [-0.553, -0.13, s * 0.293],
+        [-0.392, -0.484, s * 0.52],
+        [0.296, -0.489, s * 0.514],
+        [0.511, -0.119, s * 0.281],
+      ],
+      0.034,
+    )
+    barrel(chassis, rubber, -0.045, -0.538, s * 0.539, 0.044, 0.826, 'x')
+    for (const sign of sides) {
+      const x = sign * 0.937
+      for (let i = 0; i < 10; i++) {
+        const angle = (i * pi) / 5
+        box(
+          chassis,
+          ti,
+          x + 0.14 * Math.cos(angle),
+          0.19,
+          s * 0.835 + 0.14 * Math.sin(angle),
+          0.021,
+          0.067,
+          0.028,
+        ).rotation.y = -angle
+      }
+      barrel(chassis, light, x, -0.277, s * 0.835, 0.062, 0.024, 'y')
+    }
+  }
   weld(chassis)
   for (const s of sides) flare(air, -0.86, 0.053, s * 0.195, 0.436)
   const pivot = group(air, -0.441, -0.463, 0)
@@ -485,6 +575,7 @@ export function drone(kit, root) {
     pivot.rotation.y -= 0.57 * r.tap * r.side
     pivot.rotation.z -= 0.19 * r.hold
     shade.material.opacity = 0.52 - 0.171 * rise - 0.26 * flight
+    for (const { rotor, dir } of rotors) kit.emit(rotor, 'fan', dir)
     for (const { rotor, dir } of rotors)
       rotor.rotation.y = dir * (t * 24 + rise * 2.5 + r.hold * 9) + dir * 0.42
   }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>64 bayt, 5 milisaniyeye sığar mı? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/uart">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/uart">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/uart-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/uart-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>UART</span>Olcay Koyutürk</div>
+      <h1>64 bayt, 5 milisaniyeye sığar mı?</h1>
+      <figure class="lesson" data-kind="uart">
+        <canvas aria-label="64 bayt, 5 milisaniyeye sığar mı?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Duraklat"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animasyon süresi">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>Sensör her 5 ms’de 64 bayt üretiyor. Seri hat 115200 baud ve 8N1 olarak ayarlı. İlk birkaç paketin sorunsuz ulaştığını görsen de kuyruk büyüyebilir. Sebebi, veri baytının etrafındaki iki bit.</p>
+<h3>Bir baytın hattaki maliyeti</h3>
+<p>Hat boşta yüksek seviyede bekler. Başlangıç biti hattı aşağı çeker. Ardından en düşük anlamlı bitten başlayarak sekiz veri biti gelir. Bu örnekte eşlik biti yok, bir dur biti var. Animasyonda 0x4F baytını zaman çizgisi üzerinde bu sırayla okuyabilirsin.</p>
+<pre><code>8N1 → 1 + 8 + 0 + 1 = 10 bit
+64 × 10 / 115200 ≈ 5.556 ms
+64 × 10 / 0.005 = 128000 baud</code></pre>
+<h3>Kuyruğun büyüdüğünü nasıl anlarsın?</h3>
+<p>Saniyede 200 paket, toplam 12.800 bayt geliyor. Hat ise kesintisiz iletimde bile saniyede yalnızca 11.520 bayt taşıyabiliyor. Bir saniyede 1.280 bayt birikir. Daha büyük tampon taşmayı geciktirir, aradaki hız farkı kalır.</p>
+<p>Hesaplayıcıda 230400 baud girerek aynı paketi dene. Hat süresi yaklaşık 2,78 ms’ye iner. İki cihazın bu hızı desteklediğini doğrulamak ve paketler arasındaki gerçek boşlukları ölçmek gerekir.</p>
+<a class="read" href="/tools.html#uart">Çerçeveyi incele<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://onlinedocs.microchip.com/oxy/GUID-EC8D3BAB-0B5E-454F-AB6E-6A7C91C6F103-en-US-3/GUID-585072A2-2328-4EDD-B24F-E2E7672632B5.html">Microchip · USART <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/adc.html">
+      <span>Sıradaki yazı</span>
+      <strong>1,65 volt neden 2048 olur?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

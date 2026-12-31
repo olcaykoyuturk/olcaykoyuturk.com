@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can you send 64 bytes in 5 milliseconds? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/uart-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/uart">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/uart-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/uart.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>UART</span>Olcay Koyutürk</div>
+      <h1>Can you send 64 bytes in 5 milliseconds?</h1>
+      <figure class="lesson" data-kind="uart">
+        <canvas aria-label="Can you send 64 bytes in 5 milliseconds?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Pause"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animation position">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>A sensor produces 64 bytes every 5 ms. A 115200 baud serial line uses 8N1 framing. The first few packets may arrive just fine while a queue quietly grows. Two extra bits around each byte explain why.</p>
+<h3>What one byte costs on the wire</h3>
+<p>The idle line is high. A start bit pulls it low. Eight data bits follow, least significant first. This example has no parity and one stop bit. Scrub the diagram to read 0x4F in transmission order.</p>
+<pre><code>8N1 → 1 + 8 + 0 + 1 = 10 bit
+64 × 10 / 115200 ≈ 5.556 ms
+64 × 10 / 0.005 = 128000 baud</code></pre>
+<h3>How do you spot a growing queue?</h3>
+<p>At 200 packets per second the input is 12,800 bytes per second. Even continuously busy, this line carries 11,520 bytes per second. The queue gains 1,280 bytes every second. More buffering only postpones overflow.</p>
+<p>Try 230400 baud in the calculator. Wire time drops to about 2.78 ms. Check that both endpoints support that rate and measure the actual gaps between packets.</p>
+<a class="read" href="/tools-en.html#uart">Inspect the frame<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://onlinedocs.microchip.com/oxy/GUID-EC8D3BAB-0B5E-454F-AB6E-6A7C91C6F103-en-US-3/GUID-585072A2-2328-4EDD-B24F-E2E7672632B5.html">Microchip · USART <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/adc-en.html">
+      <span>Next post</span>
+      <strong>Why does 1.65 volts become 2048?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

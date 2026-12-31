@@ -28,6 +28,12 @@
     <article>
       <div class="byline"><span>FFT</span>Olcay Koyutürk</div>
       <h1>50 ms’de bir yenilenen spektrogram</h1>
+      <figure class="lesson" data-kind="fft">
+        <canvas aria-label="50 ms’de bir yenilenen spektrogram"></canvas>
+        <figcaption><button class="transport-play" aria-label="Duraklat"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animasyon süresi">
+        <output aria-live="off"></output></figcaption>
+      </figure>
       <p>Netax’ta ses analizörünün grafiklerini 50 ms aralıklarla güncelledim. Bu aralıkta 44,1 kHz mikrofon akışından 2.205 yeni örnek geliyor. Peki her güncellemede sadece bu örneklere bakarsak ne olur?</p>
 <h3>Bir pencerenin süresi</h3>
 <p>2.205 örneklik bir FFT’de komşu frekans kutularının merkezleri arasında 20 Hz var. Kayan tamponun son 4.410 örneğini kullanırsak 100 ms’lik bir pencereye bakıyor ve aralığı 10 Hz’e indiriyoruz. Ekranı hâlâ 50 ms’de bir yenileyebiliriz.</p>
@@ -39,9 +45,9 @@ hz = np.fft.rfftfreq(n, d=1/44100)</code></pre>
 <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
 <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
     </article>
-    <a class="next-post" href="/blog/kavsak.html">
+    <a class="next-post" href="/blog/kol.html">
       <span>Sıradaki yazı</span>
-      <strong>İki robot aynı kavşağa gelirse</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+      <strong>Robot kolu bir hedefe nasıl uzanır?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
     </a>
   </main>
 </body>

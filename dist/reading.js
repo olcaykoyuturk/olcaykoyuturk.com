@@ -1,3 +1,5 @@
+import { illustrate } from './lesson.js'
+illustrate(document.querySelector('.lesson'))
 const bar = document.querySelector('#progress')
 function measure() {
   const length = document.documentElement.scrollHeight - innerHeight

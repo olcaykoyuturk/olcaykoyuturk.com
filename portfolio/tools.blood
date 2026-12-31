@@ -1,47 +1,115 @@
 namespace portfolio
 
+priv fn lab_url(en: bool) -> str {
+    tr(en,"/tools.html","/tools-en.html")
+}
+
+priv fn tools_page(en: bool) -> str {
+    let home = tr(en,"/","/en.html")
+    """
+    <!doctype html>
+    <html lang="${tr(en,"tr","en")}">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>${tr(en,"Gömülü sistem araçları","Embedded systems tools")} — Olcay Koyutürk</title>
+      <link rel="canonical" href="https://olcaykoyuturk.com/${tr(en,"tools","tools-en")}">
+      <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/tools">
+      <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/tools-en">
+      <link rel="icon" href="/mark.svg">
+      <link rel="stylesheet" href="/style.css">
+      <link rel="stylesheet" href="/fleet.css">
+      <link rel="stylesheet" href="/bench.css">
+      <script src="/prefs.js"></script>
+      <script type="module" src="/bench.js"></script>
+    </head>
+    <body class="bench">
+      <header class="stuck"><div class="wrap bar">
+        <a class="logo" href="$home" aria-label="Olcay Koyutürk">${mark()}</a>
+        <div class="actions">
+          <a class="all-posts" href="$home">${icon("right")}${tr(en,"Ana sayfa","Home")}</a>
+          <a href="${home}#blog">Blog</a>
+          <a class="lang" href="${lab_url(!en)}">${icon("globe")}${tr(en,"EN","TR")}</a>
+        </div>
+      </div></header>
+      <main>${tools(en)}</main>
+      <div role="status" id="status"></div>
+    </body></html>
+    """
+}
+
 priv fn tools(en: bool) -> str {
     """
-    <section id="tools" class="block"><div class="wrap">
-      <h2>${tr(en,"Araçlar","Tools")}</h2>
+    <section id="tools" class="wrap">
+      <h1>${tr(en,"Gömülü sistem araçları","Embedded systems tools")}</h1>
       <div class="lab">
         <div class="choose">
-          <button aria-pressed="true" aria-controls="uart">UART</button>
-          <button aria-pressed="false" aria-controls="adc">ADC</button>
-          <button id="bcd-42" aria-pressed="false" aria-controls="bits">${tr(en,"Bit editörü","Bit editor")}</button>
+          <button aria-pressed="true" aria-controls="arm"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h15M6 21l4-10M10 21l3-10m2-3 4 3 2-1m-2 1v3M9 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0M4 21v-3h8v3"/></svg>${tr(en,"Robot kolu","Robot arm")}</button>
+          <button aria-pressed="false" aria-controls="uart">${icon("wave")} UART</button>
+          <button aria-pressed="false" aria-controls="adc">${icon("meter")} ADC</button>
+          <button id="bcd-42" aria-pressed="false" aria-controls="bits"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M9 5h6v14H9z"/></svg>${tr(en,"Bit editörü","Bit editor")}</button>
         </div>
-        <div id="uart" class="tool">
-          <h3>${tr(en,"Seri iletim süresi","Serial transmission time")}</h3>
-          <p>${tr(en,"8N1 çerçevesinde her bayt için bir başlangıç, sekiz veri ve bir dur biti gönderilir. Çizim ilk baytı gösterir.","An 8N1 frame sends one start bit, eight data bits and one stop bit per byte. The trace shows the first byte.")}</p>
+        <div class="inspector">
+          <div class="scene"><canvas tabindex="0" aria-label="${tr(en,"3B modeli sürükleyerek veya ok tuşlarıyla döndür","Drag or use arrow keys to rotate the 3D model")}"></canvas></div>
+          <div class="viewbar">
+            <button id="animate" aria-pressed="true"></button>
+            <span class="view-help">${tr(en,"Döndürmek için sürükle","Drag to rotate")}</span>
+            <button id="closer" aria-label="${tr(en,"Yaklaş","Zoom in")}">+</button>
+            <button id="farther" aria-label="${tr(en,"Uzaklaş","Zoom out")}">−</button>
+            <button id="reorient" aria-label="${tr(en,"Görünümü sıfırla","Reset view")}">↺</button>
+          </div>
+        </div>
+        <div class="instruments">
+        <div id="arm" class="tool">
+          <h2>${tr(en,"İki eklemli robot kolu","Two-link robot arm")}</h2>
+          <p>${tr(en,"Omzu başlangıç noktası alarak hedefi değiştir. İlk bağlantı 120 mm, ikincisi 90 mm. Uç noktayı iki farklı dirsek konumuyla incele.","Move the target relative to the shoulder. The links measure 120 and 90 mm. Compare the two elbow positions for the same point.")}</p>
+          <div class="arm-sliders">
+            <label>X <output id="x-label"></output><input type="range" min="-210" max="210" id="target-x" value="140"></label>
+            <label>Y <output id="y-label"></output><input type="range" min="0" max="210" id="target-y" value="80"></label>
+          </div>
+          <label class="reverse"><input type="checkbox" id="elbow">${tr(en,"Dirsek yönünü değiştir","Reverse elbow")}</label>
+          <output id="angles"></output><div class="metric" id="reach"></div>
+        </div>
+        <div id="uart" class="tool" hidden>
+          <h2>${tr(en,"Seri iletim süresi","Serial transmission time")}</h2>
+          <p>${tr(en,"İlk baytın çerçevesini ve tüm paketin kesintisiz iletim süresini incele. Veri bitleri en düşük anlamlı bitten başlar.","Inspect the first byte and the wire time of a continuous packet. Data starts at the least significant bit.")}</p>
           <div class="fields">
             <label>Baud<input id="baud" type="number" min="1" max="100000000" required value="115200"></label>
             <label>${tr(en,"Bayt sayısı","Bytes")}<input id="count" type="number" min="1" max="100000000" required value="64"></label>
             <label>${tr(en,"İlk bayt (HEX)","First byte (HEX)")}<input id="data" value="4F" pattern="[A-Fa-f0-9]{1,2}" maxlength="2" required></label>
           </div>
+          <div class="fields">
+            <label>${tr(en,"Eşlik","Parity")}<select id="parity"><option value="N">${tr(en,"Yok","None")}</option><option value="E">${tr(en,"Çift","Even")}</option><option value="O">${tr(en,"Tek","Odd")}</option></select></label>
+            <label>${tr(en,"Dur biti","Stop bits")}<select id="stops"><option>1</option><option>2</option></select></label>
+          </div>
           <output id="duration"></output>
           <svg id="trace" viewBox="0 0 500 88" role="img" aria-label="8N1"></svg>
         </div>
         <div id="adc" class="tool" hidden>
-          <h3>${tr(en,"Gerilimden ADC koduna","Voltage to ADC code")}</h3>
+          <h2>${tr(en,"Gerilimden ADC koduna","Voltage to ADC code")}</h2>
           <p>${tr(en,"İdeal doğrusal model, 0 V ile referans arasını 0 ile 2ⁿ−1 arasına eşler. Referansı aşan değerler üst sınıra yuvarlanır.","An ideal linear model maps 0 V through the reference to 0 through 2ⁿ−1. Values above the reference clip to the highest code.")}</p>
           <div class="fields">
             <label>${tr(en,"Çözünürlük","Resolution")}<select id="resolution"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select></label>
             <label>Vref (V)<input type="number" min="0.001" max="100" step="any" value="3.3" required id="vref"></label>
             <label>Vin (V)<input type="number" min="0" max="100" step="any" value="1.65" required id="vin"></label>
           </div>
-          <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter>
+          <input type="range" id="sweep" min="0" max="1000" aria-label="${tr(en,"Giriş gerilimini değiştir","Sweep input voltage")}">
+          <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter><div class="metric" id="step-size"></div>
         </div>
         <div id="bits" class="tool" hidden>
-          <h3>${tr(en,"16 bitlik yazmaç","16-bit register")}</h3>
+          <h2>${tr(en,"16 bitlik yazmaç","16-bit register")}</h2>
           <p>${tr(en,"Bir bite dokun veya ondalık değeri değiştir. En düşük anlamlı bit sağda.","Toggle a bit or change the decimal value. The least significant bit is on the right.")}</p>
           <div class="fields"><label>DEC<input id="register" type="number" min="0" max="65535" required value="2026"></label>
+            <label>HEX<input id="hex-input" maxlength="4" pattern="[a-fA-F0-9]{1,4}" value="07EA" required></label>
             <button class="button" data-copy-bit>${icon("copy")}${tr(en,"HEX kopyala","Copy HEX")}</button>
           </div>
           <output id="hex"></output><div class="switches"></div>
-          <output id="bcd-value"></output>
+          <output id="bcd-value"></output><div class="metric" id="bytes"></div>
         </div>
         <div class="error" role="alert"></div>
+        <div class="lab-end"><button id="reset-tool">${tr(en,"Sıfırla","Reset")}</button><a id="learn">${tr(en,"İlgili yazı","Read the article")}${icon("right")}</a></div>
+        </div>
       </div>
-    </div></section>
+    </section>
     """
 }

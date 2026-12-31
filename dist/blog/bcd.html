@@ -28,6 +28,12 @@
     <article>
       <div class="byline"><span>M-Bus</span>Olcay Koyutürk</div>
       <h1>0x42 neden bazen 66, bazen 42?</h1>
+      <figure class="lesson" data-kind="bcd">
+        <canvas aria-label="0x42 neden bazen 66, bazen 42?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Duraklat"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animasyon süresi">
+        <output aria-live="off"></output></figcaption>
+      </figure>
       <p>Teksan’da sayaç okumalarını işlerken karşılaştığım veri tiplerinden biri BCD’ydi. Örneğin 0x42 baytını işaretsiz tam sayı olarak okursanız 66 elde edersiniz. İki basamaklı BCD olarak okursanız sonuç 42 olur.</p>
 <h3>Önce alanın tipini oku</h3>
 <p>M-Bus veri kaydındaki DIF alanının alt dört biti veri biçimini belirtir. 0001 bir baytlık tam sayı, 1001 ise iki basamaklı BCD anlamına gelir. İkisi de aynı uzunlukta olduğundan yalnızca bayt sayısına bakmak yanıltıcıdır.</p>
@@ -38,7 +44,7 @@
     return 10 * hi + lo</code></pre>
 <h3>Geçersiz değer sıfır değildir</h3>
 <p>Bu örnek yalnızca iki işaretsiz ondalık basamağı kabul eder. 0xFA gelirse özel kodları ve hata durumlarını ayrıca ele almak gerekir. Böyle bir okumayı sıfır olarak kaydetmek tüketim grafiğinde sahte bir düşüş oluşturur.</p>
-<a class="read" href="/#bcd-42">0x42’yi bit editöründe dene<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="/tools.html#bcd-42">0x42’yi bit editöründe dene<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
 <a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
     </article>
     <a class="next-post" href="/blog/fft.html">

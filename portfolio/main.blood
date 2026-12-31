@@ -27,7 +27,7 @@ priv fn header(en: bool) -> str {
           <a href="#projects">${tr(en,"Projeler","Projects")}</a>
           <a href="#experience">${tr(en,"Deneyim","Experience")}</a>
           <a href="#blog">Blog</a>
-          <a href="#tools">${tr(en,"Araçlar","Tools")}</a>
+          <a href="${lab_url(en)}">${tr(en,"Araçlar","Tools")}</a>
           <a href="#contact" class="mobile-contact">${tr(en,"İletişim","Contact")}</a>
         </nav>
         <div class="actions">
@@ -131,7 +131,7 @@ priv fn page(en: bool) -> str {
     </head>
     <body>
       ${header(en)}
-      <main id="main">${hero(en)}${projects(en)}${experience(en)}${blog(en)}${tools(en)}</main>
+      <main id="main">${hero(en)}${projects(en)}${experience(en)}${blog(en)}</main>
       ${footer(en)}
     </body>
     </html>
@@ -144,11 +144,19 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(resume(en))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(tools_page(en))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(reading(en,arm_note(en),uart_note(en)))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(reading(en,uart_note(en),adc_note(en)))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
+        std.sys.Stdio.write_out(reading(en,adc_note(en),crossing_note(en)))?
+        std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(reading(en,crossing_note(en),bcd_note(en)))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
         std.sys.Stdio.write_out(reading(en,bcd_note(en),fft_note(en)))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
-        std.sys.Stdio.write_out(reading(en,fft_note(en),crossing_note(en)))?
+        std.sys.Stdio.write_out(reading(en,fft_note(en),arm_note(en)))?
         std.sys.Stdio.write_out("\n<!--PAGE-->\n")?
     }
 }

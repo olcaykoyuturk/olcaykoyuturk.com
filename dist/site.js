@@ -1,5 +1,5 @@
 import { startBoard } from './board.js'
-import { startLab } from './tools.js'
+import { loadEngine } from './engine.js'
 import { drawFleet } from './fleet.js'
 import { bootGame } from './game.js'
 import { ripple } from './ripple.js'
@@ -50,7 +50,7 @@ document.addEventListener('keydown', (e) => {
     menu.focus()
   }
 })
-const navlinks = all('nav a:not(.mobile-contact)')
+const navlinks = all('nav a[href^="#"]:not(.mobile-contact)')
 const sections = navlinks.map((a) => $(a.hash))
 function updateSection() {
   const y = scrollY
@@ -67,10 +67,8 @@ function updateSection() {
 }
 updateSection()
 window.addEventListener('scroll', updateSection, { passive: true })
-window.addEventListener('resize', () => {
-  updateSection()
-  toggleMenu(false)
-})
+window.addEventListener('resize', updateSection)
+matchMedia('(max-width:920px)').addEventListener('change', () => toggleMenu(false))
 const lang = $('.lang')
 const langHref = lang.getAttribute('href')
 function syncLang() {
@@ -152,6 +150,10 @@ $('[data-copy]').onclick = (e) => copy(e.currentTarget.dataset.copy)
 
 // Hash links are shareable, and Back returns to the exact list position.
 function syncDialog() {
+  if (['#tools', '#bcd-42', '#adc', '#uart', '#bits', '#arm'].includes(location.hash)) {
+    location.replace(toolsUrl + (location.hash === '#tools' ? '' : location.hash))
+    return
+  }
   const article = all('.note').find((link) => location.hash === '#' + link.dataset.post)
   if (article) {
     location.replace(article.href)
@@ -197,22 +199,13 @@ for (const dialog of all('dialog')) {
       close()
   }
 }
+const toolsUrl = $('nav a[href*="tools"]').href
 window.addEventListener('popstate', syncDialog)
 window.addEventListener('hashchange', syncDialog)
 syncDialog()
 drawFleet($('.diagram'), txt)
-const engine = startLab(txt, copy)
-window.addEventListener('aurora', () => {
-  const bonus = $('[data-color="aurora"]')
-  if (!bonus.hidden) return
-  bonus.hidden = false
-  try {
-    localStorage.setItem('ok.aurora', '1')
-  } catch {}
-  save('theme', 'aurora')
-  appearance()
-  status(txt('OK · Aurora teması açıldı', 'OK · Aurora theme unlocked'))
-})
+const engine = loadEngine().catch(() => null)
+window.addEventListener('fleet-code', () => location.assign(toolsUrl + '#mission'))
 startBoard(engine)
 ripple($('#ripple'))
 $('.fleet-map').onclick = async () => {

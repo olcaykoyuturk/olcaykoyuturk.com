@@ -28,6 +28,12 @@
     <article>
       <div class="byline"><span>FFT</span>Olcay Koyutürk</div>
       <h1>A spectrogram that refreshes every 50 ms</h1>
+      <figure class="lesson" data-kind="fft">
+        <canvas aria-label="A spectrogram that refreshes every 50 ms"></canvas>
+        <figcaption><button class="transport-play" aria-label="Pause"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animation position">
+        <output aria-live="off"></output></figcaption>
+      </figure>
       <p>At Netax I refreshed the analyser plots every 50 ms. At 44.1 kHz the microphone produces 2,205 new samples in that interval. What if we only analyse those samples on each refresh?</p>
 <h3>Window duration</h3>
 <p>For a 2,205-sample FFT, the centres of adjacent frequency bins are 20 Hz apart. Taking the last 4,410 samples from a rolling buffer gives a 100 ms window and 10 Hz spacing. The display can still refresh every 50 ms.</p>
@@ -39,9 +45,9 @@ hz = np.fft.rfftfreq(n, d=1/44100)</code></pre>
 <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html">NumPy · rfftfreq <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
 <a class="read" href="https://numpy.org/doc/stable/reference/generated/numpy.hanning.html">NumPy · Hann <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
     </article>
-    <a class="next-post" href="/blog/kavsak-en.html">
+    <a class="next-post" href="/blog/kol-en.html">
       <span>Next post</span>
-      <strong>When two robots reach the same junction</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+      <strong>How does a robot arm reach a target?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
     </a>
   </main>
 </body>

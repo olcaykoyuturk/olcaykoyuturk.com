@@ -1,0 +1,58 @@
+namespace portfolio
+
+priv fn arm_note(en: bool) -> Article {
+    let body = """
+    <p>${tr(en,"Bir küpün merkezini kamerayla buldun. Robotun omzuna göre hedef 140 mm ileride, 80 mm yukarıda. Servo sürücüsü ise iki açı bekliyor. Bu noktadan açılara nasıl geçersin?","A camera locates a cube 140 mm forward and 80 mm above a robot’s shoulder. The servo controller expects two angles. How do you turn a point into a pair of commands?")}</p>
+    <h3>${tr(en,"Önce erişim sınırı","Start with reach")}</h3>
+    <p>${tr(en,"Düzlemde dönen, 120 ve 90 mm uzunluğunda iki bağlantı düşün. Kol düzken erişim 210 mm. Tam katlandığında uç, omuzdan hâlâ 30 mm uzakta. Hedefin uzaklığı yaklaşık 161,2 mm olduğundan bu iki sınırın içinde kalıyor.","Consider two links measuring 120 and 90 mm in a plane. They reach 210 mm when straight. Fully folded, the tip is still 30 mm from the shoulder. Our target is about 161.2 mm away, inside both limits.")}</p>
+    <pre><code>r = hypot(x, y)
+    |L₁ − L₂| ≤ r ≤ L₁ + L₂
+    c = (r² − L₁² − L₂²) / (2 L₁ L₂)
+    q₂ = ±acos(c)
+    q₁ = atan2(y, x) − atan2(L₂ sin(q₂),
+                           L₁ + L₂ cos(q₂))</code></pre>
+    <h3>${tr(en,"Aynı noktaya iki yol","Two ways to the same point")}</h3>
+    <p>${tr(en,"Dirsek açısının işaretini değiştirince uç aynı noktada kalıyor, dirsek omuzla hedefi birleştiren doğrunun diğer tarafına geçiyor. Bir çözüm masaya çarpabilir. Diğeri bir önceki konumdan gereksiz yere uzun bir hareket isteyebilir.","Changing the elbow angle’s sign leaves the tip in place and puts the elbow on the other side of the shoulder-to-target line. One solution could hit the table. The other could require a long move from the previous pose.")}</p>
+    <p>${tr(en,"Robot kolu aracında dirsek yönünü değiştir. Sonra X’i 210 mm yapıp Y’yi 0’a indir. Kol düzleştiğinde iki çözüm birleşir. Bu noktaya yakınken küçük bir konum değişimi büyük bir açı farkı yaratabilir. Model, mekanik eklem sınırlarını ve çarpışmaları hesaba katmıyor.","Switch elbow direction in the model. Then set X to 210 mm and Y to 0. The solutions meet as the arm straightens. Nearby, a small change in position can mean a large change in angle. The model omits joint limits and collisions.")}</p>
+    <a class="read" href="${lab_url(en)}#arm">${tr(en,"3B kolda dene","Try the 3D arm")}${icon("right")}</a>
+    <a class="read" href="https://motion.cs.illinois.edu/RoboticSystems/InverseKinematics.html">Robotic Systems · IK ${icon("out")}</a>
+    """
+    Article { id: "kol", tag: tr(en,"Robotik","Robotics"), title: tr(en,"Robot kolu bir hedefe nasıl uzanır?","How does a robot arm reach a target?"), body: body }
+}
+
+priv fn uart_note(en: bool) -> Article {
+    let body = """
+    <p>${tr(en,"Sensör her 5 ms’de 64 bayt üretiyor. Seri hat 115200 baud ve 8N1 olarak ayarlı. İlk birkaç paketin sorunsuz ulaştığını görsen de kuyruk büyüyebilir. Sebebi, veri baytının etrafındaki iki bit.","A sensor produces 64 bytes every 5 ms. A 115200 baud serial line uses 8N1 framing. The first few packets may arrive just fine while a queue quietly grows. Two extra bits around each byte explain why.")}</p>
+    <h3>${tr(en,"Bir baytın hattaki maliyeti","What one byte costs on the wire")}</h3>
+    <p>${tr(en,"Hat boşta yüksek seviyede bekler. Başlangıç biti hattı aşağı çeker. Ardından en düşük anlamlı bitten başlayarak sekiz veri biti gelir. Bu örnekte eşlik biti yok, bir dur biti var. Animasyonda 0x4F baytını zaman çizgisi üzerinde bu sırayla okuyabilirsin.","The idle line is high. A start bit pulls it low. Eight data bits follow, least significant first. This example has no parity and one stop bit. Scrub the diagram to read 0x4F in transmission order.")}</p>
+    <pre><code>8N1 → 1 + 8 + 0 + 1 = 10 bit
+    64 × 10 / 115200 ≈ 5.556 ms
+    64 × 10 / 0.005 = 128000 baud</code></pre>
+    <h3>${tr(en,"Kuyruğun büyüdüğünü nasıl anlarsın?","How do you spot a growing queue?")}</h3>
+    <p>${tr(en,"Saniyede 200 paket, toplam 12.800 bayt geliyor. Hat ise kesintisiz iletimde bile saniyede yalnızca 11.520 bayt taşıyabiliyor. Bir saniyede 1.280 bayt birikir. Daha büyük tampon taşmayı geciktirir, aradaki hız farkı kalır.","At 200 packets per second the input is 12,800 bytes per second. Even continuously busy, this line carries 11,520 bytes per second. The queue gains 1,280 bytes every second. More buffering only postpones overflow.")}</p>
+    <p>${tr(en,"Hesaplayıcıda 230400 baud girerek aynı paketi dene. Hat süresi yaklaşık 2,78 ms’ye iner. İki cihazın bu hızı desteklediğini doğrulamak ve paketler arasındaki gerçek boşlukları ölçmek gerekir.","Try 230400 baud in the calculator. Wire time drops to about 2.78 ms. Check that both endpoints support that rate and measure the actual gaps between packets.")}</p>
+    <a class="read" href="${lab_url(en)}#uart">${tr(en,"Çerçeveyi incele","Inspect the frame")}${icon("right")}</a>
+    <a class="read" href="https://onlinedocs.microchip.com/oxy/GUID-EC8D3BAB-0B5E-454F-AB6E-6A7C91C6F103-en-US-3/GUID-585072A2-2328-4EDD-B24F-E2E7672632B5.html">Microchip · USART ${icon("out")}</a>
+    """
+    Article { id: "uart", tag: "UART", title: tr(en,"64 bayt, 5 milisaniyeye sığar mı?","Can you send 64 bytes in 5 milliseconds?"), body: body }
+}
+
+priv fn adc_note(en: bool) -> Article {
+    let body = """
+    <p>${tr(en,"3,3 V referansla çalışan 12 bitlik bir ADC’ye 1,65 V uyguladığını düşün. Gerilim tam ortada. Kod aralığının ortası ise 2047,5. Ekranda neden 2048 görüyorsun?","Consider a 12-bit ADC with a 3.3 V reference. An input of 1.65 V sits exactly halfway up the range. The midpoint of the output codes is 2047.5. Why does the display show 2048?")}</p>
+    <h3>${tr(en,"Kod sayısı ve son kod","Code count and last code")}</h3>
+    <p>${tr(en,"12 bit ile 4096 farklı değer yazılabilir. Saymaya sıfırdan başladığımız için son kod 4095’tir. Buradaki hesaplayıcı iki uç noktayı eşler, aradaki değeri en yakın tam sayıya yuvarlar. Yarım adımlar üst koda gider.","Twelve bits represent 4096 values. Counting from zero makes the last code 4095. This calculator maps the two endpoints and rounds the result to the nearest integer, with ties going up.")}</p>
+    <pre><code>Vin  = 1.65 V
+    Vref = 3.30 V
+    code = round(1.65 / 3.30 × 4095)
+         = 2048
+    Vout ≈ 2048 × 3.30 / 4095
+         ≈ 1.650403 V</code></pre>
+    <h3>${tr(en,"Gerçekte hangi adımı kullanmalı?","Which step applies to a real converter?")}</h3>
+    <p>${tr(en,"Eşit genişlikte 4096 aralığa bölünen ideal bir dönüştürücüde bir aralık 3,3 V / 4096’dır. Uç noktaları eşleyen gösterimdeyse komşu kodlara atanan gerilimler 3,3 V / 4095 kadar ayrılır. Bir veri sayfasını okurken ilk geçişin konumuna ve doygunluk sınırına bak.","For an ideal converter with 4096 equal bins, each bin spans 3.3 V / 4096. With endpoint scaling, adjacent displayed voltages differ by 3.3 V / 4095. Check the first transition and saturation threshold in the device’s data sheet.")}</p>
+    <p>${tr(en,"Çizimde basamakları görebilmen için 4 bit kullandım. ADC aracında aynı gerilimi 8 ve 12 bitle karşılaştır. Ardından giriş değerini referansın üstüne çıkar. Simülasyonda son kod sabit kalır. Bu sınır, fiziksel girişin izin verilen gerilimini belirtmez.","The plot uses four bits to make the steps visible. Compare the same input at 8 and 12 bits in the lab, then raise the simulated input above the reference. The code stops increasing. This clipping threshold says nothing about a physical pin’s voltage rating.")}</p>
+    <a class="read" href="${lab_url(en)}#adc">${tr(en,"Gerilimi değiştir","Adjust the voltage")}${icon("right")}</a>
+    <a class="read" href="https://www.analog.com/media/cn/training-seminars/design-handbooks/MixedSignal_Sect2.pdf">Analog Devices · ADC ${icon("out")}</a>
+    """
+    Article { id: "adc", tag: "ADC", title: tr(en,"1,65 volt neden 2048 olur?","Why does 1.65 volts become 2048?"), body: body }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1,65 volt neden 2048 olur? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/adc">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/adc">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/adc-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/adc-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>EN</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>ADC</span>Olcay Koyutürk</div>
+      <h1>1,65 volt neden 2048 olur?</h1>
+      <figure class="lesson" data-kind="adc">
+        <canvas aria-label="1,65 volt neden 2048 olur?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Duraklat"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animasyon süresi">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>3,3 V referansla çalışan 12 bitlik bir ADC’ye 1,65 V uyguladığını düşün. Gerilim tam ortada. Kod aralığının ortası ise 2047,5. Ekranda neden 2048 görüyorsun?</p>
+<h3>Kod sayısı ve son kod</h3>
+<p>12 bit ile 4096 farklı değer yazılabilir. Saymaya sıfırdan başladığımız için son kod 4095’tir. Buradaki hesaplayıcı iki uç noktayı eşler, aradaki değeri en yakın tam sayıya yuvarlar. Yarım adımlar üst koda gider.</p>
+<pre><code>Vin  = 1.65 V
+Vref = 3.30 V
+code = round(1.65 / 3.30 × 4095)
+     = 2048
+Vout ≈ 2048 × 3.30 / 4095
+     ≈ 1.650403 V</code></pre>
+<h3>Gerçekte hangi adımı kullanmalı?</h3>
+<p>Eşit genişlikte 4096 aralığa bölünen ideal bir dönüştürücüde bir aralık 3,3 V / 4096’dır. Uç noktaları eşleyen gösterimdeyse komşu kodlara atanan gerilimler 3,3 V / 4095 kadar ayrılır. Bir veri sayfasını okurken ilk geçişin konumuna ve doygunluk sınırına bak.</p>
+<p>Çizimde basamakları görebilmen için 4 bit kullandım. ADC aracında aynı gerilimi 8 ve 12 bitle karşılaştır. Ardından giriş değerini referansın üstüne çıkar. Simülasyonda son kod sabit kalır. Bu sınır, fiziksel girişin izin verilen gerilimini belirtmez.</p>
+<a class="read" href="/tools.html#adc">Gerilimi değiştir<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://www.analog.com/media/cn/training-seminars/design-handbooks/MixedSignal_Sect2.pdf">Analog Devices · ADC <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/kavsak.html">
+      <span>Sıradaki yazı</span>
+      <strong>İki robot aynı kavşağa gelirse</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

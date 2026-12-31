@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why does 1.65 volts become 2048? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/adc-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/adc">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/adc-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/adc.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>ADC</span>Olcay Koyutürk</div>
+      <h1>Why does 1.65 volts become 2048?</h1>
+      <figure class="lesson" data-kind="adc">
+        <canvas aria-label="Why does 1.65 volts become 2048?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Pause"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animation position">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>Consider a 12-bit ADC with a 3.3 V reference. An input of 1.65 V sits exactly halfway up the range. The midpoint of the output codes is 2047.5. Why does the display show 2048?</p>
+<h3>Code count and last code</h3>
+<p>Twelve bits represent 4096 values. Counting from zero makes the last code 4095. This calculator maps the two endpoints and rounds the result to the nearest integer, with ties going up.</p>
+<pre><code>Vin  = 1.65 V
+Vref = 3.30 V
+code = round(1.65 / 3.30 × 4095)
+     = 2048
+Vout ≈ 2048 × 3.30 / 4095
+     ≈ 1.650403 V</code></pre>
+<h3>Which step applies to a real converter?</h3>
+<p>For an ideal converter with 4096 equal bins, each bin spans 3.3 V / 4096. With endpoint scaling, adjacent displayed voltages differ by 3.3 V / 4095. Check the first transition and saturation threshold in the device’s data sheet.</p>
+<p>The plot uses four bits to make the steps visible. Compare the same input at 8 and 12 bits in the lab, then raise the simulated input above the reference. The code stops increasing. This clipping threshold says nothing about a physical pin’s voltage rating.</p>
+<a class="read" href="/tools-en.html#adc">Adjust the voltage<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://www.analog.com/media/cn/training-seminars/design-handbooks/MixedSignal_Sect2.pdf">Analog Devices · ADC <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/kavsak-en.html">
+      <span>Next post</span>
+      <strong>When two robots reach the same junction</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

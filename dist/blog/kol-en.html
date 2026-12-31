@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How does a robot arm reach a target? — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/blog/kol-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/blog/kol">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/blog/kol-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/reading.js"></script>
+</head>
+<body class="reading">
+  <header class="stuck">
+    <div class="wrap bar">
+      <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+      <div class="actions">
+        <a href="/en.html#blog" class="all-posts"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Blog</a>
+        <a class="lang" href="/blog/kol.html" hreflang="tr"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main>
+    <article>
+      <div class="byline"><span>Robotics</span>Olcay Koyutürk</div>
+      <h1>How does a robot arm reach a target?</h1>
+      <figure class="lesson" data-kind="kol">
+        <canvas aria-label="How does a robot arm reach a target?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Pause"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animation position">
+        <output aria-live="off"></output></figcaption>
+      </figure>
+      <p>A camera locates a cube 140 mm forward and 80 mm above a robot’s shoulder. The servo controller expects two angles. How do you turn a point into a pair of commands?</p>
+<h3>Start with reach</h3>
+<p>Consider two links measuring 120 and 90 mm in a plane. They reach 210 mm when straight. Fully folded, the tip is still 30 mm from the shoulder. Our target is about 161.2 mm away, inside both limits.</p>
+<pre><code>r = hypot(x, y)
+|L₁ − L₂| ≤ r ≤ L₁ + L₂
+c = (r² − L₁² − L₂²) / (2 L₁ L₂)
+q₂ = ±acos(c)
+q₁ = atan2(y, x) − atan2(L₂ sin(q₂),
+                       L₁ + L₂ cos(q₂))</code></pre>
+<h3>Two ways to the same point</h3>
+<p>Changing the elbow angle’s sign leaves the tip in place and puts the elbow on the other side of the shoulder-to-target line. One solution could hit the table. The other could require a long move from the previous pose.</p>
+<p>Switch elbow direction in the model. Then set X to 210 mm and Y to 0. The solutions meet as the arm straightens. Nearby, a small change in position can mean a large change in angle. The model omits joint limits and collisions.</p>
+<a class="read" href="/tools-en.html#arm">Try the 3D arm<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="https://motion.cs.illinois.edu/RoboticSystems/InverseKinematics.html">Robotic Systems · IK <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
+    </article>
+    <a class="next-post" href="/blog/uart-en.html">
+      <span>Next post</span>
+      <strong>Can you send 64 bytes in 5 milliseconds?</strong><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>
+    </a>
+  </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 [build]
   # Blood and Chrome produce the tested bundle before it reaches Git.
   publish = "dist"
-  command = "for file in index.html en.html blog/kavsak.html blog/kavsak-en.html blog/bcd.html blog/bcd-en.html blog/fft.html blog/fft-en.html lab.wasm Olcay-Koyuturk-TR.pdf Olcay-Koyuturk-EN.pdf quadruped.js carousel.js transit.js gestures.js ripple.js reading.js robot.webp humanoid.webp rover.webp drone.webp; do test -s dist/$file || exit 1; done"
+  command = "for file in index.html en.html tools.html tools-en.html bench.js tools.js bench.css engine.js kinematics.js lesson.js blog/kol.html blog/kol-en.html blog/adc.html blog/adc-en.html blog/uart.html blog/uart-en.html blog/kavsak.html blog/kavsak-en.html blog/bcd.html blog/bcd-en.html blog/fft.html blog/fft-en.html lab.wasm Olcay-Koyuturk-TR.pdf Olcay-Koyuturk-EN.pdf quadruped.js carousel.js transit.js gestures.js ripple.js reading.js robot.webp humanoid.webp rover.webp drone.webp; do test -s dist/$file || exit 1; done"
 
 [build.environment]
   NPM_FLAGS = "--omit=dev --no-audit --no-fund"

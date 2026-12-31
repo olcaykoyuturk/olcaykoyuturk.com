@@ -26,7 +26,7 @@
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
       <a href="#blog">Blog</a>
-      <a href="#tools">Tools</a>
+      <a href="/tools-en.html">Tools</a>
       <a href="#contact" class="mobile-contact">Contact</a>
     </nav>
     <div class="actions">
@@ -117,55 +117,28 @@
 </dialog>
 </div></section><section id="experience" class="block">
   <button id="ripple" aria-label="Tap or hold the particles"><canvas aria-hidden="true"></canvas></button>
-  <div class="wrap split">
-  <div><h2>Experience</h2><a class="read" download href="Olcay-Koyuturk-EN.pdf"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg>Download CV</a></div>
-  <div>
-    <div class="job"><span>Jun – Aug 2025</span><div><h3>Teksan</h3><strong>Software engineering intern</strong><p>I wrote a Python desktop application to read eight water meters over M-Bus. I implemented frame construction, checksums and BCD decoding from scratch.</p></div></div>
-    <div class="job"><span>Jul – Sep 2024</span><div><h3>Netax Technologies</h3><strong>Software engineering intern</strong><p>I built a seven-module audio analysis application for a 44.1 kHz microphone stream. I refreshed oscilloscope, FFT, octave band and spectrogram plots every 50 ms from a rolling buffer.</p></div></div>
-    <div class="job"><span>2026</span><div><h3>Istanbul Atlas University</h3><strong>BSc in Software Engineering</strong><p>For my graduation project, CubeFleet, I coordinated two autonomous robots on a shared floor.</p></div></div>
+  <div class="wrap history">
+    <div class="section-top"><h2>Experience and education</h2>
+      <a class="read" download href="Olcay-Koyuturk-EN.pdf"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download"/></svg>Download CV</a>
+    </div>
+    <div class="job">
+      <span>Jun – Aug 2025</span>
+      <div><h3>Teksan</h3><strong>Software Engineering Intern</strong></div>
+      <p>I built a desktop application to poll eight water meters over M-Bus. I implemented frame validation and BCD decoding, then used the readings stored in SQLite to generate eight consumption reports.</p>
+    </div>
+    <div class="job">
+      <span>Jul – Sep 2024</span>
+      <div><h3>Netax Technologies</h3><strong>Software Engineering Intern</strong></div>
+      <p>I built a seven-module audio analyser for a 44.1 kHz microphone stream. A rolling buffer refreshed the oscilloscope and spectrogram every 50 ms. I added frequency sweeps and WAV export to the signal generator.</p>
+    </div>
+    <div class="job university">
+      <span>Education · 2026</span>
+      <div><h3>Istanbul Atlas University</h3><strong>BSc in Software Engineering</strong></div>
+      <p>For my graduation project, CubeFleet, I coordinated two autonomous robots moving cargo on a shared floor. I integrated machine vision, arm control and route planning.</p>
+    </div>
   </div>
-</div></section><section id="blog" class="block"><div class="wrap">
-  <h2>Blog</h2><a class="note" href="/blog/kavsak-en.html" data-post="kavsak" target="_blank" rel="noopener" title="Open in a new tab"><span>Robotics</span><h3>When two robots reach the same junction</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a><a class="note" href="/blog/bcd-en.html" data-post="bcd" target="_blank" rel="noopener" title="Open in a new tab"><span>M-Bus</span><h3>Why can 0x42 mean either 66 or 42?</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a><a class="note" href="/blog/fft-en.html" data-post="fft" target="_blank" rel="noopener" title="Open in a new tab"><span>FFT</span><h3>A spectrogram that refreshes every 50 ms</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
-</div></section><section id="tools" class="block"><div class="wrap">
-  <h2>Tools</h2>
-  <div class="lab">
-    <div class="choose">
-      <button aria-pressed="true" aria-controls="uart">UART</button>
-      <button aria-pressed="false" aria-controls="adc">ADC</button>
-      <button id="bcd-42" aria-pressed="false" aria-controls="bits">Bit editor</button>
-    </div>
-    <div id="uart" class="tool">
-      <h3>Serial transmission time</h3>
-      <p>An 8N1 frame sends one start bit, eight data bits and one stop bit per byte. The trace shows the first byte.</p>
-      <div class="fields">
-        <label>Baud<input id="baud" type="number" min="1" max="100000000" required value="115200"></label>
-        <label>Bytes<input id="count" type="number" min="1" max="100000000" required value="64"></label>
-        <label>First byte (HEX)<input id="data" value="4F" pattern="[A-Fa-f0-9]{1,2}" maxlength="2" required></label>
-      </div>
-      <output id="duration"></output>
-      <svg id="trace" viewBox="0 0 500 88" role="img" aria-label="8N1"></svg>
-    </div>
-    <div id="adc" class="tool" hidden>
-      <h3>Voltage to ADC code</h3>
-      <p>An ideal linear model maps 0 V through the reference to 0 through 2ⁿ−1. Values above the reference clip to the highest code.</p>
-      <div class="fields">
-        <label>Resolution<select id="resolution"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select></label>
-        <label>Vref (V)<input type="number" min="0.001" max="100" step="any" value="3.3" required id="vref"></label>
-        <label>Vin (V)<input type="number" min="0" max="100" step="any" value="1.65" required id="vin"></label>
-      </div>
-      <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter>
-    </div>
-    <div id="bits" class="tool" hidden>
-      <h3>16-bit register</h3>
-      <p>Toggle a bit or change the decimal value. The least significant bit is on the right.</p>
-      <div class="fields"><label>DEC<input id="register" type="number" min="0" max="65535" required value="2026"></label>
-        <button class="button" data-copy-bit><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg>Copy HEX</button>
-      </div>
-      <output id="hex"></output><div class="switches"></div>
-      <output id="bcd-value"></output>
-    </div>
-    <div class="error" role="alert"></div>
-  </div>
+</section><section id="blog" class="block"><div class="wrap">
+  <h2>Blog</h2><a class="note" href="/blog/kol-en.html" data-post="kol"><span>Robotics</span><h3>How does a robot arm reach a target?</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a><a class="note" href="/blog/uart-en.html" data-post="uart"><span>UART</span><h3>Can you send 64 bytes in 5 milliseconds?</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a><a class="note" href="/blog/adc-en.html" data-post="adc"><span>ADC</span><h3>Why does 1.65 volts become 2048?</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a><a class="note" href="/blog/kavsak-en.html" data-post="kavsak"><span>Robotics</span><h3>When two robots reach the same junction</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a><a class="note" href="/blog/bcd-en.html" data-post="bcd"><span>M-Bus</span><h3>Why can 0x42 mean either 66 or 42?</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a><a class="note" href="/blog/fft-en.html" data-post="fft"><span>FFT</span><h3>A spectrogram that refreshes every 50 ms</h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
 </div></section></main>
   <footer id="contact"><div class="wrap">
   <h2>Contact</h2>

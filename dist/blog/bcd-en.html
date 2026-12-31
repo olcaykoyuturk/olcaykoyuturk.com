@@ -28,6 +28,12 @@
     <article>
       <div class="byline"><span>M-Bus</span>Olcay Koyutürk</div>
       <h1>Why can 0x42 mean either 66 or 42?</h1>
+      <figure class="lesson" data-kind="bcd">
+        <canvas aria-label="Why can 0x42 mean either 66 or 42?"></canvas>
+        <figcaption><button class="transport-play" aria-label="Pause"></button>
+        <input type="range" min="0" max="1000" value="0" aria-label="Animation position">
+        <output aria-live="off"></output></figcaption>
+      </figure>
       <p>One of the formats I encountered in the meter readings at Teksan was BCD. As an unsigned integer, the byte 0x42 has a value of 66. As two packed decimal digits, it reads 42.</p>
 <h3>Read the field type first</h3>
 <p>The low four bits of the M-Bus DIF describe the data format. 0001 denotes an eight-bit integer, while 1001 denotes two BCD digits. The byte count alone cannot distinguish them.</p>
@@ -38,7 +44,7 @@
     return 10 * hi + lo</code></pre>
 <h3>An invalid value is different from zero</h3>
 <p>This example accepts just two unsigned decimal digits. A value such as 0xFA needs separate handling for special codes or errors. Saving it as a zero would create a false drop on a consumption chart.</p>
-<a class="read" href="/en.html#bcd-42">Try 0x42 in the bit editor<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
+<a class="read" href="/tools-en.html#bcd-42">Try 0x42 in the bit editor<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a>
 <a class="read" href="https://m-bus.com/documentation-wired/06-application-layer">M-Bus · Application Layer <svg class="icon" aria-hidden="true"><use href="/icons.svg#out"/></svg></a>
     </article>
     <a class="next-post" href="/blog/fft-en.html">

@@ -1,9 +1,11 @@
+export { inspector } from './inspector.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { humanoid, rover, drone, pulse } from './vehicles.js'
 import { createField } from './field.js'
+import { contactEffects } from './contact.js'
 
 const pi = Math.PI
 const V = (...coords) => new T.Vector3(...coords)
@@ -121,6 +123,9 @@ export function buildRobot(canvas, accent) {
     return new T.CanvasTexture(el)
   }
   const haze = haloTexture()
+  const traces = contactEffects(T, scene, renderer, light.color, haze)
+  const contacts = []
+  const emit = (node, type, dir = 1) => contacts.push({ node, type, dir })
   function ground(color, opacity, u, v, w, d, h = 0.001) {
     const p = part(
       scene,
@@ -255,6 +260,20 @@ export function buildRobot(canvas, accent) {
     barrel(mast, carbon, 0, 0.398, 0, 0.024, 0.066, 'y')
     barrel(mast, light, 0, 0.427, 0, 0.024, 0.011, 'y')
   }
+  // Two removable rails with captive screws and a recessed sensor hatch.
+  for (const s of [-1, 1]) {
+    const z = s * 0.329
+    box(frame, carbon, -0.065, 0.369, z, 1.88, 0.059, 0.069, 0.021)
+    box(frame, rim, -0.056, 0.401, z, 1.71, 0.011, 0.035, 0.005)
+    for (const x of [-0.91, -0.702, 0.574, 0.81]) {
+      barrel(frame, rubber, x, 0.404, z, 0.032, 0.016, 'y')
+      barrel(frame, rim, x, 0.414, z, 0.018, 0.009, 'y', 0.019, 6)
+    }
+    box(frame, carbon, -0.79, 0.373, s * 0.137, 0.298, 0.041, 0.216, 0.016)
+    for (let i = 0; i < 4; i++)
+      box(frame, i === 0 ? light : ti, -0.89 + i * 0.059, 0.395, s * 0.137, 0.025, 0.013, 0.146, 0.005)
+    for (const x of [-0.524, 0.56]) box(frame, rim, x, -0.199, s * 0.482, 0.18, 0.04, 0.052, 0.015)
+  }
   weld(frame)
   // Sensor turret has separate yaw and pitch. The neck stays inside its socket.
   const head = group(body, -1.115, 0.056, 0)
@@ -287,6 +306,14 @@ export function buildRobot(canvas, accent) {
   }
   box(visor, carbon, -0.601, -0.009, 0, 0.042, 0.085, 0.114, 0.012)
   barrel(visor, black, -0.624, 0, 0, 0.031, 0.021, 'x')
+  for (const s of [-1, 1]) {
+    box(visor, ti, -0.575, 0.204, s * 0.363, 0.079, 0.039, 0.177, 0.016)
+    for (let i = 0; i < 3; i++)
+      box(visor, i === 2 ? light : carbon, -0.402 + i * 0.082, 0.296, s * 0.155, 0.037, 0.013, 0.184, 0.005)
+    barrel(visor, ti, -0.61, -0.085, s * 0.372, 0.024, 0.035, 'x', 0.024, 6)
+    barrel(visor, lens, -0.632, -0.085, s * 0.372, 0.016, 0.018, 'x')
+    box(visor, shell, -0.468, -0.17, s * 0.375, 0.149, 0.081, 0.126, 0.033)
+  }
   weld(visor)
   for (const s of [-1, 1]) flare(head, -0.651, 0.013, s * 0.246, 0.45)
 
@@ -351,6 +378,12 @@ export function buildRobot(canvas, accent) {
       box(ankle, rubber, -0.018, -0.066, 0, 0.284, 0.13, 0.203, 0.058)
       box(ankle, carbon, -0.028, -0.028, 0, 0.264, 0.074, 0.21, 0.031)
       for (let i = 0; i < 4; i++) box(ankle, rubber, -0.115 + i * 0.062, -0.112, 0, 0.043, 0.044, 0.18, 0.008)
+      for (const edge of [-1, 1]) {
+        box(lower, carbon, edge * 0.052, -0.338, s * 0.125, 0.014, 0.202, 0.022, 0.006)
+        barrel(ankle, rim, edge * 0.061, -0.057, s * 0.101, 0.013, 0.018, 'z', 0.013, 6)
+      }
+      for (let i = 0; i < 4; i++) barrel(lower, rubber, 0, -0.59 - 0.036 * i, 0, 0.082, 0.018, 'y')
+      box(upper, ti, 0, -0.62, s * 0.135, 0.205, 0.027, 0.04, 0.009)
       weld(upper)
       weld(lower)
       weld(ankle)
@@ -410,6 +443,7 @@ export function buildRobot(canvas, accent) {
     // applies the turn and translation once to the whole articulated robot.
     body.updateMatrix()
     for (const leg of legs) {
+      emit(leg.ankle, 'paw')
       const hip = V(leg.hipX, 0, leg.hipZ).applyMatrix4(body.matrix)
       const wave = leg.front && leg.s === 1 ? bow : 0
       const side = leg.front ? leg.s : -leg.s
@@ -443,6 +477,7 @@ export function buildRobot(canvas, accent) {
     }
   }
   const kit = {
+    emit,
     T,
     group,
     part,
@@ -515,6 +550,7 @@ export function buildRobot(canvas, accent) {
     frame = null,
   ) {
     models.forEach((model) => (model.base.visible = false))
+    contacts.length = 0
     if (departing) pose(departing.index, time, 0, 0, 10, departing.motion, true)
     pose(index, still ? 0 : time, hx, hy, still ? 10 : tap, path, arrived, response ?? neutral)
     if (frame)
@@ -529,6 +565,7 @@ export function buildRobot(canvas, accent) {
         frame.py,
         frame.shock,
       )
+    if (frame) traces(contacts, time, still)
     renderer.render(scene, camera)
   }
   resize()

@@ -99,32 +99,32 @@ priv fn projects(en: bool) -> str {
     """
 }
 
-priv struct Position {
-    name: str
-    period: str
-    role: str
-    desc: str
-}
-
-priv fn job(item: Position) -> str {
-    """
-    <div class="job"><span>${item.period}</span><div><h3>${item.name}</h3><strong>${item.role}</strong><p>${item.desc}</p></div></div>
-    """
-}
-
 priv fn experience(en: bool) -> str {
-    let intern = tr(en,"Yazılım mühendisliği stajyeri","Software engineering intern")
+    let intern = tr(en,"Yazılım Mühendisliği Stajyeri","Software Engineering Intern")
     """
     <section id="experience" class="block">
       <button id="ripple" aria-label="${tr(en,"Parçacıklara dokun veya basılı tut","Tap or hold the particles")}"><canvas aria-hidden="true"></canvas></button>
-      <div class="wrap split">
-      <div><h2>${tr(en,"Deneyim","Experience")}</h2><a class="read" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a></div>
-      <div>
-        ${job(Position { name: "Teksan", period: tr(en,"Haz – Ağu 2025","Jun – Aug 2025"), role: intern.clone(), desc: meters(en) })}
-        ${job(Position { name: "Netax Technologies", period: tr(en,"Tem – Eyl 2024","Jul – Sep 2024"), role: intern.clone(), desc: sound(en) })}
-        ${job(Position { name: tr(en,"İstanbul Atlas Üniversitesi","Istanbul Atlas University"), period: "2026", role: tr(en,"Yazılım Mühendisliği, Lisans","BSc in Software Engineering"), desc: tr(en,"Bitirme projem CubeFleet’te iki otonom robotun aynı sahada birlikte çalışmasını sağladım.","For my graduation project, CubeFleet, I coordinated two autonomous robots on a shared floor.") })}
+      <div class="wrap history">
+        <div class="section-top"><h2>${tr(en,"Deneyim ve eğitim","Experience and education")}</h2>
+          <a class="read" download href="Olcay-Koyuturk-${tr(en,"TR","EN")}.pdf">${icon("download")}${tr(en,"CV’yi indir","Download CV")}</a>
+        </div>
+        <div class="job">
+          <span>${tr(en,"Haz – Ağu 2025","Jun – Aug 2025")}</span>
+          <div><h3>Teksan</h3><strong>$intern</strong></div>
+          <p>${tr(en,"Sekiz su sayacını M-Bus üzerinden sorgulayan bir masaüstü uygulaması geliştirdim. Çerçeve denetimi ve BCD çözümlemesini yazdım. SQLite’a kaydedilen ölçümlerden sekiz farklı tüketim raporu ürettim.","I built a desktop application to poll eight water meters over M-Bus. I implemented frame validation and BCD decoding, then used the readings stored in SQLite to generate eight consumption reports.")}</p>
+        </div>
+        <div class="job">
+          <span>${tr(en,"Tem – Eyl 2024","Jul – Sep 2024")}</span>
+          <div><h3>Netax Technologies</h3><strong>$intern</strong></div>
+          <p>${tr(en,"44,1 kHz mikrofon verisini işleyen yedi modüllü bir ses analizörü geliştirdim. Kayan tamponla osiloskop ve spektrogramı 50 ms aralıklarla güncelledim. Sinyal üretecine frekans taraması ve WAV çıktısı ekledim.","I built a seven-module audio analyser for a 44.1 kHz microphone stream. A rolling buffer refreshed the oscilloscope and spectrogram every 50 ms. I added frequency sweeps and WAV export to the signal generator.")}</p>
+        </div>
+        <div class="job university">
+          <span>${tr(en,"Lisans","Education")} · 2026</span>
+          <div><h3>${tr(en,"İstanbul Atlas Üniversitesi","Istanbul Atlas University")}</h3><strong>${tr(en,"Yazılım Mühendisliği","BSc in Software Engineering")}</strong></div>
+          <p>${tr(en,"Bitirme projem CubeFleet’te iki otonom robotun aynı sahada yük taşımasını sağladım. Görüntü işleme, robot kolu kontrolü ve rota planlamayı tek sistemde birleştirdim.","For my graduation project, CubeFleet, I coordinated two autonomous robots moving cargo on a shared floor. I integrated machine vision, arm control and route planning.")}</p>
+        </div>
       </div>
-    </div></section>
+    </section>
     """
 }
 

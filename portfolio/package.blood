@@ -3,7 +3,7 @@ Package {
     version: "0.1.0"
     entry: "portfolio.main"
     ffi: Ffi { symbols: [
-        "uart_time", "adc_code", "adc_volts", "flip_bit", "uart_level",
+        "uart_time", "adc_code", "adc_volts", "flip_bit", "uart_level", "parity_bit",
         "packed_decimal", "fleet_wall", "fleet_move", "fleet_gate", "fleet_delivery", "plasma"
     ] }
 }

@@ -1,0 +1,404 @@
+.fields {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+}
+.fields label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #c9d2dc;
+}
+.fields input,
+.fields select {
+  display: block;
+  width: 100%;
+  padding: 0 12px;
+  font:
+    400 16px mono,
+    monospace;
+  height: 46px;
+  border: 1px solid #39444b;
+  background: #06090c;
+  border-radius: 7px;
+  margin-top: 7px;
+}
+.fields button {
+  height: 46px;
+}
+output {
+  display: block;
+  font:
+    400 clamp(17px, 1.75vw, 26px)/1.45 mono,
+    monospace;
+  letter-spacing: -0.035em;
+  color: var(--accent);
+  margin: 27px 0 14px;
+}
+meter,
+#trace {
+  width: 100%;
+  height: auto;
+  display: block;
+  accent-color: var(--accent);
+  color: var(--accent);
+  max-width: 730px;
+}
+meter {
+  height: 20px;
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+.switches {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+}
+.switches button {
+  font:
+    400 16px mono,
+    monospace;
+  padding: 12px 0;
+  background: var(--bg);
+  border-radius: 4px;
+}
+.switches button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--accent);
+}
+#bcd-value {
+  color: var(--sub);
+  font-size: 16px;
+  margin: 18px 0 0;
+}
+
+.bench main {
+  padding: calc(var(--header) + clamp(25px, 4.5vh, 64px)) 0 60px;
+}
+.bench h1 {
+  font-size: clamp(34px, 4.1vw, 65px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  margin: 0 0 clamp(26px, 4vh, 50px) -0.035em;
+}
+.bench .actions a:hover,
+.lab-end button:hover,
+.lab-end a:hover,
+.choose button:hover,
+.viewbar button:hover {
+  color: var(--accent);
+}
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(425px, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.choose {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-column: 1/-1;
+  border-bottom: 1px solid var(--line);
+}
+.choose button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+  padding: 18px 4px;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+}
+.choose button[aria-pressed='true'] {
+  color: var(--accent);
+  background: rgba(var(--rgb), 0.05);
+  border-color: currentColor;
+}
+.lab :focus-visible {
+  outline-offset: -3px;
+}
+.inspector {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 55%, rgba(var(--rgb), 0.105), transparent 70%), #080e14;
+}
+.scene {
+  flex: 1;
+  position: relative;
+  background: radial-gradient(#8798b333 0.85px, transparent 1px) center/24px 24px;
+  transition: opacity 0.15s;
+}
+.scene.invalid {
+  opacity: 0;
+}
+.scene canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.scene canvas:active {
+  cursor: grabbing;
+}
+.viewbar,
+.lab-end,
+.lab-end a,
+.reverse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.viewbar {
+  padding: 8px 20px 18px;
+  color: var(--sub);
+  font-size: 13px;
+  gap: 6px;
+}
+.view-help {
+  flex: 1;
+  margin-left: 4px;
+}
+.viewbar button,
+.transport-play {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font:
+    22px/1 Arial,
+    sans-serif;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: #e6edf4;
+}
+.viewbar button:hover {
+  background: #ffffff07;
+}
+.instruments {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: clamp(490px, 56vh, 610px);
+  padding: clamp(24px, 2.7vw, 44px);
+}
+.tool:not([hidden]) {
+  animation: appear 0.24s ease-out;
+}
+.tool h2 {
+  font-size: clamp(25px, 2.2vw, 34px);
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.tool p {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 12px 0 24px;
+}
+.tool output {
+  font-size: clamp(16px, 1.42vw, 21px);
+  margin: 20px 0 10px;
+}
+.arm-sliders label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-family: mono, monospace;
+}
+.arm-sliders output {
+  margin: 0;
+  font-size: 16px;
+}
+.arm-sliders label + label,
+.fields + .fields,
+.reverse,
+#sweep {
+  margin-top: 16px;
+}
+.lab input {
+  accent-color: var(--accent);
+}
+.lab input[type='range'] {
+  width: 100%;
+  cursor: pointer;
+  margin-inline: 0;
+  height: 24px;
+}
+.reverse {
+  font-size: 15px;
+  cursor: pointer;
+  width: fit-content;
+}
+.reverse input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.metric {
+  color: var(--sub);
+  font:
+    14px/1.55 mono,
+    monospace;
+}
+#step-size {
+  margin-top: 8px;
+}
+.fields {
+  gap: 10px;
+}
+.fields input,
+.fields select {
+  padding: 0 7px;
+}
+.fields button {
+  padding: 0 12px;
+  font-size: 14px;
+}
+.switches {
+  grid-template-columns: repeat(8, 1fr);
+}
+.switches button:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.error:not(:empty) {
+  margin-top: 18px;
+  color: #fbbb92;
+}
+.lab-end {
+  margin-top: auto;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sub);
+  padding-top: 28px;
+}
+.lab-end a {
+  color: var(--accent);
+}
+.lab-end a:hover .icon {
+  transform: translateX(3px);
+}
+@media (max-width: 960px) {
+  .lab {
+    grid-template-columns: 1fr;
+  }
+  .inspector {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .scene {
+    flex: auto;
+    height: clamp(235px, 37vh, 360px);
+  }
+  .instruments {
+    min-height: 0;
+  }
+  .viewbar {
+    padding: 6px 14px 12px;
+  }
+  .choose button {
+    padding-block: 14px;
+  }
+  .viewbar button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 680px) {
+  .bench .wrap {
+    width: 90%;
+  }
+  .bench .all-posts {
+    margin: 0;
+    gap: 6px;
+  }
+  .bench .actions {
+    font-size: 14px;
+  }
+  .choose {
+    grid-template-columns: 1.3fr 1fr 0.85fr 1.3fr;
+  }
+  .choose button {
+    font-size: clamp(12px, 3.32vw, 16px);
+    padding-inline: 1px;
+  }
+  .choose .icon {
+    display: none;
+  }
+  .instruments {
+    padding: 22px 17px;
+  }
+  .tool p {
+    font-size: 14px;
+  }
+  .viewbar {
+    font-size: 11px;
+  }
+  .scene {
+    height: clamp(210px, 60vw, 290px);
+  }
+  .fields {
+    gap: 7px;
+  }
+  .fields label {
+    font-size: 12px;
+  }
+  .fields input,
+  .fields select {
+    padding: 0 4px;
+  }
+  .fields button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .fields button .icon {
+    display: none;
+  }
+  #bits .fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #bits .fields button {
+    grid-column: 1/-1;
+    height: 38px;
+  }
+  #bytes {
+    font-size: 12px;
+  }
+  .bench h1 {
+    font-size: clamp(24px, 6.9vw, 38px);
+    margin-bottom: 22px;
+  }
+}
+@media (max-width: 380px) {
+  .view-help {
+    visibility: hidden;
+    width: 0;
+  }
+  .bench .all-posts .icon {
+    display: none;
+  }
+  .viewbar {
+    padding: 6px 10px 12px;
+  }
+}
+/* Deep links select an instrument. Keep its model and controls together. */
+.tool,
+#bcd-42 {
+  scroll-margin-top: 100svh;
+}
+@media (max-width: 960px) {
+  .tool,
+  #bcd-42 {
+    scroll-margin-top: 130svh;
+  }
+}

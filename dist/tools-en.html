@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Embedded systems tools — Olcay Koyutürk</title>
+  <link rel="canonical" href="https://olcaykoyuturk.com/tools-en">
+  <link rel="alternate" hreflang="tr" href="https://olcaykoyuturk.com/tools">
+  <link rel="alternate" hreflang="en" href="https://olcaykoyuturk.com/tools-en">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fleet.css">
+  <link rel="stylesheet" href="/bench.css">
+  <script src="/prefs.js"></script>
+  <script type="module" src="/bench.js"></script>
+</head>
+<body class="bench">
+  <header class="stuck"><div class="wrap bar">
+    <a class="logo" href="/en.html" aria-label="Olcay Koyutürk"><svg viewBox="0 0 76 40" aria-hidden="true" class="mark"><path fill="currentColor" fill-rule="evenodd" d="M0 10 10 0H36V30L26 40H0ZM8 14V32H22L28 26V8H14ZM41 0H49V16L64 0H75L56 20L75 40H64L49 24V40H41Z"/></svg></a>
+    <div class="actions">
+      <a class="all-posts" href="/en.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg>Home</a>
+      <a href="/en.html#blog">Blog</a>
+      <a class="lang" href="/tools.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#globe"/></svg>TR</a>
+    </div>
+  </div></header>
+  <main><section id="tools" class="wrap">
+  <h1>Embedded systems tools</h1>
+  <div class="lab">
+    <div class="choose">
+      <button aria-pressed="true" aria-controls="arm"><svg class="icon" viewBox="0 0 24 24"><path d="M3 21h15M6 21l4-10M10 21l3-10m2-3 4 3 2-1m-2 1v3M9 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0M4 21v-3h8v3"/></svg>Robot arm</button>
+      <button aria-pressed="false" aria-controls="uart"><svg class="icon" aria-hidden="true"><use href="/icons.svg#wave"/></svg> UART</button>
+      <button aria-pressed="false" aria-controls="adc"><svg class="icon" aria-hidden="true"><use href="/icons.svg#meter"/></svg> ADC</button>
+      <button id="bcd-42" aria-pressed="false" aria-controls="bits"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M9 5h6v14H9z"/></svg>Bit editor</button>
+    </div>
+    <div class="inspector">
+      <div class="scene"><canvas tabindex="0" aria-label="Drag or use arrow keys to rotate the 3D model"></canvas></div>
+      <div class="viewbar">
+        <button id="animate" aria-pressed="true"></button>
+        <span class="view-help">Drag to rotate</span>
+        <button id="closer" aria-label="Zoom in">+</button>
+        <button id="farther" aria-label="Zoom out">−</button>
+        <button id="reorient" aria-label="Reset view">↺</button>
+      </div>
+    </div>
+    <div class="instruments">
+    <div id="arm" class="tool">
+      <h2>Two-link robot arm</h2>
+      <p>Move the target relative to the shoulder. The links measure 120 and 90 mm. Compare the two elbow positions for the same point.</p>
+      <div class="arm-sliders">
+        <label>X <output id="x-label"></output><input type="range" min="-210" max="210" id="target-x" value="140"></label>
+        <label>Y <output id="y-label"></output><input type="range" min="0" max="210" id="target-y" value="80"></label>
+      </div>
+      <label class="reverse"><input type="checkbox" id="elbow">Reverse elbow</label>
+      <output id="angles"></output><div class="metric" id="reach"></div>
+    </div>
+    <div id="uart" class="tool" hidden>
+      <h2>Serial transmission time</h2>
+      <p>Inspect the first byte and the wire time of a continuous packet. Data starts at the least significant bit.</p>
+      <div class="fields">
+        <label>Baud<input id="baud" type="number" min="1" max="100000000" required value="115200"></label>
+        <label>Bytes<input id="count" type="number" min="1" max="100000000" required value="64"></label>
+        <label>First byte (HEX)<input id="data" value="4F" pattern="[A-Fa-f0-9]{1,2}" maxlength="2" required></label>
+      </div>
+      <div class="fields">
+        <label>Parity<select id="parity"><option value="N">None</option><option value="E">Even</option><option value="O">Odd</option></select></label>
+        <label>Stop bits<select id="stops"><option>1</option><option>2</option></select></label>
+      </div>
+      <output id="duration"></output>
+      <svg id="trace" viewBox="0 0 500 88" role="img" aria-label="8N1"></svg>
+    </div>
+    <div id="adc" class="tool" hidden>
+      <h2>Voltage to ADC code</h2>
+      <p>An ideal linear model maps 0 V through the reference to 0 through 2ⁿ−1. Values above the reference clip to the highest code.</p>
+      <div class="fields">
+        <label>Resolution<select id="resolution"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>16</option></select></label>
+        <label>Vref (V)<input type="number" min="0.001" max="100" step="any" value="3.3" required id="vref"></label>
+        <label>Vin (V)<input type="number" min="0" max="100" step="any" value="1.65" required id="vin"></label>
+      </div>
+      <input type="range" id="sweep" min="0" max="1000" aria-label="Sweep input voltage">
+      <output id="code"></output><meter id="volts" aria-label="ADC" min="0" max="4095" value="2048"></meter><div class="metric" id="step-size"></div>
+    </div>
+    <div id="bits" class="tool" hidden>
+      <h2>16-bit register</h2>
+      <p>Toggle a bit or change the decimal value. The least significant bit is on the right.</p>
+      <div class="fields"><label>DEC<input id="register" type="number" min="0" max="65535" required value="2026"></label>
+        <label>HEX<input id="hex-input" maxlength="4" pattern="[a-fA-F0-9]{1,4}" value="07EA" required></label>
+        <button class="button" data-copy-bit><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg>Copy HEX</button>
+      </div>
+      <output id="hex"></output><div class="switches"></div>
+      <output id="bcd-value"></output><div class="metric" id="bytes"></div>
+    </div>
+    <div class="error" role="alert"></div>
+    <div class="lab-end"><button id="reset-tool">Reset</button><a id="learn">Read the article<svg class="icon" aria-hidden="true"><use href="/icons.svg#right"/></svg></a></div>
+    </div>
+  </div>
+</section></main>
+  <div role="status" id="status"></div>
+</body></html>

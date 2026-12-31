@@ -22,10 +22,10 @@ Windows’ta PowerShell çalıştırma ilkesi `npm` komutuna izin vermezse `npm.
 | --- | --- |
 | `portfolio/main.blood` | Sayfa, başlık, menü, profil, iletişim ve dil seçimi |
 | `portfolio/work.blood` | CubeFleet, stajlar, eğitim ve iki PDF için ortak metinler |
-| `portfolio/notes.blood` | Teknik yazılar, blog listesi ve ayrı yazı sayfaları. Çıktı sırası `main.blood` ve `scripts/build.mjs` dosyalarında tanımlı. |
+| `portfolio/notes.blood`, `guides.blood`, `public/lesson.js` | Teknik yazılar, blog listesi ve ayrı yazı sayfaları. Çıktı sırası `main.blood` ve `scripts/build.mjs` dosyalarında tanımlı. |
 | `portfolio/particles.blood`, `model/field.js` | Parçacık konumlarını, hızını, ışık şiddetini ve hareketlere tepkisini hesaplayan WebAssembly işlevi ve WebGL çizimi |
-| `portfolio/tools.blood` | Araçların form alanları |
-| `portfolio/lab.blood` | UART 8N1, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
+| `portfolio/tools.blood`, `public/bench.js`, `model/inspector.js` | Ayrı araç sayfası, etkileşimli 3B modeller ve WebGL olmayan cihazlar için 2B çizimler |
+| `portfolio/lab.blood` | UART 8 veri biti, eşlik ve dur bitleri, 16 bit yazmaç, BCD ve ideal doğrusal ADC modeli |
 | `portfolio/fleet.blood` | CubeFleet Mini hareket, geçit, çarpışma ve teslimat kuralları |
 | `model/quadruped.js`, `vehicles.js` | Three.js sahnesi, dört bacaklı robotun ters kinematiği, insansı robot, UGV ve dron |
 | `public/board.js`, `carousel.js`, `transit.js`, `gestures.js` | Robot seçimi, ayakların yere basacağı noktalar, geçişler ve dokunmatik denetimler |
@@ -51,7 +51,9 @@ Bu bilgisayarda [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v
 - Deneyim başlığının üstündeki dalgayı fareyle şekillendir. Basılı tutunca parçacıklar OK simgesini oluşturur.
 - CubeFleet haritasına tıklayarak CubeFleet Mini’yi aç. Yön tuşları veya WASD ile ilerle. Q robot değiştirir, Z son adımı geri alır, R görevi baştan başlatır ve Esc oyunu kapatır. İpucu seçeneği o anki durumdan hedefe giden en kısa rotanın ilk hamlesini gösterir.
 - Her iki yönde yük taşıyan CubeFleet gösteriminde geçiş önceliği değiştirilebilir. Zaman çubuğu simülasyonu durdurup seçilen ana götürür.
-- Yazılar yeni sekmede açılır. Yayındaki adresler `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. İngilizce sürümlerin sonuna `-en` gelir. Eski bağlantılar geçerlidir. `#bcd-42` bit editöründeki örneği açar.
+- `model/contact.js` ayağın yere değdiği anda halka, tekerin aldığı yola göre lastik izi ve pervane ekseninden hava akımı üretir.
+- Yazılar aynı sekmede açılır. Yayındaki adresler `/blog/kol`, `/blog/uart`, `/blog/adc`, `/blog/kavsak`, `/blog/bcd` ve `/blog/fft`. Yazıdaki çizimi zaman çubuğuyla ileri geri sarabilirsin.
+- `/tools` sayfasında `#arm`, `#uart`, `#adc`, `#bits` bağlantılarıyla bir araç seçebilirsin. 3B modeli sürükleyerek ya da ok tuşlarıyla döndür. İngilizce sürümlerin sonuna `-en` gelir. Eski bağlantılar geçerlidir. `#bcd-42` bit editöründeki örneği açar.
 
 ## Yayın
 

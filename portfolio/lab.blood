@@ -1,5 +1,18 @@
 namespace portfolio
 
+@export("parity_bit")
+pub fn parity_bit(value: u32, odd: bool) -> u32 {
+    let parity = if odd { 1u32 } else { 0u32 }
+    for i in 0..8u32 { parity = parity ^ ((value >> i) & 1) }
+    parity
+}
+
+test "parity counts only eight data bits" {
+    assert parity_bit(0x4f, false) == 1
+    assert parity_bit(0x4f, true) == 0
+    assert parity_bit(0x1ff, false) == 0
+}
+
 // 8N1 transmits 1 start, 8 data (LSB first) and 1 stop bit.
 @export("uart_time")
 pub fn uart_time(baud: u32, count: u32) -> f64 {
